@@ -816,7 +816,7 @@ export const curriculum: ModuleSpec[] = [
         'State-space models and hybrids',
         'B17',
         0,
-        'State-space models (Mamba), linear-attention hybrids and recurrent revivals.',
+        'A model that reads with a memory of fixed size, what it forgets, and why hybrids keep a few attention layers.',
         'A minimal selective state-space layer.',
         'Memory use against sequence length.',
       ],
@@ -825,7 +825,7 @@ export const curriculum: ModuleSpec[] = [
         'Text diffusion',
         'B17',
         1,
-        'Generating text by iterative unmasking.',
+        'A model that starts from a line of blanks and fills them in any order, several at a time.',
         'A masked-diffusion sampler on characters.',
         'A sentence appearing out of masks, next to left-to-right generation.',
       ],
@@ -1033,8 +1033,8 @@ export const curriculum: ModuleSpec[] = [
         'B10',
         0,
         'What to do when a model is slow, busy or down, and how to know and limit what each task costs.',
-        'A client with deadlines, retries, limits and a spending cap, against a server that fails on purpose.',
-        'A busy provider: change the retry rules and watch the queue, the failures and the bill.',
+        'Retries with a deadline, a pacer and a spending cap, and a simulated service that refuses calls.',
+        'Forty calls against a busy service, a spending cap on 22 recorded agent tasks, and the bill of a night.',
       ],
       [
         'l06_from_laptop_to_production',
@@ -1051,7 +1051,8 @@ export const curriculum: ModuleSpec[] = [
 
 export const allLessons: LessonSpec[] = curriculum.flatMap((m) => m.lessons);
 
-export const lessonCount = allLessons.length;
+/** How many lessons the course has, without the optional ones. */
+export const lessonCount = allLessons.filter((lesson) => !lesson.optional).length;
 
 export function findModule(moduleId: string): ModuleSpec | undefined {
   return curriculum.find((m) => m.id === moduleId);

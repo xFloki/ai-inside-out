@@ -88,6 +88,25 @@ describe('treeState', () => {
   });
 });
 
+describe('optional lessons', () => {
+  const graph = { 'm01_x/l01_a': [], 'm01_x/l02_b': [], 'm01_x/l03_extra': [] };
+  const [a, b, extra] = Object.keys(graph);
+  const order = [extra, a, b];
+  const next = (known: string[], lessons: unknown = {}) => {
+    const data = parseProgress(JSON.stringify({ v: 1, lessons, tests: {} }));
+    const states = treeState(graph, data, new Set(parseKnown(JSON.stringify(known))));
+    return suggest(order, states, (id) => id === extra);
+  };
+
+  it('are suggested after every main lesson, or when they are half done', () => {
+    expect(next([])).toBe(a);
+    expect(next([a])).toBe(b);
+    expect(next([a, b])).toBe(extra);
+    const at = '2026-12-29T10:00:00.000Z';
+    expect(next([], { [extra]: { seen: at, ids: ['x', 'y'], done: { x: at } } })).toBe(extra);
+  });
+});
+
 describe('parseKnown', () => {
   it('drops anything malformed and ignores lesson numbers', () => {
     for (const raw of [null, '', '{', '{}', '3']) expect(parseKnown(raw)).toEqual([]);

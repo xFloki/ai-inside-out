@@ -1403,7 +1403,8 @@ function checkPage(id, lesson) {
         'The page has no hands-on exercise, only quizzes.',
         'Add at least one of Predict, OrderSteps or FillCode (from \'@kit\', with client:visible), or a Goal inside a piece. Examples: /kit/, group "Exercises".',
       );
-    if (!exists(`web/src/lessons/${id}/questions.ts`))
+    // The module test leaves optional lessons out.
+    if (!lesson.optional && !exists(`web/src/lessons/${id}/questions.ts`))
       warn(
         'hands-on',
         id,
@@ -1908,6 +1909,11 @@ if (options.lessons.length === 0) {
 for (const id of targets) {
   const lesson = lessonsById.get(id) ?? null;
   if (!lesson) {
+    // git leaves __pycache__ behind when a lesson is renamed: a folder with only caches is no lesson.
+    const left = ['lessons', 'web/src/lessons', 'web/public/data', 'web/public/media']
+      .flatMap((base) => walk(`${base}/${id}`))
+      .concat(exists(pagePath(id)) ? [pagePath(id)] : []);
+    if (options.lessons.length === 0 && left.length === 0) continue;
     error(
       'unknown-lesson',
       id,

@@ -63,7 +63,7 @@ memorizes the answers              1             1             0
 ## How it works
 
 The model draws one word at a time. Its logits are the sum of three table rows: the last word, what the
-customer wants, and the place in the reply. It first learns from 600 old letters, half of them with a
+customer wants, and the place in the reply. It first learns from 266 old letters, half of them with a
 random price, so 43% of its replies are good before any reward.
 
 One update writes 16 replies for each of the four customers. The **advantage** of a reply is its reward

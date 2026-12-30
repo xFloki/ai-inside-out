@@ -63,7 +63,7 @@ Each block is one message, drawn as wide as it is long in tokens. The bar is eve
 
 A language model has no memory between calls. A chat feels continuous because the application sends the whole conversation again every time.
 
-Say the instructions take 500 tokens and each round of the chat adds 300. The first call sends 500 tokens, the second 800, the third 1,100. The conversation is 1,100 tokens long, and you have sent $500 + 800 + 1{,}100 = 2{,}400$.
+Say the instructions take 500 tokens and each round of the chat (one message and its reply) adds 300. The first call sends only the 500 fixed tokens, the second 800, the third 1,100. The conversation is 1,100 tokens long, and you have sent $500 + 800 + 1{,}100 = 2{,}400$.
 
 <Predict
   client:visible
@@ -91,7 +91,7 @@ There is a third, softer limit. Models use a long prompt unevenly: Liu et al. (2
 
 ## Inside
 
-The conversation in the first piece has 12 rounds and 19 model calls. Before anyone speaks, the prompt holds 256 tokens of <Term id="prompt">system prompt</Term> and 305 of tool definitions. A tool is a function the model can ask the application to run, such as an order lookup; the result comes back as another message (<LessonLink id="m06_working_with_llms/l03_tool_use">tool use</LessonLink> is the next lesson). The window is 2,048 tokens, small on purpose, and 256 of them are reserved for the answer. That leaves 1,792 for the prompt.
+The conversation in the first piece has 12 rounds and 19 model calls. Before anyone speaks, the prompt holds 256 tokens of <Term id="prompt">system prompt</Term> and 305 of tool definitions. A tool is a function the model can ask the application to run, such as an order lookup (<LessonLink id="m06_working_with_llms/l03_tool_use">tool use</LessonLink>, the lesson before). The window is 2,048 tokens, small on purpose, and 256 of them are reserved for the answer. That leaves 1,792 for the prompt.
 
 <Walkthrough label="What happens before a call">
 <WalkStep title="Count">
@@ -145,9 +145,9 @@ Compaction keeps the day and loses the neighbor. The second summary says "New de
 
 ### What the order of the blocks costs
 
-A provider can store the work it did on the start of a prompt and reuse it when the next prompt starts with the same tokens. This is **prompt caching**, and it matches from the first token to the first difference. (It stores a <LessonLink id="m04_transformer/l07_kv_cache">KV cache</LessonLink>.) At the Sonnet 5.6 prices in the piece, a token read from the cache costs a twentieth of a normal input token (a tenth for Haiku 5.5), and a token written to it costs a quarter more.
+A provider can store the work it did on the start of a prompt, its **prefix**, and reuse it when the next prompt starts with the same tokens. This is **prompt caching**, and it matches from the first token to the first difference. (It stores a <LessonLink id="m04_transformer/l07_kv_cache">KV cache</LessonLink>.) At the Claude Sonnet 5.6 prices in the piece, a token read from the cache costs a twentieth of a normal input token (a tenth for Haiku 5.5), and a token written to it costs a quarter more.
 
-Stay on **Sliding window**, turn on **Prompt caching** and compare the two lines of the chart at call 19. When a conversation only grows, each prompt starts with the whole previous one, so 92% of the tokens of all 19 calls would come from the cache (`demo.py` prints these totals). With the three strategies that edit the context it is 78% to 85%. To see why, look at call 7 under the sliding window. Dropping the first round moves everything after the system prompt, so only 561 of its 1,410 tokens match. In a window with no limit, the longer prompt of 2,035 would match for 1,567. The shorter prompt costs 0.22 cents to read, the longer one 0.13.
+Stay on **Sliding window**, turn on **Prompt caching** and compare the two lines of the chart at call 19. When a conversation only grows, each prompt starts with the whole previous one, so 92% of the tokens of all 19 calls would come from the cache. With the three strategies that edit the context it is 78% to 85%. Look at call 7 under the sliding window: dropping the first round moves everything after the system prompt, so only 561 of its 1,410 tokens match. In a window with no limit, the longer prompt of 2,035 would match for 1,567. The shorter prompt costs 0.22 cents to read, the longer one 0.13.
 
 The totals for the whole conversation, at the Sonnet 5.6 prices in the piece:
 
@@ -160,7 +160,7 @@ The totals for the whole conversation, at the Sonnet 5.6 prices in the piece:
 
 The 0 for clearing depends on what is tracked: the lamp's name is gone there too.
 
-Without a cache, trimming saves money. With one, all three strategies, as set up here, cost more than leaving the conversation alone. For the first two, the reason is the broken prefix you just saw. Compaction is different: its 19 calls cost 1.75¢, a little less than sending everything, and the two summary calls add 0.60¢. So edit the context when you must, remove a lot at once, and leave the start of the prompt untouched.
+Without a cache, trimming saves money. With one, all three strategies here cost more than leaving the conversation alone. For the first two, the reason is the broken prefix you just saw. Compaction is different: its 19 calls cost 1.75¢, a little less than sending everything, and the two summary calls add 0.60¢. So edit the context when you must, remove a lot at once, and leave the start of the prompt untouched.
 
 ## Code
 
@@ -247,7 +247,7 @@ Prompt and answer share the window. Without a reserve, a prompt that fits can st
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="Treating a larger window as memory">
-It ends with the conversation. Facts that must survive belong in storage that you search, which is what the <LessonLink id="m08_agents/l03_memory">memory lesson</LessonLink> builds.
+It ends with the conversation. Facts that must survive belong in storage that you search, as in the <LessonLink id="m08_agents/l03_memory">memory lesson</LessonLink>.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 110" alt="A long window that ends, and a small store below that goes on">
@@ -258,7 +258,7 @@ It ends with the conversation. Facts that must survive belong in storage that yo
 </Tile>
 </Tiles>
 
-What is simplified here: tokens are counted with the tokenizer of Qwen3-1.7B, which also wrote the summaries. Other models count differently. The customer, the store and the assistant's replies were written for this lesson and replayed the same way under every strategy. That is kind to the strategies: at call 15 the correct answer joins the conversation even when the model could not have given it, and brings the lost facts back. Real caches also have a minimum length and expire after some minutes.
+What is simplified here: Qwen3-1.7B counted the tokens and wrote the summaries; other models count differently. The customer, the store and the assistant's replies were written for this lesson and replayed the same way under every strategy. That is kind to the strategies: at call 15 the scripted reply brings the lost facts back, even where the model could not have. Real caches also have a minimum length, expire after minutes, and only hit where an earlier request stored an entry (on the Claude API, at cache breakpoints), so after an edit they can read even less.
 
 ## Check yourself
 

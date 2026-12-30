@@ -11,9 +11,10 @@ says which character may come next and where it leads:
 
 This file supports the part of JSON Schema that fits a finite machine: objects with
 a fixed list of properties (all required, in order), string enums, booleans,
-integers, null, free strings with a maximum length, and unions of those. Arbitrary
-nesting and arrays need a stack as well (a pushdown automaton), which is what
-production engines add.
+integers, null, free strings with a maximum length, and unions of those. Lists
+with a maximum length fit too (that is the exercise). Recursive formats, where a
+value can contain another of its own kind to any depth, need a stack as well (a
+pushdown automaton), which is what production engines add.
 
 Run the demo from the repository root:
 

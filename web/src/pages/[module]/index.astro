@@ -17,6 +17,10 @@ interface Props {
 }
 const { module: m } = Astro.props;
 const lessons = m.lessons.map((l) => ({ ...l, film: l.href ? findFilm(l.spec.id) : undefined }));
+const groups = [
+  { nice: false, lessons: lessons.filter((l) => !l.optional) },
+  { nice: true, lessons: lessons.filter((l) => l.optional) },
+].filter((group) => group.lessons.length > 0);
 const anyFilm = lessons.some((l) => l.film);
 // The module has a test page when one of its built lessons has a questions.ts.
 const questionCount = (await getModuleQuestions(m.spec.id)).length;
@@ -32,46 +36,55 @@ const questionCount = (await getModuleQuestions(m.spec.id)).length;
   </header>
 
   <section class="page">
-    <ol class:list={['lessons', { 'has-films': anyFilm }]}>
-      {lessons.map((l) => (
-        <li class:list={['lesson', `is-${l.state}`]}>
-          <span class="n num" aria-hidden="true">
-            {String(l.number).padStart(2, '0')}
-          </span>
-          <div class="body">
-            <h2>
-              {l.href ? <a href={l.href}>{l.spec.title}</a> : l.spec.title}
-              {l.state === 'planned' && <span class="state">planned</span>}
-              {l.state === 'draft' && <span class="state">draft</span>}
-              {l.spec.optional && <span class="state">optional</span>}
-              {l.href && <span class="pmark" data-lesson-id={l.spec.id} />}
-            </h2>
-            <dl>
-              <div>
-                <dt>You will understand</dt>
-                <dd>{l.spec.understand}</dd>
-              </div>
-              <div>
-                <dt>You will run</dt>
-                <dd>{l.spec.code}</dd>
-              </div>
-              <div>
-                <dt>You will play with</dt>
-                <dd>
-                  {l.spec.piece}
-                  {l.spec.star > 0 && <span class="star"> ★</span>}
-                </dd>
-              </div>
-            </dl>
+    {groups.map((group) => (
+      <>
+        {group.nice && (
+          <div class="nice">
+            <h2>Nice to know</h2>
+            <p>Extra lessons. You can finish the module without them.</p>
           </div>
-          {l.film && l.href && (
-            <a class="film" href={l.href} data-film aria-label={`Open ${l.spec.title}`}>
-              <FilmThumb film={l.film} />
-            </a>
-          )}
-        </li>
-      ))}
-    </ol>
+        )}
+        <ol class:list={['lessons', { 'has-films': anyFilm }]}>
+          {group.lessons.map((l) => (
+            <li class:list={['lesson', `is-${l.state}`]}>
+              <span class="n num" aria-hidden="true">
+                {l.optional ? '+' : String(l.number).padStart(2, '0')}
+              </span>
+              <div class="body">
+                <h2>
+                  {l.href ? <a href={l.href}>{l.spec.title}</a> : l.spec.title}
+                  {l.state === 'planned' && <span class="state">planned</span>}
+                  {l.state === 'draft' && <span class="state">draft</span>}
+                  {l.href && <span class="pmark" data-lesson-id={l.spec.id} />}
+                </h2>
+                <dl>
+                  <div>
+                    <dt>You will understand</dt>
+                    <dd>{l.spec.understand}</dd>
+                  </div>
+                  <div>
+                    <dt>You will run</dt>
+                    <dd>{l.spec.code}</dd>
+                  </div>
+                  <div>
+                    <dt>You will play with</dt>
+                    <dd>
+                      {l.spec.piece}
+                      {l.spec.star > 0 && <span class="star"> ★</span>}
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+              {l.film && l.href && (
+                <a class="film" href={l.href} data-film aria-label={`Open ${l.spec.title}`}>
+                  <FilmThumb film={l.film} />
+                </a>
+              )}
+            </li>
+          ))}
+        </ol>
+      </>
+    ))}
     {questionCount > 0 && (
       <div class="test-row" data-module-test={m.spec.id}>
         <svg class="target" viewBox="0 0 12 12" width="14" height="14" aria-hidden="true">
@@ -84,8 +97,8 @@ const questionCount = (await getModuleQuestions(m.spec.id)).length;
             {questionCount === 1 ? 'question' : 'questions'}
           </a>
           <p class="test-note">
-            From the lessons above. {PASS_SHARE_LABEL} right passes, and you can try as often as you
-            like.
+            From the {groups.length > 1 && 'main '}lessons above. {PASS_SHARE_LABEL} right passes,
+            and you can try as often as you like.
           </p>
         </div>
         <span class="best num" data-test-best />
@@ -119,6 +132,13 @@ const questionCount = (await getModuleQuestions(m.spec.id)).length;
     font-size: var(--fs-3);
     color: var(--ink-2);
     max-width: var(--w-text);
+  }
+  .nice {
+    padding-block: var(--sp-7) var(--sp-4);
+  }
+  .nice p {
+    margin-top: var(--sp-1);
+    color: var(--ink-2);
   }
   .lessons {
     list-style: none;

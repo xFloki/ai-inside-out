@@ -21,5 +21,10 @@ const Tag = stop.href ? 'a' : 'button';
   <span>
     {stop.title}
     {state && <span class="visually-hidden"> ({state.toLowerCase()})</span>}
+    {stop.optional && (
+      <span class="nice">
+        <span class="visually-hidden">, </span>nice to know
+      </span>
+    )}
   </span>
 </Tag>

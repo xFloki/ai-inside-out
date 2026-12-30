@@ -743,6 +743,12 @@ const entries = {
     lesson: `${M07}/l05_hybrid_and_rerank`,
     aka: ['ColBERT'],
   },
+  coverage: {
+    term: 'Coverage',
+    short: 'Of all the questions, the share that a system answers instead of passing on.',
+    long: 'It is read together with the error rate of the answers given: a stricter threshold usually lowers both.',
+    lesson: `${M07}/l09_knowing_when_not_to_answer`,
+  },
   'recall-at-k': {
     term: 'Recall@k',
     short: 'The share of the relevant passages that appear among the first k results.',
@@ -1011,6 +1017,24 @@ const entries = {
     term: 'Regression (in software)',
     short: 'Something that worked before a change and does not work after it.',
     lesson: 'm15_ai_engineering/l03_changing_without_breaking',
+  },
+  'rate-limit': {
+    term: 'Rate limit',
+    short:
+      'The most requests or tokens a service accepts from you in a period. Above it, it refuses, usually with status 429.',
+    lesson: 'm15_ai_engineering/l05_calls_that_hold',
+  },
+  'exponential-backoff': {
+    term: 'Exponential backoff',
+    short:
+      'Doubling the longest wait after every failed try, so that a service in trouble gets fewer and fewer calls.',
+    lesson: 'm15_ai_engineering/l05_calls_that_hold',
+  },
+  'batch-api': {
+    term: 'Batch API',
+    short:
+      'A way to hand over many requests at once and collect the answers later, within a day, at a lower price.',
+    lesson: 'm15_ai_engineering/l05_calls_that_hold',
   },
   'canary-release': {
     term: 'Canary release',

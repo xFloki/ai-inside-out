@@ -124,8 +124,8 @@
   }
 
   const SAYS: Record<string, string> = {
-    read: 'A model reads the ticket. It returns one key, the order number, and the engine saves the state.',
-    lookup: 'A tool finds the order. The arrow out of here depends on what it found.',
+    read: 'A model reads the ticket. It returns one key, the order number or “none”, and the engine saves the state.',
+    lookup: 'A tool looks for the order. The arrow out of here depends on what it found.',
     ask: 'Nothing to look up, so another arrow was taken: ask the customer, and stop.',
     policy:
       'Two nodes run in the same step, on the same copy of the state. Both add to “notes”, and a reducer joins the two lists.',

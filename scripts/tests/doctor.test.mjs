@@ -373,6 +373,8 @@ test('page-python: finished page without Python', () => {
 });
 test('unknown-lesson: folder that is not in the curriculum', () =>
   expectError('unknown-lesson', { 'lessons/m01_basics/l07_extra/__init__.py': '' }));
+test('unknown-lesson: only caches left where a renamed lesson was', () =>
+  expectClean({ 'lessons/m01_basics/l07_old/__pycache__/x.cpython-313.pyc': 'x' }));
 test('unknown-lesson: stray module folder', () =>
   expectError('unknown-lesson', { 'lessons/utils/x.py': '' }));
 
@@ -662,4 +664,13 @@ test('hands-on: a finished page needs an exercise and module-test questions', ()
     { warns: 'hands-on' },
   );
   expectClean({ ...kit, ...questions, [PAGE]: page({ extra: '<Predict client:visible />' }) });
+});
+test('hands-on: an optional lesson needs no module-test questions', () => {
+  const map = JSON.parse(files()['curriculum.json']);
+  map.modules[0].lessons[0].optional = true;
+  expectClean({
+    'web/src/kit/exercises/Predict.svelte': '<div></div>\n',
+    'curriculum.json': JSON.stringify(map),
+    [PAGE]: page({ extra: '<Predict client:visible />' }),
+  });
 });
