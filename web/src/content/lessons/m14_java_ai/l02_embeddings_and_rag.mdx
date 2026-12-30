@@ -66,7 +66,7 @@ An embedding model gives you one. Think of `hashCode()`, which turns a string in
 <Spread>
 Take arrays of two numbers. The question is $[3, 4]$, and three chunks of text are $[6, 8]$, $[4, 3]$ and $[-4, 3]$. The first points in the same direction as the question, only longer. The second leans a little away. The third is at a right angle. <Term id="cosine-similarity">Cosine similarity</Term> turns that into scores of $1$, $0.96$ and $0$.
 
-In plain words: multiply the arrays number by number, add up, and divide by both lengths. An array read this way, as a direction, is called a <Term id="vector">vector</Term>. The real ones in this lesson hold 384 numbers, and nothing else changes.
+In plain words: multiply the arrays number by number, add up, and divide by both lengths. Length here is that of an arrow, not `array.length`: for $[3, 4]$ it is $\sqrt{3^2 + 4^2} = 5$. An array read this way, as a direction, is called a <Term id="vector">vector</Term>. The real ones in this lesson hold 384 numbers, and nothing else changes.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 190" alt="The question 3, 4 and the chunks 6, 8 on the same line, 4, 3 close to it, and minus 4, 3 at a right angle">
@@ -102,7 +102,7 @@ This happens once, at startup. You search for passages, not for whole documents,
 </Fragment>
 </WalkStep>
 <WalkStep title="Ask">
-The question goes through the _same_ model. Vectors from two different models have nothing to do with each other, even when their lengths match.
+The question goes through the _same_ model. Vectors from two different models have nothing to do with each other, even when both hold 384 numbers.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 110" alt="The chunks and the question go through one and the same embedding model">
@@ -272,7 +272,7 @@ For the same two vectors, LangChain4j's in-memory store and Spring AI's report d
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="Changing the model and keeping the stored vectors">
-Old and new vectors do not compare. If the lengths differ you get an exception; if they match you get nonsense without one. Embed everything again.
+Old and new vectors do not compare. If the arrays differ in size you get an exception; if the sizes match you get nonsense without one. Embed everything again.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 130" alt="The same arrow over two sets of axes that are turned differently: it means something else in each">
