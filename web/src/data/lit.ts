@@ -44,6 +44,7 @@ const LIT: Record<string, readonly FlatKind[]> = {
   'm06_working_with_llms/l04_context_engineering': ['token'],
   'm06_working_with_llms/l03_tool_use': ['token', 'tool'],
   'm06_working_with_llms/l05_prompting_claude': ['token', 'prob'],
+  'm06_working_with_llms/l06_asking_a_database': ['tool', 'token'],
   'm07_rag/l01_rag_from_scratch': ['token', 'vector'],
   'm07_rag/l03_chunking': ['token', 'vector'],
   'm07_rag/l04_vector_search': ['vector'],
@@ -51,6 +52,9 @@ const LIT: Record<string, readonly FlatKind[]> = {
   'm07_rag/l06_advanced_rag': ['vector', 'tool'],
   'm07_rag/l07_evaluating_rag': ['prob'],
   'm07_rag/l02_text_from_files': ['token'],
+  'm07_rag/l08_vector_database_in_use': ['vector'],
+  'm07_rag/l09_knowing_when_not_to_answer': ['prob'],
+  'm07_rag/l10_graph_rag': ['vector', 'token'],
   'm08_agents/l01_agent_loop': ['tool'],
   'm08_agents/l02_mcp': ['tool'],
   'm08_agents/l03_memory': ['token', 'tool'],
@@ -60,6 +64,7 @@ const LIT: Record<string, readonly FlatKind[]> = {
   'm08_agents/l07_agent_safety': ['tool'],
   'm08_agents/l08_agent_graphs': ['tool'],
   'm08_agents/l09_harness_and_loops': ['tool'],
+  'm08_agents/l10_many_tools_and_remote_servers': ['tool'],
   'm09_generative_media/l01_autoencoders_vae': ['vector', 'grad'],
   'm09_generative_media/l02_gans': ['param', 'grad'],
   'm09_generative_media/l03_diffusion': ['prob', 'grad'],
@@ -89,6 +94,9 @@ const LIT: Record<string, readonly FlatKind[]> = {
   'm15_ai_engineering/l01_choosing_a_model': ['prob'],
   'm15_ai_engineering/l02_prompt_rag_or_fine_tune': ['param', 'token', 'vector'],
   'm15_ai_engineering/l03_changing_without_breaking': ['prob'],
+  'm15_ai_engineering/l04_a_loop_that_runs_without_you': ['tool'],
+  'm15_ai_engineering/l05_calls_that_hold': ['tool'],
+  'm15_ai_engineering/l06_from_laptop_to_production': ['tool'],
 };
 
 const ALL = Object.keys(PLATE_NAMES) as FlatKind[];
