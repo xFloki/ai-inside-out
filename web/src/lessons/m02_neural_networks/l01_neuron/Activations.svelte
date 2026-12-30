@@ -74,7 +74,7 @@
   title="Four activations, one weighted sum"
   data="real"
   width="text"
-  prompt="Drag z from −6 to 6. Which activations stop changing, and where?"
+  prompt="Drag `z` from −6 to 6. Which activations stop changing, and where?"
   source="lessons/m02_neural_networks/l01_neuron/neuron.py"
   onreset={() => (z = 1)}
   grid={false}
@@ -129,7 +129,7 @@
 
   {#snippet controls()}
     <Slider
-      label="weighted sum z"
+      label="`z`, the weighted sum"
       bind:value={z}
       min={-Z_MAX}
       max={Z_MAX}

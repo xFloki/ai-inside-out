@@ -56,7 +56,7 @@
   id="resend"
   title="The same text, sent again and again"
   data="illustrative"
-  prompt="Drag Calls from 3 to 20. How many times more text is sent than was ever written?"
+  prompt="Drag `Calls` from 3 to 20. How many times more text is sent than was ever written?"
   source="web/src/lessons/m06_working_with_llms/l04_context_engineering/resend.ts"
   width="text"
   grid={false}

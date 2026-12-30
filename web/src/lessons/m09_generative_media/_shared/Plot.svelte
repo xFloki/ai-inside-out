@@ -42,7 +42,7 @@
 
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { ElementSize, onThemeChange, readToken } from '@kit';
+  import { ElementSize, Grip, onThemeChange, readToken } from '@kit';
   import { clamp } from '@core/math';
 
   interface Props {
@@ -66,6 +66,7 @@
   let canvas: HTMLCanvasElement | undefined = $state();
   let theme = $state(0);
   let dragging = false;
+  let touched = $state(false);
 
   const size = $derived(Math.max(120, Math.min(Math.floor(box.width), maxSize)));
 
@@ -169,7 +170,7 @@
 
   function onpointerdown(event: PointerEvent) {
     if (!onpoint) return;
-    dragging = true;
+    dragging = touched = true;
     canvas?.setPointerCapture(event.pointerId);
     onpoint(...toData(event));
     event.preventDefault();
@@ -214,13 +215,29 @@
     onpointercancel={() => (dragging = false)}
     {onkeydown}
   ></canvas>
+  {#if onpoint && point}
+    {@const [x0, x1, y0, y1] = domain}
+    <svg class="grip" width={size} height={size} aria-hidden="true">
+      <Grip
+        x={((point[0] - x0) / (x1 - x0)) * size}
+        y={size - ((point[1] - y0) / (y1 - y0)) * size}
+        used={touched}
+      />
+    </svg>
+  {/if}
 </div>
 
 <style>
   .plot {
     min-width: 0;
-    display: flex;
+    display: grid;
     justify-content: center;
+  }
+  .plot > :global(*) {
+    grid-area: 1 / 1;
+  }
+  .grip {
+    pointer-events: none;
   }
   canvas {
     display: block;

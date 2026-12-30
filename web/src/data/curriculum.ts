@@ -41,6 +41,7 @@ export interface ModuleSpec {
  * lesson doctor compares them).
  */
 const OPTIONAL = new Set<string>([
+  'm00_start_here/l04_math_in_depth',
   'm06_working_with_llms/l06_asking_a_database',
   'm07_rag/l10_graph_rag',
   'm08_agents/l10_many_tools_and_remote_servers',
@@ -89,10 +90,10 @@ export const curriculum: ModuleSpec[] = [
       'l02_math_you_need',
       'The math you need',
       'B07',
-      1,
-      'Vectors, the dot product, matrices as transformations, derivatives as slopes, probability distributions.',
-      'The same operations in NumPy.',
-      'A vector and matrix playground: drag vectors, see the dot product and a transformed grid.',
+      0,
+      'Three ideas and almost no formulas: a list of numbers can stand for a thing, a slope says which way is down, and probabilities share out one whole.',
+      'A dot product, a slope and sampling, each in a few lines.',
+      'Drag two arrows and see how much they agree, walk a ball down a valley, and draw words with given chances.',
     ],
     [
       'l03_python_for_java',
@@ -102,6 +103,15 @@ export const curriculum: ModuleSpec[] = [
       'The Python of this course for someone who writes Java: slices, broadcasting, matrix products, comprehensions, modules and backward.',
       'Each idiom next to the loops it replaces.',
       'Pick an expression, see which cells it takes or pairs, and read the same thing as Java loops.',
+    ],
+    [
+      'l04_math_in_depth',
+      'The math in depth',
+      'B07',
+      1,
+      'Matrices and what they do to space, derivatives with their formula, and softmax. For when a later lesson leans on them.',
+      'Matrix products, numerical derivatives, a gradient and softmax in NumPy.',
+      'A matrix playground: drag its two columns and watch the whole plane move.',
     ],
   ]),
 

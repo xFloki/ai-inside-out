@@ -4,7 +4,7 @@ The derivative of a function at a point answers one question: if the input moves
 how much does the output move, and in which direction? Training a model asks that question
 about the loss, for every weight.
 
-    uv run python -m lessons.m00_start_here.l02_math_you_need.derivatives
+    uv run python -m lessons.m00_start_here.l04_math_in_depth.derivatives
 """
 
 from __future__ import annotations

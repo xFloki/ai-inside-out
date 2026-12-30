@@ -1,6 +1,6 @@
 """The same four tools with the libraries the rest of the course uses.
 
-    uv run python -m lessons.m00_start_here.l02_math_you_need.with_libraries
+    uv run python -m lessons.m00_start_here.l04_math_in_depth.with_libraries
 
 NumPy does the linear algebra in one operator, and PyTorch finds derivatives by itself.
 """
@@ -20,10 +20,12 @@ def linear_algebra_in_numpy() -> dict[str, object]:
     logits = np.array([2.0, 1.0, 0.5, -1.0])
     return {
         "dot": a @ b,  # 6.0
-        "cosine": a @ b / (np.linalg.norm(a) * np.linalg.norm(b)),  # 0.6
+        # 0.6
+        "cosine": a @ b / (np.linalg.norm(a) * np.linalg.norm(b)),
         "transformed": shear @ np.array([1.0, 2.0]),  # [3. 2.]
         "determinant": np.linalg.det(shear),  # 1.0
-        "probs": torch.softmax(torch.tensor(logits), dim=0).numpy(),  # never overflows
+        # Never overflows, however large the logits.
+        "probs": torch.softmax(torch.tensor(logits), dim=0).numpy(),
     }
 
 

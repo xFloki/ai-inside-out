@@ -80,7 +80,7 @@
   id="bm25-live"
   title="BM25, live on the handbook"
   data="real"
-  prompt="Type a fault code such as E-417, then a question in your own words. Then set b to 0 and watch long chunks climb."
+  prompt="Type a fault code such as E-417, then a question in your own words. Then set `b` to 0 and watch long chunks climb."
   source="lessons/m07_rag/l05_hybrid_and_rerank/bm25.py"
   onreset={reset}
 >
@@ -183,7 +183,7 @@
 
   {#snippet controls()}
     <Slider
-      label="k1 (repeats saturate)"
+      label="`k1`, repeats saturate"
       bind:value={k1}
       min={0}
       max={3}
@@ -193,7 +193,7 @@
       width="12rem"
     />
     <Slider
-      label="b (length penalty)"
+      label="`b`, length penalty"
       bind:value={b}
       min={0}
       max={1}

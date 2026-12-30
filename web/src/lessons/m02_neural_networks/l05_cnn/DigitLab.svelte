@@ -209,7 +209,7 @@
   id={ID}
   title="A convolutional network reads your digit"
   data="real"
-  prompt="Draw a digit in the square. Then load the 7 and drag “Shift” to +8 px: the maps slide and the answer breaks."
+  prompt="Draw a digit in the square. Then load the 7 and drag `Shift` to +8 px: the maps slide and the answer breaks."
   source="lessons/m02_neural_networks/l05_cnn/model.py"
   onreset={reset}
 >

@@ -92,7 +92,7 @@
   title="IVF: search only the nearest cells"
   data="real"
   width="text"
-  prompt="With nprobe at 1, one true neighbor sits just across a cell border. Raise nprobe until it is found, and watch what that costs."
+  prompt="With `nprobe` at 1, one true neighbor sits just across a cell border. Raise `nprobe` until it is found, and watch what that costs."
   source={`${SOURCE_DIR}/ivf.py`}
   onreset={reset}
 >
@@ -249,7 +249,7 @@
         onchange={(value) => (preset = Number(value))}
       />
       <Slider
-        label="nprobe, cells scanned"
+        label="`nprobe`, cells scanned"
         bind:value={nprobe}
         min={1}
         max={cells.n_lists}

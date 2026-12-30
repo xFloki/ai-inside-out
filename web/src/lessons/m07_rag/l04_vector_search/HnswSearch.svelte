@@ -243,7 +243,7 @@
   id="hnsw-search"
   title="One search through a layered graph"
   data="real"
-  prompt="Press play and watch the count of distance computations. Then choose preset 7 and lower ef to 3: the search misses two of the three true neighbors."
+  prompt="Press play and watch the count of distance computations. Then choose preset 7 and lower `ef` to 3: the search misses two of the three true neighbors."
   source={`${SOURCE_DIR}/hnsw.py`}
   onreset={reset}
 >
@@ -555,7 +555,7 @@
         onchange={choosePreset}
       />
       <Slider
-        label="ef, nodes kept on layer 0"
+        label="`ef`, nodes kept on layer 0"
         value={ef}
         min={k}
         max={30}

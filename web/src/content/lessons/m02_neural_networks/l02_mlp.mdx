@@ -100,7 +100,7 @@ One layer first, then the whole network.
 ### A layer is one matrix
 
 <Spread>
-Each neuron in a layer has its own weight vector. Stack those vectors as the rows of a matrix $W$, collect the biases in a vector $\mathbf{b}$, and the whole layer is one line. Every neuron takes its weighted sum of the same input $\mathbf{x}$, and tanh is applied to each sum separately.
+Each neuron in a layer has its own weight vector. Stack those vectors as the rows of a <LessonLink id="m00_start_here/l04_math_in_depth">matrix</LessonLink> $W$, collect the biases in a vector $\mathbf{b}$, and the whole layer is one line. Every neuron takes its weighted sum of the same input $\mathbf{x}$, and tanh is applied to each sum separately.
 
 For the ring network, $W$ has 3 rows and 2 columns. Its first row is $[-4.69, 1.43]$ with bias −2.00, so for the point (0.1, 0.2) the first neuron computes $-4.69 \cdot 0.1 + 1.43 \cdot 0.2 - 2.00 = -2.183$, and $\tanh(-2.183) = -0.975$: the first of the three answers above.
 

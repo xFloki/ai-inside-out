@@ -84,7 +84,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 ## The course
 
 <!-- stats:start -->
-**94 of 94 lessons** have their interactive page (93 of them passed the full review loop), and 94 have runnable code and tests. Lessons not built yet are listed as planned. 3 more are nice to know: optional, last in their module.
+**94 of 94 lessons** have their interactive page (92 of them passed the full review loop), and 94 have runnable code and tests. Lessons not built yet are listed as planned. 4 more are nice to know: optional, last in their module.
 <!-- stats:end -->
 
 <!-- course-map:start -->
@@ -96,8 +96,9 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
 | ● | A map of AI | How AI, machine learning, deep learning and generative AI nest, and the turning points from the perceptron to agents. | [open](https://xfloki.github.io/ai-inside-out/start-here/map-of-ai/) | [code](lessons/m00_start_here/l01_map_of_ai/) |
-| ● | ★ The math you need | Vectors, the dot product, matrices as transformations, derivatives as slopes, and probability distributions. | [open](https://xfloki.github.io/ai-inside-out/start-here/math-you-need/) | [code](lessons/m00_start_here/l02_math_you_need/) |
+| ● | The math you need | Three ideas and almost no formulas: a list of numbers can stand for a thing, a slope says which way is down, and probabilities share out one whole. | [open](https://xfloki.github.io/ai-inside-out/start-here/math-you-need/) | [code](lessons/m00_start_here/l02_math_you_need/) |
 | ● | Python for Java readers | The Python of this course for someone who writes Java: slices, broadcasting, matrix products, comprehensions, modules and backward. | [open](https://xfloki.github.io/ai-inside-out/start-here/python-for-java/) | [code](lessons/m00_start_here/l03_python_for_java/) |
+| ● | ★ The math in depth (nice to know) | Matrices and what they do to space, derivatives with their formula, and softmax. For when a later lesson leans on them. | [open](https://xfloki.github.io/ai-inside-out/start-here/math-in-depth/) | [code](lessons/m00_start_here/l04_math_in_depth/) |
 
 </details>
 

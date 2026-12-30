@@ -19,8 +19,8 @@
           "title": "The math you need",
           "order": 2,
           "block": "B07",
-          "star": true,
-          "summary": "Vectors, the dot product, matrices as transformations, derivatives as slopes, and probability distributions."
+          "star": false,
+          "summary": "Three ideas and almost no formulas: a list of numbers can stand for a thing, a slope says which way is down, and probabilities share out one whole."
         },
         {
           "id": "m00_start_here/l03_python_for_java",
@@ -29,6 +29,15 @@
           "block": "B04",
           "star": false,
           "summary": "The Python of this course for someone who writes Java: slices, broadcasting, matrix products, comprehensions, modules and backward."
+        },
+        {
+          "id": "m00_start_here/l04_math_in_depth",
+          "title": "The math in depth",
+          "order": 4,
+          "block": "B07",
+          "star": true,
+          "summary": "Matrices and what they do to space, derivatives with their formula, and softmax. For when a later lesson leans on them.",
+          "optional": true
         }
       ]
     },

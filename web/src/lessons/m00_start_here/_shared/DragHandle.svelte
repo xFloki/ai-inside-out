@@ -4,7 +4,7 @@
 -->
 <script lang="ts">
   import { clamp } from '@core/math';
-  import { kindVar, type ColorKind } from '@kit';
+  import { Grip, kindVar, type ColorKind } from '@kit';
   import { snap, type Vec2 } from './linalg';
   import { vecLabel, type PlaneScale } from './plane';
 
@@ -31,10 +31,12 @@
   }: Props = $props();
 
   let dragging = $state(false);
+  let used = $state(false);
   const shown = $derived(at ?? value);
 
   function set(x: number, y: number) {
     const r = scale.range;
+    used = true;
     value = [clamp(snap(x, step), -r, r) + 0, clamp(snap(y, step), -r, r) + 0];
     onchange?.(value);
   }
@@ -93,6 +95,7 @@
   onpointercancel={onpointerup}
   {onkeydown}
 >
+  <Grip x={scale.x(shown[0])} y={scale.y(shown[1])} color={kindVar(kind)} {used} />
   <circle class="hit" cx={scale.x(shown[0])} cy={scale.y(shown[1])} r="20" />
   <circle class="ring" cx={scale.x(shown[0])} cy={scale.y(shown[1])} r="9" />
   <circle class="dot" cx={scale.x(shown[0])} cy={scale.y(shown[1])} r="4" />

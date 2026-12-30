@@ -3,7 +3,7 @@
   and the cross-entropy charges -log of the probability given to the true class.
 -->
 <script lang="ts">
-  import { ElementSize, Legend, Piece, Readout, Segmented, Slider } from '@kit';
+  import { ElementSize, Grip, Legend, Piece, Readout, Segmented, Slider, kindVar } from '@kit';
   import { fmt, fmtSigned } from '@core/format';
   import { clamp, lerp, linspace } from '@core/math';
   import { pointLoss, sigmoid } from './logistic';
@@ -52,10 +52,13 @@
   /** Pressing or dragging on either chart sets the logit. */
   function setFrom(event: PointerEvent) {
     if (event.type === 'pointermove' && !(event.buttons & 1)) return;
+    touched = true;
     const rect = (event.currentTarget as SVGElement).getBoundingClientRect();
     const share = (event.clientX - rect.left - PAD.left) / (chartW - PAD.left - PAD.right);
     z = Math.round(clamp(lerp(Z[0], Z[1], share), Z[0], Z[1]) * 10) / 10;
   }
+
+  let touched = $state(false);
 
   function reset() {
     z = 1.5;
@@ -109,6 +112,7 @@
       <line class="cursor" x1={sx(z)} x2={sx(z)} y1={PAD.top} y2={chartH - PAD.bottom} />
       <path class="curve is-prob" d={sigmoidPath} />
       <circle class="dot is-prob" cx={sx(z)} cy={sy(p, 1)} r="5" />
+      <Grip x={sx(z)} y={sy(p, 1)} axis="x" r={6} color={kindVar('prob')} used={touched} />
     </svg>
     <svg
       width={chartW}
@@ -147,6 +151,14 @@
       <line class="cursor" x1={sx(z)} x2={sx(z)} y1={PAD.top} y2={chartH - PAD.bottom} />
       <path class="curve is-loss" d={lossPath} />
       <circle class="dot is-loss" cx={sx(z)} cy={sy(loss, LOSS_MAX)} r="5" />
+      <Grip
+        x={sx(z)}
+        y={sy(loss, LOSS_MAX)}
+        axis="x"
+        r={6}
+        color={kindVar('grad')}
+        used={touched}
+      />
     </svg>
   </div>
   <p class="verdict">{verdict}</p>

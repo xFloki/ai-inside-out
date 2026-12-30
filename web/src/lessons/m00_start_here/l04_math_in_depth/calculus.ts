@@ -1,6 +1,6 @@
 /**
  * The example curve of the derivative figure and its slopes, mirroring
- * lessons/m00_start_here/l02_math_you_need/derivatives.py.
+ * lessons/m00_start_here/l04_math_in_depth/derivatives.py.
  */
 
 /** f(x) = x² */

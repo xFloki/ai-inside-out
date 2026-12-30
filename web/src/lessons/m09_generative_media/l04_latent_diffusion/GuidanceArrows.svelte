@@ -128,7 +128,7 @@
   id="guidance-arrows"
   title="Two predictions, and the line through them"
   data="real"
-  prompt="Move Guidance slowly from 0 to 6. At 0 and at 1 the green arrow lies on one of the other two."
+  prompt="Move `Guidance` slowly from 0 to 6. At 0 and at 1 the green arrow lies on one of the other two."
   source="lessons/m09_generative_media/l04_latent_diffusion/latent_diffusion.py"
   grid={false}
   onreset={reset}

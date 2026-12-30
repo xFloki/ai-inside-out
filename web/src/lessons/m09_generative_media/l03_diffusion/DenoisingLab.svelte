@@ -195,7 +195,7 @@
   id="denoising-lab"
   title="From a shape to noise, and from noise to a shape"
   data="real"
-  prompt="Press play and watch both halves. Then set Sampling steps to 5, and compare with 25."
+  prompt="Press play and watch both halves. Then set `Sampling steps` to 5, and compare with 25."
   source="lessons/m09_generative_media/l03_diffusion/diffusion.py"
   grid={false}
   onreset={reset}

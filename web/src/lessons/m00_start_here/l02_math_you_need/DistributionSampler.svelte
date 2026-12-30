@@ -95,7 +95,7 @@
       items={[
         { kind: 'vector', label: 'logit', mark: 'line' },
         { kind: 'prob', label: 'probability', mark: 'box' },
-        { kind: 'neutral', label: 'share of the draws', mark: 'dot' },
+        { kind: 'neutral', label: 'share of the draws', mark: 'line' },
       ]}
     />
   {/snippet}
@@ -156,11 +156,11 @@
   }
   .mark {
     position: absolute;
-    top: 50%;
-    width: 12px;
-    height: 12px;
-    margin: -6px 0 0 -6px;
-    border-radius: 50%;
+    top: -4px;
+    width: 4px;
+    height: 26px;
+    margin-left: -2px;
+    border-radius: 2px;
     background: var(--c-neutral);
     box-shadow: 0 0 0 2px var(--surface);
   }

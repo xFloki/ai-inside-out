@@ -164,7 +164,7 @@
   id="two-players"
   title="A forger and a detective, learning from each other"
   data="real"
-  prompt="Watch one run to the end. Then let D learn 3× faster and compare the losses."
+  prompt="Watch one run to the end. Then let `D` learn 3× faster and compare the losses."
   source="lessons/m09_generative_media/l02_gans/gans.py"
   grid={false}
   onreset={reset}

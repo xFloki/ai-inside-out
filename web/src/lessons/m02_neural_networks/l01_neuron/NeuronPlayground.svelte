@@ -9,7 +9,7 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Piece, Slider, Segmented, Button, Readout, ElementSize } from '@kit';
+  import { Piece, Slider, Segmented, Button, Readout, ElementSize, Grip, kindVar } from '@kit';
   import { loadData } from '@core/data';
   import { fmt } from '@core/format';
   import { clamp } from '@core/math';
@@ -167,6 +167,7 @@
 
   // ---- dragging the weight arrow ----
   let dragging = $state(false);
+  let touched = $state(false);
   let planeEl: HTMLDivElement | undefined = $state();
 
   function dragTo(event: PointerEvent) {
@@ -180,7 +181,7 @@
     lastMistakes = null;
   }
   function onpointerdown(event: PointerEvent) {
-    dragging = true;
+    dragging = touched = true;
     (event.currentTarget as Element).setPointerCapture(event.pointerId);
     dragTo(event);
   }
@@ -212,7 +213,7 @@
   const fmtOut = (v: number) => fmt(v, activation === 'step' ? 0 : 2);
   const edgeWidth = (weight: number) => 1 + (Math.abs(weight) / W_MAX) * 4;
   const prompt =
-    'Choose AND (1 only when both inputs are 1) and drag the blue arrow until all four points are right. Then try XOR (1 when exactly one is).';
+    'Choose AND (1 only when both inputs are 1) and drag the tip of the blue arrow `w` until all four points are right. Then try XOR (1 when exactly one is).';
 </script>
 
 <Piece
@@ -220,6 +221,7 @@
   title="One neuron, two inputs"
   data="real"
   {prompt}
+  names={{ w: kindVar('param') }}
   source="lessons/m02_neural_networks/l01_neuron/neuron.py"
   onreset={reset}
   grid={false}
@@ -280,6 +282,12 @@
               onpointercancel={onpointerup}
               {onkeydown}
             >
+              <Grip
+                x={sx(w1 * arrowScale)}
+                y={sy(w2 * arrowScale)}
+                color={kindVar('param')}
+                used={touched}
+              />
               <circle class="grab" cx={sx(w1 * arrowScale)} cy={sy(w2 * arrowScale)} r="18" />
               <!-- An arrowhead whose point is the tip of the vector. At w = 0 there is no direction. -->
               {#if w1 === 0 && w2 === 0}
@@ -292,7 +300,7 @@
                 />
               {/if}
             </g>
-            <text class="arrow-label" x={sx(w1 * arrowScale) + 12} y={sy(w2 * arrowScale) - 10}>
+            <text class="arrow-label" x={sx(w1 * arrowScale) + 20} y={sy(w2 * arrowScale) - 14}>
               w
             </text>
           {/snippet}
@@ -552,8 +560,8 @@
   }
   .arrow-label {
     font-family: var(--font-mono);
-    font-size: var(--fs-0);
-    font-weight: 500;
+    font-size: 1rem;
+    font-weight: 700;
     fill: var(--text);
     paint-order: stroke;
     stroke: var(--surface);

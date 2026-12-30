@@ -1,0 +1,455 @@
+---
+title: The math in depth
+summary: Matrices and what they do to space, derivatives with their formula, and softmax. Read it when a later lesson sends you here.
+module: m00_start_here
+order: 4
+block: B07
+level: core
+prerequisites: [m00_start_here/l02_math_you_need]
+status: reviewed
+updated: 2026-12-30
+---
+
+import { FillCode, Predict } from '@kit';
+import {
+  Callout,
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Recap,
+  Sketch,
+  Spread,
+  Tab,
+  Tabs,
+  Term,
+  Tile,
+  Tiles,
+  WalkStep,
+  Walkthrough,
+} from '@kit/prose';
+import BowlWalk from '@lessons/m00_start_here/l04_math_in_depth/BowlWalk.astro';
+import Quiz from '@kit/Quiz.svelte';
+import MatrixPlayground from '@lessons/m00_start_here/l04_math_in_depth/MatrixPlayground.svelte';
+import SlopeExplorer from '@lessons/m00_start_here/l04_math_in_depth/SlopeExplorer.svelte';
+
+<LessonLink id="m00_start_here/l02_math_you_need" /> has what you need to start the course. This
+page has the formulas, for the day one of them puzzles you. Most layers of a network multiply by a
+table of numbers: what does that do?
+
+<MatrixPlayground client:visible />
+
+## The idea in one sentence
+
+<KeyIdea>
+  <span class="k-param">Matrices</span> move vectors, <span class="k-grad">derivatives</span> measure how an output answers a nudge, and softmax turns any numbers into <span class="k-prob">probabilities</span>.
+
+  <Fragment slot="visual">
+    <Sketch viewBox="0 0 400 140" alt="Three small drawings: a leaning grid for matrices, a tangent on a curve for derivatives, and bars for softmax">
+      <path class="hair" d="M134 8V132M268 8V132" />
+      <path class="hair" d="M12 92H116M36 92 62 32M66 92 92 32M96 92 122 32M22 72H124M32 52H128" />
+      <path class="s-param" data-draw="stroke" pathLength="1" d="M36 92H66M58 86 66 92 58 98M36 92 49 62M42 67 49 62 50 71" />
+      <path class="ink-2" d="M146 26C172 104 206 104 256 20" />
+      <path class="s-grad" data-draw="stroke" pathLength="1" style="--i: 2" d="M196 98 252 42" />
+      <circle class="f-grad" data-draw="fade" style="--i: 2" cx="223" cy="71" r="5" />
+      <path class="f-prob" data-draw="fade" style="--i: 4" d="M284 94V30h22v64zM314 94V70h22v24zM344 94V79h22v15zM374 94V90h16v4z" />
+      <text class="strong" x="68" y="124" text-anchor="middle">matrices</text>
+      <text class="strong" x="201" y="124" text-anchor="middle">derivatives</text>
+      <text class="strong" x="336" y="124" text-anchor="middle">softmax</text>
+    </Sketch>
+  </Fragment>
+</KeyIdea>
+
+## Intuition: a matrix moves vectors
+
+A **matrix** is a table of numbers. Multiplying it by a vector gives a new vector, and each entry of the result is a dot product of one row with the input:
+
+<Formula
+  tex={String.raw`\kparam{\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}} \kvector{\begin{pmatrix} 1 \\ 2 \end{pmatrix}} = \begin{pmatrix} 1 \cdot 1 + 1 \cdot 2 \\ 0 \cdot 1 + 1 \cdot 2 \end{pmatrix} = \kvector{\begin{pmatrix} 3 \\ 2 \end{pmatrix}}`}
+/>
+
+The same matrix moves every point of the plane, which is what the first piece shows on a grid.
+
+Read a matrix by its columns: they are where the two unit arrows $(1, 0)$ and $(0, 1)$ land. Take the matrix of the example, called a shear, and choose Shear in the piece: the first arrow stays put and the second leans over to $(1, 1)$.
+
+Those two arrows decide everything else. The point $(1, 2)$ is one of the first arrow plus two of the second, so it lands on $1 \cdot (1, 0) + 2 \cdot (1, 1) = (3, 2)$, the same answer as with rows.
+
+## Inside
+
+### Areas, products and shapes
+
+<Spread>
+The **determinant** says what happens to areas. For a matrix with rows $(a, b)$ and $(c, d)$ it is $ad - bc$. Its size is the factor that every area is multiplied by, and a minus sign means that the plane was mirrored. When it is 0, both columns lie on one line, the plane collapses onto a line, and the information about where a point was is gone.
+
+<Fragment slot="visual">
+
+| Preset | Determinant | What it does to the plane                          |
+| ------ | ----------- | -------------------------------------------------- |
+| Scale  | 1           | stretches by 2 one way, squeezes by half the other |
+| Flip   | −1          | mirrors it                                         |
+| Squash | 0           | flattens it onto a line                            |
+
+</Fragment>
+</Spread>
+
+Doing one transformation after another is again a single matrix, called their **product**. Follow the two unit arrows:
+
+<Tiles>
+<Tile title="Rotate by 90°, then stretch x by 2">
+$(1, 0)$ goes to $(0, 1)$ and stays there. $(0, 1)$ goes to $(-1, 0)$ and then to $(-2, 0)$. Those are the two columns, so the product has rows $(0, -2)$ and $(1, 0)$.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="After rotating and then stretching, one arrow points up with length 1 and the other points left with length 2">
+    <path class="hair" d="M60 104H340M200 14V120" />
+    <path class="s-param" data-draw="stroke" pathLength="1" d="M200 104V58M194 68 200 57 206 68" />
+    <path class="s-param" data-draw="stroke" pathLength="1" style="--i: 1" d="M200 104H108M118 98 107 104 118 110" />
+    <text class="strong" x="212" y="62">(0, 1)</text>
+    <text class="strong" x="108" y="92" text-anchor="middle">(−2, 0)</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile title="Stretch x by 2, then rotate by 90°">
+The same two steps in the other order give rows $(0, -1)$ and $(2, 0)$. The order matters. A product is written with the first step on the right: in $AB$, $B$ acts first.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="After stretching and then rotating, one arrow points up with length 2 and the other points left with length 1">
+    <path class="hair" d="M60 104H340M200 6V120" />
+    <path class="s-param" data-draw="stroke" pathLength="1" d="M200 104V12M194 22 200 11 206 22" />
+    <path class="s-param" data-draw="stroke" pathLength="1" style="--i: 1" d="M200 104H154M164 98 153 104 164 110" />
+    <text class="strong" x="212" y="24">(0, 2)</text>
+    <text class="strong" x="152" y="92" text-anchor="middle">(−1, 0)</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+Without arrows, use dot products again. The entry in row $i$ and column $j$ of $AB$ is row $i$ of $A$ times column $j$ of $B$:
+
+<Formula
+  tex={String.raw`\underbrace{\kparam{\begin{pmatrix} 1 & 2 & 0 \\ 0 & 1 & 3 \end{pmatrix}}}_{A} \; \underbrace{\kparam{\begin{pmatrix} 2 & 1 \\ 0 & 1 \\ 1 & 0 \end{pmatrix}}}_{B} = \begin{pmatrix} 2 & 3 \\ 3 & 1 \end{pmatrix}`}
+/>
+
+The 2 in the corner is $1 \cdot 2 + 2 \cdot 0 + 0 \cdot 1$. The 3 beside it uses the same row and the next column: $1 \cdot 1 + 2 \cdot 1 + 0 \cdot 0$.
+
+A matrix with 2 rows and 3 columns has the **shape** $(2, 3)$. Here $(2, 3)$ times $(3, 2)$ gives $(2, 2)$. The inner numbers must match, so that rows and columns are equally long. The outer ones are the shape of the result.
+
+<Predict
+  client:visible
+  id="m00-l02-product-shape"
+  question={'Matrix A has shape (4,\u00a03) and B has shape (3,\u00a05). What is the shape of AB?'}
+  options={['(4, 5)', '(3, 3)', '(5, 4)']}
+  answer={0}
+  explain="The inner 3s match and disappear. There are 4 rows in A and 5 columns in B, so there are 4 × 5 dot products."
+/>
+
+When the shapes do not fit, one matrix is often turned on its side. The **transpose** $A^\top$ has the rows of $A$ as its columns, so $(2, 3)$ becomes $(3, 2)$. Which one you turn decides which rows meet which columns, so check what each axis means. For two column vectors, $\mathbf{a}^\top \mathbf{b}$ is a row times a column: the dot product once more.
+
+The basic layer of a neural network is a matrix times a vector, plus a shift (the bias), followed by a simple nonlinear function applied to each entry. Module 2 builds one.
+
+### A derivative is a slope
+
+Take $f(x) = x^2$ and stand at $x = 1$. Draw a straight line through the curve at $x$ and at $x + h$, and measure its slope: rise over run.
+
+<SlopeExplorer client:visible />
+
+<Spread>
+As $h$ shrinks, the slope settles on 2. That limit is the **derivative**. For $f(x) = x^2$ the fraction is $((x + h)^2 - x^2) / h = 2x + h$, which goes to $2x$. At $x = 1$ that is 2, the number that the slopes in the table approach.
+
+It says how fast the output changes when you nudge the input: near $x = 1$, moving $x$ by 0.01 moves $f$ by about 0.02.
+
+<Fragment slot="visual">
+<Formula tex={String.raw`\kgrad{f'(x)} = \lim_{h \to 0} \frac{f(x + h) - f(x)}{h}`} />
+
+| $h$   | 1   | 0.5 | 0.1 | 0.01 |
+| ----- | --- | --- | --- | ---- |
+| Slope | 3   | 2.5 | 2.1 | 2.01 |
+
+</Fragment>
+</Spread>
+
+A function of several inputs has one derivative per input, each measured while the others stay still. Collected in a vector, they are the <Term id="gradient">gradient</Term>, and it points in the direction in which the function grows fastest.
+
+<Predict
+  client:visible
+  id="m00-l02-bowl-step"
+  question={
+    'The bowl in the next steps is lowest at (1,\u00a0−2). You stand at (3,\u00a00), where the height is 12 and the gradient is (4,\u00a08). You subtract a tenth of the gradient. What happens to the height?'
+  }
+  options={['It drops a little, by about a tenth', 'It drops to less than half', 'It goes up']}
+  answer={1}
+  explain="You land on (2.6, −0.8), where the height is 5.44. The steps below work it out."
+/>
+
+<Walkthrough label="One step down the bowl">
+<WalkStep title="Measure both slopes">
+Take $g(x, y) = (x - 1)^2 + 2(y + 2)^2$ at the point $(3, 0)$, where $g = 12$. Hold one input still and use the rule $2x$ on the other. Shifting a curve shifts its slope with it, so $(x - 1)^2$ has slope $2(x - 1)$, and a factor 2 in front doubles the slope. The gradient there is $(4, 8)$.
+
+The curly $\partial$ means the derivative for one input while the others stay still.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\begin{aligned} \kgrad{\frac{\partial g}{\partial x}} &= 2(x - 1) = 4 \\[0.4em] \kgrad{\frac{\partial g}{\partial y}} &= 2 \cdot 2(y + 2) = 8 \end{aligned}`}
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Step the other way">
+Subtract a tenth of the gradient from the point. That tenth is called the <Term id="learning-rate">learning rate</Term>. You reach $(2.6, -0.8)$, where $g = 5.44$.
+
+<Fragment slot="visual">
+  <Formula tex={String.raw`\kparam{(3, 0)} - 0.1 \cdot \kgrad{(4, 8)} = \kparam{(2.6, -0.8)}`} />
+</Fragment>
+</WalkStep>
+<WalkStep title="Repeat">
+Each step takes you closer to the bottom. This walk has a name, <Term id="gradient-descent">gradient descent</Term>.
+
+<Fragment slot="visual">
+  <BowlWalk alt="The bowl seen from above as nested ovals. A path of steps goes from (3, 0) toward the lowest point at (1, -2), with shorter and shorter steps" />
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+Put a <Term id="loss">loss</Term>, a number that says how wrong a model is, in place of the bowl, and millions of parameters in place of two inputs, and this is how almost every neural network in the course is trained.
+
+### Softmax, expected value and surprise
+
+A model gives a <Term id="logit">logit</Term>, a raw number, to each option. <Term id="softmax">Softmax</Term> exponentiates each one, with $e \approx 2.718$, and divides by the total:
+
+<Spread>
+<Formula
+  size="large"
+  tex={String.raw`\kprob{p_i} = \frac{e^{\kvector{z_i}}}{\sum_j e^{\kvector{z_j}}}`}
+  legend={[
+    { kind: 'prob', symbol: 'p_i', text: 'the probability of option i' }, { symbol: 'z_i', text: 'its logit', kind: 'vector' },
+  ]}
+/>
+
+The exponentials add up to 12.12, so mat gets $7.39 / 12.12 = 0.61$.
+
+<Fragment slot="visual">
+
+| Word | Logit $z$ | $e^z$ | Probability |
+| ---- | --------- | ----- | ----------- |
+| mat  | 2         | 7.39  | 0.61        |
+| sofa | 1         | 2.72  | 0.22        |
+| roof | 0.5       | 1.65  | 0.14        |
+| moon | −1        | 0.37  | 0.03        |
+
+</Fragment>
+</Spread>
+
+<Tiles>
+<Tile title="Expected value">
+The average you would get over many draws, each outcome weighted by its probability: $(1 + 2 + 3 + 4 + 5 + 6) / 6 = 3.5$ for a fair die.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Six equal bars for the faces of a die, balanced on a point at 3.5">
+    <path class="t-prob" d="M64 40h32v40h-32zM112 40h32v40h-32zM160 40h32v40h-32zM208 40h32v40h-32zM256 40h32v40h-32zM304 40h32v40h-32z" />
+    <path class="ink" d="M50 82H350" />
+    <path class="fill-ink" data-draw="fade" style="--i: 1" d="M200 84 210 102H190Z" />
+    <text x="80" y="32" text-anchor="middle">1</text><text x="128" y="32" text-anchor="middle">2</text><text x="176" y="32" text-anchor="middle">3</text><text x="224" y="32" text-anchor="middle">4</text><text x="272" y="32" text-anchor="middle">5</text><text x="320" y="32" text-anchor="middle">6</text>
+    <text class="strong" x="200" y="122" text-anchor="middle">3.5</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile title="Surprise">
+The surprise of an outcome is $-\ln p$, where $\ln$, the natural logarithm, undoes $e^x$: 0.50 for mat and 3.50 for moon. The next module turns surprise into the loss that trains a classifier.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Two bars: a short one of 0.50 for mat, and one seven times as long, 3.50, for moon">
+    <path class="f-grad" data-draw="fade" d="M80 26h36v26h-36z" />
+    <path class="f-grad" data-draw="fade" style="--i: 1" d="M80 76h252v26h-252z" />
+    <text class="strong" x="70" y="44" text-anchor="end">mat</text><text class="strong" x="70" y="94" text-anchor="end">moon</text>
+    <text x="124" y="44">0.50</text><text x="340" y="94">3.50</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+### Where the dot product gets its meaning
+
+<Spread>
+Take the arrows $\mathbf{a} = (3, 1)$ and $\mathbf{b} = (1, 3)$, with dot product 6. That 6 is the length of one arrow times the length of the other's shadow on it (counted as negative when the shadow falls on the opposite side), which works out to:
+
+$$
+\mathbf{a} \cdot \mathbf{b} = \lvert\mathbf{a}\rvert \, \lvert\mathbf{b}\rvert \cos\varphi
+$$
+
+Here $\varphi$ is the angle between the two arrows, and $\lvert\mathbf{a}\rvert$ is the length of $\mathbf{a}$. The cosine goes from 1 (same direction) through 0 (right angle) to −1 (opposite). Both arrows here have length $\sqrt{3^2 + 1^2} = \sqrt{10} = 3.16$, so $\cos\varphi = 6 / 10 = 0.6$ and the angle is 53.1°.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 220" alt="The arrows a = (3, 1) and b = (1, 3) from one corner, the angle of 53.1 degrees between them, and the shadow of a on b">
+    <path class="hair" d="M90 200H380M110 212V16" />
+    <path class="hair" d="M165 35 134 128" />
+    <path class="ink thin dashed" data-draw="fade" style="--i: 3" d="M275 145 143 101" />
+    <path class="ink" data-draw="fade" style="--i: 4; stroke-width: 11; stroke-opacity: 0.35" d="M110 200 143 101" />
+    <path class="s-vector" data-draw="stroke" pathLength="1" d="M110 200 275 145M262 143 276 145 266 155" />
+    <path class="s-vector" data-draw="stroke" pathLength="1" style="--i: 1" d="M110 200 165 35M155 44 165 34 168 48" />
+    <path class="ink thin" data-draw="fade" style="--i: 2" d="M148 187A40 40 0 0 0 123 162" />
+    <text class="strong" x="284" y="142">a</text>
+    <text class="strong" x="174" y="32">b</text>
+    <text x="152" y="168">53.1°</text>
+    <text x="104" y="156" text-anchor="end">shadow</text>
+  </Sketch>
+</Fragment>
+</Spread>
+
+## Code
+
+Each tool is a few lines of NumPy in its own file.
+
+<Tabs label="The tools in NumPy">
+<Tab label="Matrices">
+A matrix times a vector. `apply` builds the result from the columns, as the piece draws it, and returns the same numbers as `M @ v`. `apply_to_points` moves a whole grid in one call: it holds one point per row, so it multiplies by the transpose, `M.T`.
+
+<CodeFromRepo file="lessons/m00_start_here/l04_math_in_depth/matrices.py" region="matvec" />
+</Tab>
+<Tab label="Derivatives">
+The slope of the line through two points, and the two-sided version that measures a derivative to six digits.
+
+<CodeFromRepo file="lessons/m00_start_here/l04_math_in_depth/derivatives.py" region="slope" />
+</Tab>
+<Tab label="Softmax">
+Softmax. Subtracting the largest logit first changes nothing in the result and keeps `exp` from overflowing.
+
+<CodeFromRepo file="lessons/m00_start_here/l04_math_in_depth/softmax.py" region="softmax" />
+</Tab>
+</Tabs>
+
+### With real libraries
+
+<Tabs label="The same tools in two libraries">
+<Tab label="NumPy">
+Linear algebra is one expression each. NumPy has no softmax, so that one comes from PyTorch.
+
+<CodeFromRepo file="lessons/m00_start_here/l04_math_in_depth/with_libraries.py" region="numpy" />
+</Tab>
+<Tab label="PyTorch autograd">
+PyTorch records every operation and works out the exact gradient from the record. For $x^2$ at 1 it returns 2, and for the bowl at $(3, 0)$ it returns $(4, 8)$, the numbers above.
+
+<CodeFromRepo file="lessons/m00_start_here/l04_math_in_depth/with_libraries.py" region="autograd" />
+</Tab>
+</Tabs>
+
+## Pitfalls
+
+<Tiles>
+<Tile mark="pitfall" title="Stepping along the gradient">
+The gradient points uphill. To lower a loss you subtract it. And it describes the function only near the point where you measured it, so a step that is too long can land higher than it started.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="A ball on the side of a bowl. The arrow marked gradient points up the slope, the arrow marked step points down">
+    <path class="ink-2" d="M60 14C120 150 280 150 340 14" />
+    <path class="s-grad" data-draw="stroke" pathLength="1" d="M296 78 326 34M316 40 327 33 326 46" />
+    <path class="s-param" data-draw="stroke" pathLength="1" style="--i: 1" d="M284 88 250 108M262 107 249 109 256 98" />
+    <circle class="f-param" cx="290" cy="85" r="6" />
+    <text x="312" y="30" text-anchor="end">gradient</text><text x="238" y="94" text-anchor="end">step</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Treating logits as probabilities">
+Logits can be negative and do not add up to 1. Adding the same number to all of them changes no probability, so only their differences matter.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Three bars around a zero line on the left, the same bars all shifted up on the right, and an equals sign between them">
+    <path class="hair" d="M30 90H160M240 90H370" />
+    <path class="t-vector" d="M44 90V40h26v50zM82 90V66h26v24zM120 90V114h26v-24z" />
+    <path class="t-vector" d="M254 90V16h26v74zM292 90V42h26v48zM330 90h26v3h-26z" />
+    <text class="strong" x="200" y="74" text-anchor="middle">same p</text>
+    <text x="95" y="126" text-anchor="middle">z</text>
+    <text x="305" y="126" text-anchor="middle">z + a constant</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+<Callout kind="pitfall" title="Mixing up matrix products">
+
+In NumPy and PyTorch, `*` multiplies entry by entry and `@` is the matrix product. Both run without an error on square matrices and give different results. Write the shapes next to the code: `(2, 3) @ (3,)` gives `(2,)`.
+
+</Callout>
+
+## Check yourself
+
+<Recap>
+
+- Read a matrix by its columns and see what it does to a grid.
+- Multiply two matrices, and say which shapes fit.
+- Take one step of gradient descent by hand.
+- Turn a list of logits into probabilities with the formula.
+
+</Recap>
+
+<Quiz
+  client:visible
+  id="math-scale-point"
+  question="The Scale matrix has rows `(2, 0)` and `(0, 0.5)`. Where does it send the point `(1, 2)`?"
+  options={['`(2, 1)`', '`(2, 4)`', '`(0.5, 4)`']}
+  answer={0}
+  explain="Each output is a row times the point: 2 × 1 + 0 × 2 = 2 and 0 × 1 + 0.5 × 2 = 1. The determinant is 2 × 0.5 = 1, so shapes change and areas do not."
+  explanations={[
+    '',
+    'That doubles both coordinates. The second row multiplies y by 0.5, not by 2.',
+    'The two factors are swapped here. The first row stretches x by 2, and the second row halves y.',
+  ]}
+/>
+
+<Exercise title="Collapse the plane" difficulty="practice">
+  In the matrix piece, drag the tips of `col 1` and `col 2` until they lie on the same line. What happens to the grid and to the determinant? Can the transformation be undone?
+
+  <Fragment slot="hint">The two arrows are the columns of the matrix.</Fragment>
+  <Fragment slot="solution">
+    The grid collapses onto that line and the determinant reads 0. Many different points now land on the same spot, so nothing can tell where a point came from: the transformation cannot be undone. The Squash preset is one example.
+  </Fragment>
+</Exercise>
+
+<Quiz
+  client:visible
+  id="math-one-step"
+  question="For `f(x) = x²` the derivative is `2x`. You stand at `x = 3` and move against the slope by 0.1 times the slope. Where do you land?"
+  options={['`3.6`', '`2.9`', '`2.4`']}
+  answer={2}
+  explain="The slope at 3 is 6, so you move to 3 − 0.1 × 6 = 2.4, and f drops from 9 to 5.76. This is one step of gradient descent with a learning rate of 0.1."
+  explanations={[
+    'That is a step along the slope, which is uphill: f grows from 9 to 12.96.',
+    'That subtracts 0.1 itself. The step is 0.1 times the slope, and the slope is 6.',
+    '',
+  ]}
+/>
+
+<FillCode
+  client:visible
+  id="m00-l02-softmax"
+  question="Complete softmax, so that the four logits become the probabilities of this page."
+  code={`
+    logits = np.array([2.0, 1.0, 0.5, -1.0])
+    exps = np.exp({{1}})
+    p = exps / {{2}}
+    print(p.round(2))
+  `}
+  blanks={[
+    {
+      accept: [
+        'logits',
+        'logits - logits.max()',
+        'logits - np.max(logits)',
+        'logits - max(logits)',
+      ],
+      hint: 'Exponentiate every raw number.',
+      width: 22,
+    },
+    {
+      accept: ['exps.sum()', 'np.sum(exps)', 'sum(exps)'],
+      hint: 'Divide by the total, so that the results add up to 1.',
+      width: 14,
+    },
+  ]}
+  explain="Exponentiating makes every number positive, and dividing by the total makes them add up to 1."
+  output="[0.61 0.22 0.14 0.03]"
+/>
+
+## Go deeper
+
+- 3Blue1Brown, _Essence of Linear Algebra_ (video series, 2016), [3blue1brown.com](https://3blue1brown.com/topics/linear-algebra): the geometric view of matrices used on this page, in short animated episodes.
+- Deisenroth, Faisal and Ong, _Mathematics for Machine Learning_ (2020), free at [mml-book.github.io](https://mml-book.github.io/), chapters 2, 3, 5 and 6: linear algebra, geometry, vector calculus and probability in more depth than this course needs.
+- Goodfellow, Bengio and Courville, _Deep Learning_ (2016), free at [deeplearningbook.org](https://www.deeplearningbook.org/), chapters 2 to 4: a compact reference for the notation you will meet in papers.

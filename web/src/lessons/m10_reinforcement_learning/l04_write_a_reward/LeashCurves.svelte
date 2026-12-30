@@ -50,7 +50,7 @@
   id="leash-curves"
   title="What a leash does to a bad reward, and to a good one"
   data="real"
-  prompt="β = 1 is the tightest leash. Loosen it step by step. When does the leaky reward collapse, and what does the careful one do?"
+  prompt="`β` = 1 is the tightest leash. Loosen it step by step. When does the leaky reward collapse, and what does the careful one do?"
   source="lessons/m10_reinforcement_learning/l04_write_a_reward/export.py"
   grid={false}
   onreset={() => (leash = 1)}
@@ -82,7 +82,7 @@
     />
   {/snippet}
   {#snippet controls()}
-    <Segmented label="Leash β" options={LEASHES} bind:value={leash} />
+    <Segmented label="Leash `β`" options={LEASHES} bind:value={leash} />
   {/snippet}
 </Piece>
 

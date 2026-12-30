@@ -10,6 +10,8 @@ export { default as Scene } from './Scene.svelte';
 export { default as Step } from './Step.svelte';
 
 export { default as Slider } from './Slider.svelte';
+export { default as Grip } from './Grip.svelte';
+export { default as Named } from './Named.svelte';
 export { default as Toggle } from './Toggle.svelte';
 export { default as Segmented } from './Segmented.svelte';
 export { default as Select } from './Select.svelte';
