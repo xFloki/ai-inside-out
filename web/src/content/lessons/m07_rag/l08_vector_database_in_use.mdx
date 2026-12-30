@@ -1,0 +1,312 @@
+---
+title: A vector database in use
+summary: 'What changes when documents have owners and dates and the index changes every day: filters, updates and deletions.'
+module: m07_rag
+order: 8
+block: B05
+level: core
+prerequisites: ['m07_rag/l03_chunking', 'm07_rag/l04_vector_search']
+status: ready
+updated: 2026-12-30
+---
+
+import CostCurves from '@lessons/m07_rag/l08_vector_database_in_use/CostCurves.svelte';
+import FilterMap from '@lessons/m07_rag/l08_vector_database_in_use/FilterMap.svelte';
+import SyncPage from '@lessons/m07_rag/l08_vector_database_in_use/SyncPage.svelte';
+import Quiz from '@kit/Quiz.svelte';
+import { FillCode, Predict } from '@kit';
+import {
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Optional,
+  Recap,
+  Sketch,
+  Spread,
+  Tab,
+  Tabs,
+  Term,
+  Tile,
+  Tiles,
+  WalkStep,
+  Walkthrough,
+} from '@kit/prose';
+
+"Find the nearest text" was the easy question. Real ones come with a condition: only this customer's contracts, only this year's prices. Below, you ask for the 3 nearest rows that match. How can the answer be empty when 15 rows match?
+
+<FilterMap client:visible />
+
+## The idea in one sentence
+
+<KeyIdea>
+A <span class="k-vector">vector index</span> only knows distances: every <span class="k-token">condition</span>, edit and deletion has to be added to it, and where you add it decides <span class="k-prob">what comes back</span>.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 150" alt="A row of the database: an id, the text, its owner, and the vector. The index is built on the vector alone.">
+    <path class="ink-3" d="M16 34h40v32h-40zM60 34h70v32h-70z" /><path class="t-token s-token" d="M134 34h78v32h-78z" /><path class="t-vector s-vector" d="M216 34h88v32h-88z" />
+    <text x="36" y="54" text-anchor="middle">id</text><text x="95" y="54" text-anchor="middle">text</text><text x="173" y="54" text-anchor="middle">owner</text><text x="260" y="54" text-anchor="middle">vector</text>
+    <path class="ink" data-draw="stroke" pathLength="1" d="M260 70V98M254 91 260 99 266 91" />
+    <text x="260" y="118" text-anchor="middle" class="strong">the index</text><text x="173" y="88" text-anchor="middle">not in it</text>
+  </Sketch>
+</Fragment>
+</KeyIdea>
+
+## Intuition: how many of 12 survive
+
+<Spread ratio="visual">
+In the map, the search keeps the 12 nearest points of any kind. That is the `ef` of <LessonLink id="m07_rag/l04_vector_search" />. Then it drops those that do not match.
+
+If half of the points match, about 6 of the 12 survive, and you asked for 3. If 15 of the 300 match, that is 5%, and 5% of 12 is 0.6. Most of the time you get one row or none.
+
+The search did nothing wrong. It found the nearest points, and they belong to somebody else.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\kprob{\text{rows left}} \approx \kvector{ef} \cdot \ktoken{s}`}
+    legend={[
+      { kind: 'vector', symbol: 'ef', text: 'rows the search keeps' },
+      { kind: 'token', symbol: 's', text: 'share of all rows that match' },
+    ]}
+    caption="When matching rows are spread evenly over the map."
+  />
+</Fragment>
+</Spread>
+
+## Inside: conditions, edits, deletions
+
+### Three places for a condition
+
+<Walkthrough label="After, during or before the search">
+<WalkStep title="After the search">
+Search as if there were no condition, then drop what does not match. The cost never changes, and neither does the number of candidates. The rarer the match, the emptier the answer.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 90" alt="Six nearest rows, of which one matches and five are dropped">
+    <path class="t-vector s-vector" d="M20 26h30v30h-30zM56 26h30v30h-30zM92 26h30v30h-30zM128 26h30v30h-30zM164 26h30v30h-30zM200 26h30v30h-30z" /><path class="f-token" d="M132 30h22v22h-22z" />
+    <path class="s-grad" d="M24 30 46 52M60 30 82 52M96 30 118 52M168 30 190 52M204 30 226 52" /><text x="125" y="78" text-anchor="middle">6 found, 1 left</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="During it">
+Walk through every point, but keep only those that match. A point that does not match is still a stepping stone. The search goes on until it holds enough matching rows, so a rare condition makes it walk through most of the graph.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 90" alt="A walk that steps on points that do not match to reach the ones that do">
+    <path class="ink" data-draw="stroke" pathLength="1" d="M30 60 80 34 130 58 180 30 230 56 286 32" /><circle class="t-neutral ink-3" cx="30" cy="60" r="7" /><circle class="t-neutral ink-3" cx="80" cy="34" r="7" /><circle class="f-token" cx="130" cy="58" r="9" /><circle class="t-neutral ink-3" cx="180" cy="30" r="7" /><circle class="t-neutral ink-3" cx="230" cy="56" r="7" /><circle class="f-token" cx="286" cy="32" r="9" />
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="Before it">
+Find the matching rows with an ordinary database index, then measure the distance to each of them. No graph is used, so nothing is missed. It costs one distance per matching row: little for a rare condition, a lot for a common one.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 90" alt="Only the three matching rows are measured, straight from the query">
+    <path class="ink" data-draw="stroke" pathLength="1" d="M160 72 70 28M160 72 160 28M160 72 250 28" /><circle class="f-token" cx="70" cy="24" r="9" /><circle class="f-token" cx="160" cy="24" r="9" /><circle class="f-token" cx="250" cy="24" r="9" /><circle class="t-neutral ink-3" cx="115" cy="24" r="5" /><circle class="t-neutral ink-3" cx="205" cy="24" r="5" /><path class="ink" d="M152 74H168M160 66V82" />
+  </Sketch>
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+The same three on 10,000 lines of Shakespeare, with a condition on who speaks. You ask for 10 rows and the search keeps 50.
+
+<Predict
+  client:visible
+  id="vector-database-rows-left"
+  question="262 of the 10,000 lines match, 2.6%. With the condition applied after the search, how many of the 10 rows come back on average?"
+  min={0}
+  max={10}
+  step={0.5}
+  answer={1.1}
+  format="fixed1"
+  unit="rows"
+  tolerance={1}
+  explain="1.1 rows. The formula gives 50 · 0.026 = 1.3, close to what we measured."
+/>
+
+<CostCurves client:visible view="filters" />
+
+There is no winner for every condition. Down to about a quarter of the rows, walking the graph is cheaper. Below that, measuring every match is cheaper, and exact. The crossing depends on size: we found it between 40% and 50% with 2,500 rows, and between 20% and 30% with 10,000. That is why good databases estimate how many rows match and then choose.
+
+### Documents change
+
+An index is a copy, and copies go out of date. Somebody edits one page of the handbook, and a job cuts it into <Term id="chunk">chunks</Term> again. Which old rows should go?
+
+<SyncPage client:visible />
+
+If every version gets new ids, the old dinner time stays, next to the new one. With 60-word chunks it even comes first. The model receives both and has no way to know which is current.
+
+Naming rows by page and place replaces them, but a shorter page leaves its old end behind. Naming them by their text works for every edit in the piece: the same text needs no work, and a name that the page no longer produces is deleted.
+
+How you cut matters too. One new paragraph at the top moves every 60-word window, so all 5 are embedded again. Cut by paragraph and named by text, only the new one is.
+
+### What a deletion leaves
+
+In the graph, other points reach their neighbors through the one you delete. Databases usually mark the row as deleted and clean up later. A marked row is one more condition: "only what still exists".
+
+<CostCurves client:visible view="deletions" />
+
+With half of the rows marked, a search needs 1,617 distances instead of 946. Cutting the points out without repairing the graph looks faster, but recall falls from 0.96 to 0.88. Rebuilding gives 878 and costs 10.1 million distances, which takes almost 14,000 searches to win back. So you clean up now and then, not after every deletion.
+
+## Code
+
+<Tabs label="Two parts of the code">
+<Tab label="Filter during the search">
+Two heaps: `to_visit` takes every near point, `kept` only the matching ones.
+
+<CodeFromRepo file="lessons/m07_rag/l08_vector_database_in_use/filtered.py" region="inside" />
+</Tab>
+<Tab label="Sync a page">
+Three ways to name a row, and what each one does with the old ones.
+
+<CodeFromRepo file="lessons/m07_rag/l08_vector_database_in_use/store.py" region="sync" />
+</Tab>
+</Tabs>
+
+<FillCode
+  client:visible
+  id="vector-database-sync"
+  question="`wanted` holds the ids of the new version of a page and `stored` the ids in the database. Which rows do you embed, and which do you delete?"
+  code={`
+    new = [i for i in wanted if {{1}}]
+    gone = [i for i in stored if {{2}}]
+  `}
+  blanks={[
+    {
+      accept: ['i not in stored', 'not i in stored'],
+      hint: 'What the database does not have yet.',
+      width: 18,
+    },
+    {
+      accept: ['i not in wanted', 'not i in wanted'],
+      hint: 'What the page no longer says.',
+      width: 18,
+    },
+  ]}
+  explain="The second line is the one people forget. Without it nothing fails, and the old text keeps being found."
+/>
+
+### With a real database
+
+PostgreSQL does all this with the pgvector extension. A row has its text, its owner and its vector, and the condition is a plain `WHERE`:
+
+<CodeFromRepo file="lessons/m07_rag/l08_vector_database_in_use/with_postgres.py" region="sql" />
+
+Juliet has 215 of the 10,000 lines. We asked for her 10 nearest lines 50 times (pgvector 1.0.0, December 2026):
+
+| Search                | Rows | Recall | Pages |
+| --------------------- | ---- | ------ | ----- |
+| Graph, once           | 1.4  | 0.14   | 1,006 |
+| Graph, until 10 match | 10   | 0.94   | 5,517 |
+| Index on `speaker`    | 10   | 1.00   | 209   |
+
+"Pages" are the 8 KB blocks PostgreSQL read. The second row is the default since version 1.0 (`hnsw.iterative_scan`). Older versions behave like the first row unless you change them: the condition is applied after the search. With an ordinary index on `speaker`, PostgreSQL sees that few rows match and skips the vector index. The best tool for this vector search was one line of plain SQL.
+
+<Optional title="Graphs that expect a condition">
+  Some engines change the graph itself. Qdrant adds links between points that share a value of a
+  field you have indexed, so that a walk can stay among matching points, and it measures the matches
+  one by one when they are few. ACORN, a research index, builds a denser graph so that the part that
+  matches still hangs together, whatever the condition is.
+</Optional>
+
+## Pitfalls
+
+<Tiles>
+<Tile mark="pitfall" title="Checking permissions after the search">
+"Do not show this to the customer" in the prompt is not a permission. The text has already reached the model. Put the owner in the condition of every query, on the server, where the user cannot change it.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 90" alt="A row that belongs to someone else is stopped at the database, before the prompt">
+    <path class="ink-3" d="M24 26h80v38h-80zM214 26h80v38h-80z" /><text x="64" y="49" text-anchor="middle">database</text><text x="254" y="49" text-anchor="middle">prompt</text><path class="s-grad" d="M108 45H146" /><path class="ink" d="M152 18V72" /><text x="152" y="86" text-anchor="middle">owner = you</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Same text, new owner">
+A name made from the text does not change when only the owner or the date does. Compare those fields too, and update them. The vector can stay.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 90" alt="Two rows with the same text and vector and a different owner">
+    <path class="ink-3" d="M30 16h90v24h-90zM30 50h90v24h-90z" /><path class="t-token s-token" d="M126 16h70v24h-70z" /><path class="t-grad s-grad" d="M126 50h70v24h-70z" /><path class="t-vector s-vector" d="M202 16h88v24h-88zM202 50h88v24h-88z" /><text x="75" y="33" text-anchor="middle">same text</text><text x="75" y="67" text-anchor="middle">same text</text><text x="161" y="33" text-anchor="middle">sales</text><text x="161" y="67" text-anchor="middle">legal</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Mixing two embedding models">
+Vectors from two models cannot be compared, even when both have 384 numbers, and nothing raises an error. Store the model's name with each row. To change it, build a second index and switch when it is complete.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 90" alt="Two maps with their own axes; the same text lands in a different place in each">
+    <path class="ink-3" d="M50 12V74H130M190 12V74H270" /><circle class="f-vector" cx="74" cy="32" r="6" /><circle class="f-vector" cx="248" cy="60" r="6" /><text x="90" y="88" text-anchor="middle">model A</text><text x="230" y="88" text-anchor="middle">model B</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Testing with a common condition">
+At 50% every way returns 10 rows. The empty answers appear with your smallest customer. Test the rarest condition you have, and count the rows that come back.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 90" alt="A full bar for a common condition and almost none for a rare one">
+    <text x="16" y="32">half match</text><path class="f-prob" d="M120 20h160v16h-160z" /><text x="16" y="66">2.6% match</text><path class="f-grad" d="M120 54h18v16h-18z" /><text x="146" y="67">1.1 of 10</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+## Check yourself
+
+<Recap>
+
+- Say how many rows survive a condition that is applied after the search.
+- Choose between walking the graph and measuring every match.
+- Keep an index in step with edited, shortened and deleted pages.
+- Explain why a deletion is marked first and cleaned up later.
+
+</Recap>
+
+<Quiz
+  client:visible
+  id="vector-database-crossing"
+  question="In the first piece, choose 6 rows that match. Which place for the condition gives all 3 rows with the fewest distances?"
+  options={['After the search', 'During it', 'Before it']}
+  answer={2}
+  explain="6 distances, one per matching row. During the search, the walk measures almost the whole map to collect 6 rows."
+  explanations={[
+    'It is cheap, but look at the rows returned: with the starting query there are none.',
+    'It finds them, after more than 300 distances.',
+    '',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="vector-database-shorter"
+  question="Rows are named by page and place, “prices#0” to “prices#7”. The new version of the page has 6 chunks. What is in the database after the sync?"
+  options={[
+    'The 6 new chunks',
+    'The 6 new chunks and 2 old ones',
+    'The 8 old chunks, because the names already exist',
+  ]}
+  answer={1}
+  explain="Places 0 to 5 are replaced. Nobody touches places 6 and 7, and their old text can still be found. Try “Cut the end” in the second piece."
+  explanations={[
+    'Only if something deletes the places past the new end.',
+    '',
+    'An existing name is overwritten. That is what makes this better than new numbers.',
+  ]}
+/>
+
+<Exercise title="Ask for more" difficulty="practice">
+  In `benchmark.py`, search after the condition with `EF = 50`. A colleague proposes to raise it until the 2.6% condition returns 10 rows. Use the formula to estimate the `ef` that needs. Then set `EF` and run the benchmark, which takes some minutes. Is it a good fix?
+
+<Fragment slot="hint">You need 10 rows and 0.026 of the candidates survive.</Fragment>
+
+  <Fragment slot="solution">
+    The formula gives 10 / 0.026, about 385. On the first 100 queries we got 7.9 rows on average, with recall 0.79, for 4,140 distances. At `ef = 800` it is 9.9 rows for 6,290. Measuring the 262 matching rows gives all 10, exactly, for 262 distances. The formula is an average: some queries sit where few rows match.
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- The pgvector authors, _pgvector_, [pgxn.org/dist/vector](https://pgxn.org/dist/vector). The filtering section says when to use a plain index, a partial index or partitions.
+- Qdrant, _Filtering in Vector Search_, [qdrant.tech](https://qdrant.tech/articles/vector-search-filtering/). How one engine chooses between the graph and the plain index.
+- Liana Patel et al., _ACORN_ (2024), [arXiv:2403.04871](https://arxiv.org/abs/2403.04871). An HNSW graph built to be searched with any condition.
+- Aditi Singh et al., _FreshDiskANN_ (2021), [arXiv:2105.09613](https://arxiv.org/abs/2105.09613). A graph index that takes insertions and deletions while it is being searched.
