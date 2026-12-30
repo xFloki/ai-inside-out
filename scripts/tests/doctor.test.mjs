@@ -354,7 +354,7 @@ test('curriculum-sync: optional in only one of the two maps', () =>
   expectError(
     'curriculum-sync',
     {
-      'web/src/data/curriculum.ts': `const OPTIONAL = new Set<string>(['${OTHER}']);\nmod('m01_basics', 'Basics', '', [\n['${ID.split('/')[1]}', 'First lesson', 'B01'],\n['${OTHER.split('/')[1]}', 'Second lesson', 'B02'],\n]);\n`,
+      'web/src/data/curriculum.ts': `mod('m01_basics', 'Basics', '', [\n['${ID.split('/')[1]}', 'First lesson', 'B01'],\n['${OTHER.split('/')[1]}', 'Second lesson', 'B02', 'optional'],\n]);\n`,
     },
     { mentions: /optional in only one/ },
   ));

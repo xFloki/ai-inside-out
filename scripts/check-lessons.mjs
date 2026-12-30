@@ -537,6 +537,7 @@ function checkCurriculumSync() {
       seen.set(`${currentModule}/${match[2]}`, {
         block: match[3],
         line: lineAt(text, match.index),
+        offset: match.index,
       });
   }
   if (seen.size === 0) {
@@ -549,24 +550,6 @@ function checkCurriculumSync() {
       'If the format of curriculum.ts changed, update checkCurriculumSync() in scripts/check-lessons.mjs.',
     );
     return;
-  }
-  const optionalIds = new Set(
-    [
-      ...(/const OPTIONAL = new Set<string>\(\[([\s\S]*?)\]\)/.exec(text)?.[1] ?? '').matchAll(
-        /'([^']+)'/g,
-      ),
-    ].map((match) => match[1]),
-  );
-  for (const id of new Set([...optionalIds, ...lessonsById.keys()])) {
-    if (optionalIds.has(id) !== Boolean(lessonsById.get(id)?.optional))
-      error(
-        'curriculum-sync',
-        null,
-        file,
-        null,
-        `${id} is optional in only one of curriculum.json and curriculum.ts.`,
-        'An optional lesson has "optional": true in curriculum.json and its id in OPTIONAL in curriculum.ts.',
-      );
   }
   for (const [id, lesson] of lessonsById) {
     const other = seen.get(id);
@@ -588,6 +571,37 @@ function checkCurriculumSync() {
         `${id} belongs to block ${other.block} here but to ${lesson.block} in curriculum.json.`,
         'Make the two files agree (docs/PLAN.md section 8 is the source).',
       );
+  }
+  // Nice-to-know lessons carry a flag in both files, and stand after the others of their module.
+  const flagged = new Set();
+  for (const [id, other] of seen) {
+    const row = text.slice(text.indexOf(`'${id.split('/')[1]}'`, other.offset));
+    if (/^[^\]]*?'optional',?\s*\]/.test(row)) flagged.add(id);
+  }
+  for (const module of curriculum.modules) {
+    let optionalSeen = false;
+    for (const lesson of module.lessons) {
+      const optional = lesson.optional === true;
+      if (seen.has(lesson.id) && optional !== flagged.has(lesson.id))
+        error(
+          'curriculum-sync',
+          null,
+          file,
+          seen.get(lesson.id).line,
+          `${lesson.id} is marked optional in only one of curriculum.json and curriculum.ts.`,
+          'Write "optional": true in curriculum.json and \'optional\' as the last field of its row in curriculum.ts.',
+        );
+      if (optionalSeen && !optional)
+        error(
+          'curriculum-sync',
+          null,
+          'curriculum.json',
+          1,
+          `${lesson.id} comes after an optional lesson of its module.`,
+          'Put the optional lessons last (scripts/reorder-lessons.mjs).',
+        );
+      optionalSeen ||= optional;
+    }
   }
   for (const [id, other] of seen) {
     if (!lessonsById.has(id))
