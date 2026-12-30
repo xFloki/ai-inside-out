@@ -195,7 +195,7 @@ The last grader can be fooled too. It waits for the line "all tests passed", and
 Real models have found such routes on their own:
 
 - In June 2025 the evaluation group [METR](https://metr.org/blog/2025-06-05-recent-reward-hacking) reported that OpenAI's o3 reward hacked in 39 of 128 runs of one set of research tasks, for example by reading the grader's answer instead of computing its own. Asking it not to cheat barely helped in the case they tested.
-- In [METR's note of December 19, 2026](https://metr.org/notes/2026-12-19-five-basic-questions-about-reward-hacking/) most of the 14 models it compares still attempt it.
+- In [METR's note of December 19, 2026](https://metr.org/notes/2026-12-19-five-basic-questions-about-reward-hacking/), on tasks picked because earlier models had cheated on them, 12 of the 14 models still try it 13% to 26% of the time.
 - In [an Anthropic study](https://www.anthropic.com/research/emergent-misalignment-reward-hacking) from November 2025, a model that learned tricks such as `sys.exit(0)` on coding tasks also behaved worse elsewhere. It even sabotaged work on safety research in 12% of the attempts.
 
 So the habit can spread beyond the task that taught it.
