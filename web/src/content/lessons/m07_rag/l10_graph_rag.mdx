@@ -1,0 +1,389 @@
+---
+title: GraphRAG
+summary: An index of things and how they relate, the questions it helps with, and what it costs to build.
+module: m07_rag
+order: 10
+block: B13
+level: advanced
+prerequisites: [m07_rag/l05_hybrid_and_rerank, m07_rag/l06_advanced_rag]
+status: ready
+updated: 2026-12-30
+---
+
+import { OrderSteps, Predict } from '@kit';
+import {
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Recap,
+  Sketch,
+  Spread,
+  Stat,
+  Stats,
+  Tab,
+  Tabs,
+  Term,
+  Tile,
+  Tiles,
+  WalkStep,
+  Walkthrough,
+} from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
+import GraphWalk from '@lessons/m07_rag/l10_graph_rag/GraphWalk.svelte';
+import MethodBoard from '@lessons/m07_rag/l10_graph_rag/MethodBoard.svelte';
+
+What is RV Kittiwake used for? Six paragraphs of the handbook hold part of the answer, and two of them never say her name. They say "the dive boat" and "the fast boat". How do you find text about a thing when the text calls it something else?
+
+<GraphWalk client:visible />
+
+## The idea in one sentence
+
+<KeyIdea>
+Before any question arrives, a model writes down <span class="k-token">which things each paragraph mentions</span> and <span class="k-attention">how they are linked</span>, so a search can <span class="k-prob">follow the links</span> to text that shares no words with the question.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 170" alt="Kittiwake is linked to dive boat, and dive boat to a paragraph about the oxygen kit">
+    <path class="s-attention" data-draw="stroke" pathLength="1" d="M92 40H128" />
+    <path class="s-attention" data-draw="stroke" pathLength="1" style="--i: 1" d="M176 56V100" />
+    <path class="t-token s-token" d="M8 24h84v32h-84z" /><text x="50" y="44" text-anchor="middle">Kittiwake</text>
+    <path class="t-token s-token" d="M128 24h96v32h-96z" /><text x="176" y="44" text-anchor="middle">dive boat</text>
+    <path class="t-prob s-prob" d="M60 102h232v44h-232z" />
+    <text x="176" y="121" text-anchor="middle">an oxygen kit travels</text>
+    <text x="176" y="137" text-anchor="middle">on the dive boat</text>
+  </Sketch>
+</Fragment>
+</KeyIdea>
+
+## Intuition: a walker on a tiny graph
+
+<Spread>
+Take _How long is the boat that has a defibrillator on board?_ The medical page says the defibrillator is on RV Kittiwake. The page about boats says Kittiwake is 8.5 meters long, and it does not mention a defibrillator.
+
+Put a walker on `defibrillator`. At every step it jumps back there half of the time. The other half, it follows one of the links of the place where it stands, each equally likely.
+
+After one step it is on `defibrillator` half of the time, and a quarter each on `Medical care` and `Kittiwake`. In the second step a piece of that quarter moves on. `Kittiwake` has 4 links, so `Boats` gets 0.25 / 4 / 2 = 0.031.
+
+That is small, but `Getting here`, the page about the ferry, has exactly 0. The page about boats is now ahead of every page that has nothing to do with the question.
+
+<Fragment slot="visual">
+
+| Place            | Start | Step 1 | Step 2 | Settled |
+| ---------------- | ----- | ------ | ------ | ------- |
+| defibrillator    | 1     | 0.500  | 0.594  | 0.567   |
+| Kittiwake        | 0     | 0.250  | 0.188  | 0.200   |
+| **Medical care** | 0     | 0.250  | 0.156  | 0.167   |
+| **Boats**        | 0     | 0      | 0.031  | 0.033   |
+| 8.5 metres       | 0     | 0      | 0.031  | 0.033   |
+| **Getting here** | 0     | 0      | 0      | 0       |
+
+Paragraphs in bold, things in plain type.
+
+</Fragment>
+</Spread>
+
+## Inside: facts, a graph and a walk
+
+<Walkthrough label="From paragraphs to a ranking">
+<WalkStep title="A model reads every paragraph once">
+It writes one fact per line: thing, relation, thing. We used Gemma 4 E4B, an open model, on a CPU. It turned the 114 paragraphs of the handbook from <LessonLink id="m07_rag/l01_rag_from_scratch" /> into 909 facts about 992 things.
+
+The model decides what exists. A detail it skips is not in the graph, and no search over the graph can find it.
+
+<Fragment slot="visual">
+
+| Thing        | Relation   | Thing     |
+| ------------ | ---------- | --------- |
+| rv kittiwake | is         | dive boat |
+| rv kittiwake | is         | fast boat |
+| duty officer | sends      | fast boat |
+| oxygen kit   | travels on | dive boat |
+
+Four of the 909, as the model wrote them.
+
+</Fragment>
+</WalkStep>
+<WalkStep title="Facts become a graph">
+Every thing is a node, and so is every paragraph. A fact links its two things. A paragraph is linked to every thing it mentions. This is a small **knowledge graph**.
+
+Most of it joins nothing: 869 of the 992 things appear in a single paragraph. The other 123 are the bridges.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 130" alt="Two paragraphs joined by one shared thing, each with things of its own" caption="Illustrative. Only the thing in the middle joins the two paragraphs.">
+    <path class="s-attention" data-draw="stroke" pathLength="1" d="M74 34 160 64 246 34" />
+    <path class="s-attention thin" d="M52 48 40 96M66 48 92 96M254 48 228 96M268 48 280 96" />
+    <path class="t-prob s-prob" d="M34 16h50v32h-50zM236 16h50v32h-50z" />
+    <circle class="f-token" cx="160" cy="68" r="11" />
+    <circle class="t-token s-token" cx="40" cy="104" r="8" /><circle class="t-token s-token" cx="94" cy="104" r="8" />
+    <circle class="t-token s-token" cx="226" cy="104" r="8" /><circle class="t-token s-token" cx="280" cy="104" r="8" />
+    <text x="160" y="98" text-anchor="middle">bridge</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="The question picks the starting things">
+Each fact is also embedded, as the short sentence it is. The question is compared with all 909, and the things of the 5 closest facts share the start $\mathbf{s}$. A wrong start is expensive: the walk only explores the neighborhood it was put in.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="A question arrow pointing at five facts, which light up their things">
+    <text x="8" y="58" class="strong">question</text>
+    <path class="s-vector" data-draw="stroke" pathLength="1" d="M76 54H128" />
+    <path class="t-vector s-vector" d="M132 12h70v14h-70zM132 32h70v14h-70zM132 52h70v14h-70zM132 72h70v14h-70zM132 92h70v14h-70z" />
+    <path class="s-attention" data-draw="stroke" pathLength="1" style="--i: 1" d="M204 19 252 38M204 39 252 38M204 59 252 38M204 79 252 80M204 99 252 80" />
+    <circle class="f-token" cx="262" cy="38" r="10" /><circle class="f-token" cx="262" cy="80" r="7" />
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="The walk ranks the paragraphs">
+Repeat one update until the numbers settle. $P$ says where each link leads, and $\alpha = 0.5$ is the chance to jump back. The result $\mathbf{r}$ is the share of time spent on every node, and paragraphs are sorted by it. This is personalized PageRank, the algorithm that ranked web pages, started from your question instead of from everywhere.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\kprob{\mathbf{r}} \leftarrow \alpha\,\ktoken{\mathbf{s}} + (1 - \alpha)\,\kattention{P}\,\kprob{\mathbf{r}}`}
+    legend={[
+      { kind: 'prob', symbol: String.raw`\mathbf{r}`, text: 'share of time on each node' },
+      { kind: 'token', symbol: String.raw`\mathbf{s}`, text: 'the starting things' },
+      { kind: 'attention', symbol: 'P', text: 'one step along a link' },
+    ]}
+  />
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+### Does it beat hybrid search?
+
+We wrote the questions before the graph existed: 46 answered by one paragraph, 24 that need two, and 10 that ask for everything about one thing. The first two kinds count when the first 5 results hold all the evidence. The last gets the share of its paragraphs in the first 10.
+
+<Predict
+  client:visible
+  id="graph-vs-rerank"
+  question="The rival is hybrid search with a reranker, from lesson 5. On which questions does the graph find more?"
+  options={[
+    'Only on the ones that need two paragraphs',
+    'Only on the ones that ask for everything about one thing',
+    'On both',
+    'On none',
+  ]}
+  answer={1}
+  explain="It finds 92% of the paragraphs about one thing, against 81%. With two paragraphs it finds 14 of 24, against 16. Following links beats plain hybrid search there, but a reranker does better and needs no graph."
+/>
+
+| Search           | One paragraph | Two paragraphs | Everything about X |
+| ---------------- | ------------- | -------------- | ------------------ |
+| Hybrid           | 42 of 46      | 11 of 24       | 68%                |
+| Hybrid, reranked | **46 of 46**  | **16 of 24**   | 81%                |
+| Two searches     | 40 of 46      | 15 of 24       | 73%                |
+| Facts, no links  | 38 of 46      | 10 of 24       | 89%                |
+| Graph            | 38 of 46      | 14 of 24       | **92%**            |
+
+"Two searches" is the multi-hop loop of <LessonLink id="m07_rag/l06_advanced_rag" />. "Facts, no links" searches the same 909 facts and skips the walk. It separates two effects: the facts alone already bring most of the gain in the last column, and the links bring the gain with two paragraphs, from 10 to 14.
+
+<MethodBoard client:visible />
+
+With 24 and 10 questions, a difference of two is not proof. The direction agrees with a larger study: Han and others found plain RAG ahead on one-step questions (68.2 against 65.4 on Natural Questions) and GraphRAG ahead on multi-step ones (71.2 against 65.8 on MultiHop-RAG). Their plain RAG had no reranker in that comparison.
+
+### What it cost
+
+<Stats label="The cost of building the graph">
+  <Stat value="114" label="model calls, one per paragraph, before the first question" kind="tool" />
+  <Stat value="43,735" label="tokens read and written, for 5,558 words of text" kind="token" />
+  <Stat value="28 min" label="on 4 CPU cores; embedding the same text takes about a second" />
+</Stats>
+
+## Code
+
+The model's reply is text. Keep the lines that have three parts, and write each name one way:
+
+<CodeFromRepo file="lessons/m07_rag/l10_graph_rag/extract.py" region="parse" />
+
+The graph is a matrix with a 1 where two nodes are linked:
+
+<CodeFromRepo file="lessons/m07_rag/l10_graph_rag/graph_rag.py" region="build" />
+
+<Tabs>
+<Tab label="From scratch">
+
+The walk is the formula above in a loop. Look at `move`: dividing by the number of links is what makes a popular thing share its visits thinly.
+
+<CodeFromRepo file="lessons/m07_rag/l10_graph_rag/graph_rag.py" region="walk" />
+
+</Tab>
+<Tab label="With real libraries">
+
+NetworkX has the same walk. Its `alpha` is the chance to follow a link, the opposite of ours.
+
+<CodeFromRepo file="lessons/m07_rag/l10_graph_rag/with_libraries.py" region="library" />
+
+</Tab>
+</Tabs>
+
+Run `uv run python -m lessons.m07_rag.l10_graph_rag.evaluate` to print the table.
+
+## Pitfalls
+
+<Tiles columns={2}>
+
+<Tile mark="pitfall" title="Expecting the walk to go far">
+
+In 8 of the 10 two-paragraph questions the graph loses, it finds the first paragraph and not the second. `duty officer` has 31 links, so a paragraph behind it gets 1/31 of what leaves.
+
+<Sketch
+  slot="visual"
+  viewBox="0 0 320 110"
+  alt="One wide line into a thing with many links, and many thin lines out of it"
+>
+  <path class="s-attention" d="M20 55H130" stroke-width="7" />
+  <circle class="f-token" cx="146" cy="55" r="14" />
+  <path
+    class="s-attention thin"
+    d="M160 55 290 8M160 55 290 24M160 55 290 40M160 55 290 55M160 55 290 70M160 55 290 86M160 55 290 102"
+  />
+</Sketch>
+
+</Tile>
+
+<Tile mark="pitfall" title="One thing, several names">
+
+The model wrote `ferry`, `petrel`, `mv petrel` and `friday ferry` for one ship: four nodes. Merging them by hand brings back 2 of the 8 one-paragraph questions the graph misses.
+
+<Sketch slot="visual" viewBox="0 0 320 110" alt="Four separate nodes for the same ship">
+  <circle class="t-token s-token" cx="50" cy="34" r="12" />
+  <text x="70" y="38">
+    ferry
+  </text>
+  <circle class="t-token s-token" cx="180" cy="34" r="12" />
+  <text x="200" y="38">
+    petrel
+  </text>
+  <circle class="t-token s-token" cx="50" cy="80" r="12" />
+  <text x="70" y="84">
+    mv petrel
+  </text>
+  <circle class="t-token s-token" cx="180" cy="80" r="12" />
+  <text x="200" y="84">
+    friday ferry
+  </text>
+</Sketch>
+
+</Tile>
+
+<Tile mark="pitfall" title="Comparing with a weak rival">
+
+Against plain hybrid search the graph wins with two paragraphs, 14 to 11. Add a reranker to the rival and it loses, 14 to 16. Try the cheap improvement before the expensive one.
+
+<Sketch
+  slot="visual"
+  viewBox="0 0 320 110"
+  alt="Three bars: hybrid the shortest, graph longer, reranked the longest"
+>
+  <text x="8" y="30">
+    hybrid
+  </text>
+  <path class="t-prob" d="M80 16h121v20h-121z" />
+  <text x="8" y="60">
+    graph
+  </text>
+  <path class="f-prob" d="M80 46h154v20h-154z" />
+  <text x="8" y="90">
+    reranked
+  </text>
+  <path class="t-prob s-prob" d="M80 76h176v20h-176z" />
+</Sketch>
+
+</Tile>
+
+<Tile mark="pitfall" title="Thinking there is one GraphRAG">
+
+This page builds the kind that finds text, close to HippoRAG. Microsoft's GraphRAG also groups the things into communities and has a model summarize each one, to answer questions such as "what are the main themes?". We did not build or measure that half.
+
+<Sketch
+  slot="visual"
+  viewBox="0 0 320 110"
+  alt="Two groups of nodes, each with a summary next to it"
+>
+  <ellipse class="ink dashed" fill="none" cx="70" cy="55" rx="54" ry="42" />
+  <ellipse class="ink dashed" fill="none" cx="216" cy="55" rx="54" ry="42" />
+  <circle class="f-token" cx="52" cy="42" r="8" />
+  <circle class="f-token" cx="88" cy="46" r="8" />
+  <circle class="f-token" cx="68" cy="74" r="8" />
+  <circle class="f-token" cx="198" cy="44" r="8" />
+  <circle class="f-token" cx="234" cy="50" r="8" />
+  <circle class="f-token" cx="212" cy="76" r="8" />
+</Sketch>
+
+</Tile>
+
+</Tiles>
+
+## Check yourself
+
+<Recap>
+
+- Say what a model writes down when it builds the graph, and what is lost there
+- Work out two steps of the walk by hand
+- Name the kind of question where the graph helps, and the cheaper rivals to try first
+
+</Recap>
+
+<OrderSteps
+  client:visible
+  id="graph-rag-order"
+  question="Put the steps in order, from the documents to the answer."
+  steps={[
+    'A model turns every paragraph into facts',
+    'Facts and paragraphs are joined into a graph',
+    'The question is compared with the facts to choose where to start',
+    'The walk gives every paragraph a share of its time',
+    'The most visited paragraphs go into the prompt',
+  ]}
+  explain="The first two happen once, before anyone asks. The rest happens for every question and needs no language model until the answer is written."
+/>
+
+<Quiz
+  client:visible
+  id="graph-kittiwake-path"
+  question="In the first piece, open the paragraph “Missing person” for the Kittiwake question. How does the walk get there?"
+  options={[
+    'The paragraph mentions RV Kittiwake',
+    'One of the five closest facts comes from that paragraph',
+    'Through “fast boat”: a fact says Kittiwake is the fast boat, and the paragraph mentions the fast boat',
+  ]}
+  answer={2}
+  explain="The paragraph says “sends the fast boat if conditions allow”. The link between the two names comes from the page about boats."
+  explanations={[
+    'Read it under the graph: her name is not in it.',
+    'None of the five does. The two facts about the fast and the dive boat come from the page about boats.',
+    '',
+  ]}
+/>
+
+<Predict
+  client:visible
+  id="graph-third-step"
+  question="A walker starts on thing A, which has 5 links, one of them to paragraph B. It jumps back half of the time. What share of its time is it on B after one step?"
+  answer={0.1}
+  tolerance={0.001}
+  explain="Half of the time it follows a link, and one of the 5 links leads to B: 0.5 / 5 = 0.1."
+/>
+
+<Exercise title="Give both lists to the reranker" difficulty="practice">
+  The graph and hybrid search fail on different questions. Take the first 10 of each, let the
+  cross-encoder sort them, and score the result on the three kinds of questions.
+
+<Fragment slot="hint">
+  `experiment.run("graph", question)` and `experiment.run("hybrid", question)` return the lists.
+  Join them without repeats and pass them to `rerank`.
+</Fragment>
+
+  <Fragment slot="solution">
+    You get 44 of 46, 16 of 24 and 89%. That is nearly the best of both, not better than either: it
+    stays below the reranked search on one paragraph and below the graph on “everything about X”.
+    If you can tell the kinds of questions apart, sending each kind to its best search does better.
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- Bernal Jiménez Gutiérrez and others, _From RAG to Memory: Non-Parametric Continual Learning for Large Language Models_ (2025), [arXiv:2502.14802](https://arxiv.org/abs/2502.14802). HippoRAG 2: the walk of this page with paragraphs added to the start, and a model that filters the starting facts.
+- Darren Edge and others, _From Local to Global: A Graph RAG Approach to Query-Focused Summarization_ (2024), [arXiv:2404.16130](https://arxiv.org/abs/2404.16130). Microsoft's GraphRAG: communities, their summaries, and questions about a whole collection.
+- Haoyu Han and others, _RAG vs. GraphRAG: A Systematic Evaluation and Key Insights_ (2025), [arXiv:2502.11371](https://arxiv.org/abs/2502.11371). The study quoted above, with the kinds of questions where each one wins.
