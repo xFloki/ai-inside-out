@@ -76,16 +76,26 @@
           label={`Attention of each of the 144 heads on the token that followed last time. ${off.length} heads are switched off and drawn as holes.`}
         />
         <p class="note">
-          {#if off.length}Holes are heads that are switched off.{:else}Bright heads look at what
-            followed last time.{/if}
+          {#if off.length}Holes are heads that are switched off{which === 'random'
+              ? ', in one of the 5 random draws'
+              : ''}.{:else}Bright heads look at what followed last time.{/if}
         </p>
       </section>
       <section>
         <h4>Tokens of the second copy guessed right</h4>
         <LineChart
           series={[
-            { name: 'random heads', kind: 'neutral', dashed: true, points: line(randomRight) },
-            { name: 'strongest copiers', kind: 'prob', points: line(bestRight) },
+            {
+              name: 'random heads',
+              kind: which === 'random' ? 'prob' : 'neutral',
+              dashed: true,
+              points: line(randomRight),
+            },
+            {
+              name: 'strongest copiers',
+              kind: which === 'copiers' ? 'prob' : 'neutral',
+              points: line(bestRight),
+            },
           ]}
           label={`Share of the second copy guessed right against the number of heads switched off. Now: ${fmtPct(right, 0)}.`}
           xLabel="heads switched off, of 144"
@@ -104,15 +114,17 @@
   {/if}
 
   {#snippet readout()}
-    <Readout label="second copy right" value={data ? fmtPct(right, 0) : '–'} kind="prob" large />
     <Readout
-      label="heads off"
+      label="second copy right"
       hint={which === 'random' ? 'average of 5 draws' : undefined}
-      value={count}
-      kind="attention"
+      value={data ? fmtPct(right, 0) : '–'}
+      kind="prob"
+      large
     />
+    <Readout label="heads off" value={count} kind="attention" />
     <Readout
       label="loss on the second copy"
+      hint={which === 'random' ? 'average of 5 draws' : undefined}
       value={data
         ? fmt(
             which === 'copiers'

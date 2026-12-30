@@ -12,7 +12,7 @@ In-context learning, and the attention heads that copy a pattern forward.
 | `gpt2_heads.py`                    | Finds the copying heads of GPT-2 small and switches them off                                         |
 | `few_shot.py`                      | Counts how many of 60 words Qwen3 0.6B sorts correctly after 0 to 32 examples                        |
 | `export.py`                        | Writes the data the page shows to `web/public/data/m05_llms/l10_learning_from_the_prompt/`           |
-| `test_learning_from_the_prompt.py` | Tests: the repeat, the attention scores by hand, one layer against two, switching a head off and on  |
+| `test_learning_from_the_prompt.py` | Tests: the repeat, the two steps in the attention, one layer against two, switching a head off and on  |
 
 ## Run it
 
@@ -65,7 +65,7 @@ of the eight strongest to zero takes the accuracy on the second copy from 99% to
 others leave it at 97%.
 
 The few-shot experiment shows the skill from outside. The model picks between two labels by the
-logits of the next token. With invented labels it goes from 29 to 57 of 60 with eight examples.
+logits of the next token (the first token of each: the invented names are longer than one). With invented labels it goes from 29 to 57 of 60 with eight examples.
 
 ## Go deeper
 

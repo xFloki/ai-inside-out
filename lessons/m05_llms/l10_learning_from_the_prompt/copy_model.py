@@ -106,25 +106,6 @@ def evaluate(
     )
 
 
-# region: scores
-def looks_one_back(weights: torch.Tensor) -> float:
-    """Share of attention on the letter just before (first layer: "what came before me?")."""
-    return weights.diagonal(-1, 1, 2).mean().item()
-
-
-def looks_after_last_time(weights: torch.Tensor, period: torch.Tensor) -> float:
-    """Share of attention on the letters that followed earlier copies of the current one."""
-    shares = []
-    for row, p in zip(weights, period.tolist(), strict=True):
-        for now in range(p, N_TIME):
-            followers = torch.arange(now - p + 1, 0, -p)
-            shares.append(row[now, followers].sum())
-    return torch.stack(shares).mean().item()
-
-
-# endregion
-
-
 def test_strings() -> tuple[torch.Tensor, torch.Tensor]:
     """The strings that score a model. Never used for training."""
     return repeated_strings(N_TEST, torch.Generator().manual_seed(9))

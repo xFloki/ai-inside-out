@@ -35,7 +35,7 @@ An animal is a "blick" and a tool is a "wug". You just made that up. How could a
 
 <TeachByExample client:load />
 
-With no examples the model gets 29 of 60, a coin toss. With 8 it gets 57. Nobody trained it in between.
+With no examples the model says "blick" to almost everything and gets 29 of 60, no better than a coin toss. With 8 it gets 57. Nobody trained it in between.
 
 ## The idea in one sentence
 
@@ -66,7 +66,7 @@ You say 7. You have never seen this string, so you did not remember it. You look
 
 `came_after[previous] = letter`
 
-Can attention learn this habit? Take a model with nothing but attention, no MLP, and train it on random strings that repeat. Every string is new, and so is the length after which it repeats: 6 to 20 letters. There is nothing about the strings to store in the parameters.
+Can attention learn this habit? Take a model with nothing but attention (it lacks the <LessonLink id="m04_transformer/l04_transformer_block">MLP that sits in every normal block</LessonLink>) and train it on random strings that repeat. Every string is new, and so is the length after which it repeats: 6 to 20 letters. There is nothing about the strings to store in the parameters.
 
 <Predict
   client:visible
@@ -87,7 +87,7 @@ Two layers share the work, one attention head in each.
 
 <Walkthrough label="How two attention layers copy">
 <WalkStep title="Every letter notes who came before it">
-In the first layer each letter looks one place back and adds what it finds to its own vector. The first 7 becomes "7, after k". The q becomes "q, after 7". This is a **previous-token head**.
+A letter's vector also says which <LessonLink id="m04_transformer/l03_position">place</LessonLink> it stands in, so a head can learn "look one place back". In the first layer each letter does that and adds what it finds to its own vector. The first 7 becomes "7, after k". The q becomes "q, after 7". This is a **previous-token head**.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 360 130" alt="Four letters, k, 7, q and 2. Each has an arc to the letter on its left and gets a note: after k, after 7, after q">
@@ -111,11 +111,11 @@ In the second layer the last k sends out a query: who carries the note "after k"
 </Fragment>
 </WalkStep>
 <WalkStep title="It copies what it finds">
-The value that travels back is the letter itself, 7, and it becomes the guess. If the string has repeated several times, the weight $w$ is shared among all the earlier 7s, and they all vote for the same letter.
+The value that travels back is the letter itself, 7, and it becomes the guess. If the string has repeated several times, the weight $w$ is shared among the earlier 7s that carry the note, and they vote for the same letter.
 
 <Fragment slot="visual">
   <Formula
-    tex={String.raw`\kprob{\text{guess}_{t+1}} \approx \sum_{j} \kattention{w_{t,j}}\, \ktoken{x_j} \qquad \kattention{w_{t,j}} \text{ is large when } \ktoken{x_{j-1}} = \ktoken{x_t}`}
+    tex={String.raw`\begin{gathered} \kprob{\text{guess}_{t+1}} \approx \sum_{j} \kattention{w_{t,j}}\, \ktoken{x_j} \\[0.4em] \kattention{w_{t,j}} \text{ large when } \ktoken{x_{j-1}} = \ktoken{x_t} \end{gathered}`}
     legend={[
       { kind: 'token', symbol: 'x_t', text: 'the letter now: k' },
       { kind: 'attention', symbol: 'w_{t,j}', text: 'where it looks: letters after an earlier k' },
@@ -135,6 +135,8 @@ Nobody programs those two steps. They come out of training, and they come late.
 <CopyCircuit client:visible />
 
 For 150 steps little happens. Then both maps change together: the first layer grows a line just below its diagonal, the second one grows stripes, and right guesses jump. Researchers saw the same jump in language models trained on ordinary text: induction heads form in a short stretch, and the model becomes better at using its context in the same stretch.
+
+Look closer and the model is thriftier than our story. Only about the first 20 letters write the note, so the last three of this string do not look back. No string in training is longer than 20, so one copy with notes is enough.
 
 The two layers need each other. Switch off the first in the finished model and it gets 16% right. Switch off the second and it gets 5%.
 
@@ -191,9 +193,9 @@ The parameters are the same before and after. Start a new conversation without t
 With the true names the model sorts 51 of 60 words before it sees one example. That measures training, not the prompt. Use invented names to see what the examples add.
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 400 130" alt="Two pairs of bars. With true names the bar is already high without examples. With invented names it starts at half">
+  <Sketch viewBox="0 0 400 130" alt="Two pairs of bars, for 0 and 8 examples. With true names the bar is already high without examples. With invented names it starts at half">
     <path class="hair" d="M30 104H370" />
-    <path class="t-prob" d="M60 24h44v80h-44zM112 14h44v90h-44z" /><path class="f-prob" d="M236 60h44v44h-44zM288 18h44v86h-44z" />
+    <path class="t-prob" d="M60 24h44v80h-44zM112 14h44v90h-44z" /><path class="f-prob" d="M236 60h44v44h-44zM288 18h44v86h-44z" /><text class="strong" x="82" y="98" text-anchor="middle">0</text><text class="strong" x="134" y="98" text-anchor="middle">8</text><text class="strong" x="258" y="98" text-anchor="middle">0</text><text class="strong" x="310" y="98" text-anchor="middle">8</text>
     <text x="108" y="124" text-anchor="middle">true names</text><text x="284" y="124" text-anchor="middle">invented</text>
   </Sketch>
 </Fragment>
@@ -251,10 +253,10 @@ Let every string repeat after exactly 12 letters and one layer gets them all rig
 <Quiz
   client:visible
   id="m05-l10-first-copy"
-  question="In the second piece, go to the last step. The guesses under the first copy are still wrong. What would fix that?"
+  question="In the second piece, go to the last step. The first five guesses are still wrong. What would fix that?"
   options={['A third layer', 'More training steps', 'Nothing']}
   answer={2}
-  explain="The first copy is random, so there is nothing to look back at. No model can do better than one in 36 there. The loss on the first copy stays near blind guessing during the whole training."
+  explain="The first copy is random, so there is nothing to look back at. No model can do better than one in 36 there. The sixth guess is right for another reason: the model bets that the string starts again. Over the test strings that bet is right half the time."
   explanations={[
     'More layers can look back in more ways, but nothing has been written yet.',
     'The next string is new again, so there is nothing to remember.',
@@ -264,7 +266,7 @@ Let every string repeat after exactly 12 letters and one layer gets them all rig
 
 <Exercise title="Break one layer at a time" difficulty="practice">
   Train the two-layer model, then switch off one layer and see what it does with the string
-  `k7q2mwk7q2mw`. Before you run it, say which layer still lets it guess letters of the string.
+  `k7q2mwk7q2mw`. Before you run it, say what each layer can still do alone.
 
 <Fragment slot="hint">
   `model(ids, switched_off=0)` runs the model without its first layer.
@@ -281,8 +283,10 @@ Let every string repeat after exactly 12 letters and one layer gets them all rig
         print(off, "".join(ALPHABET[i] for i in logits[0].argmax(-1)))
     ```
 
-    The whole model prints `kkkkkk7q2mwk`: useless guesses during the first copy, then the string.
-    Without the first layer it prints twelve times `k`. Without the second it prints
+    The whole model prints `kkkkkk7q2mwk`: a bet on `k` during the first copy, then the string.
+    Without the first layer it prints twelve times `k`. The second layer alone still names letters that
+    the string has used (99% of the time in the later copies), but not the right one. Without the
+    second layer it prints
     `3h7q2mwh7q2m`: from the third place on, mostly the letter **before** the current one. That is the
     note the first layer writes, with nobody left to use it. It is a tendency, not a law: over all the
     test strings it happens at 38% of the places.

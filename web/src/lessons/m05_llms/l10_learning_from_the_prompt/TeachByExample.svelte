@@ -78,7 +78,8 @@
         </div>
         <p class="note">
           The last word is the model's pick between “{names[0]}” and “{names[1]}”. Here an animal is
-          called “{names[0]}” and a tool “{names[1]}”.
+          called “{names[0]}” and a tool “{names[1]}”. We compare the first token of each name and
+          write out the winner.
         </p>
       </section>
       <section aria-label="Words sorted correctly">
@@ -108,7 +109,7 @@
       id="m05-l10-rule-learned"
       label="Get at least 55 of 60 words right with the invented names."
       met={labels === 'invented' && (now?.right ?? 0) >= 55}
-      success="No text the model was trained on says that a dog is a blick. The rule came from the prompt."
+      success="Without examples it got 29, so it did not know this rule. The rule came from the prompt."
     />
   {/snippet}
 
@@ -146,10 +147,10 @@
   }
   .prompt {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(8.4rem, 1fr));
     align-content: start;
-    gap: 0 var(--sp-3);
-    min-height: 11rem;
+    gap: 0 var(--sp-2);
+    min-height: 21rem;
     padding: var(--sp-3);
     border: 1px solid var(--line);
     border-radius: var(--r-ctl);

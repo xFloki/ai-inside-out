@@ -45,13 +45,15 @@ def test_attention_never_looks_ahead():
         assert torch.allclose(weights.sum(-1), torch.ones(2, copy_model.N_TIME))
 
 
-def test_scores_read_a_hand_made_attention_map():
-    # "abcabc…": every letter looks at the one after its last copy, two places back.
-    weights = torch.zeros(1, copy_model.N_TIME, copy_model.N_TIME)
-    for now in range(3, copy_model.N_TIME):
-        weights[0, now, now - 2] = 1
-    assert copy_model.looks_after_last_time(weights, torch.tensor([3])) == 1
-    assert copy_model.looks_one_back(weights) == 0
+def test_the_two_steps_can_be_read_from_the_attention(trained):
+    string = copy_model.to_ids("k7q2mw" * 4)[None]
+    with torch.no_grad():
+        _, (first, second) = trained[2](string)
+    # Early letters look one place back, and the fourth k looks at the earlier 7s.
+    assert first[0].diagonal(-1)[:16].mean() > 0.7
+    assert second[0, 18, [1, 7, 13]].sum() > 0.7
+    # Letters after place 20 stop looking back: no training string is that long.
+    assert first[0].diagonal(-1)[-2:].mean() < 0.3
 
 
 def test_two_layers_learn_to_copy_and_one_does_not(trained):

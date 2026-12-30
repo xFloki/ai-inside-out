@@ -6,7 +6,17 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Piece, Scene, Heatmap, LineChart, Readout, Goal, Timeline, kindMix } from '@kit';
+  import {
+    Piece,
+    Scene,
+    Heatmap,
+    LineChart,
+    Readout,
+    Goal,
+    Timeline,
+    ElementSize,
+    kindMix,
+  } from '@kit';
   import { loadData } from '@core/data';
   import { fmtPct } from '@core/format';
   import { LESSON, type CopyFile } from './prompt';
@@ -50,6 +60,21 @@
         ]
       : [],
   );
+  const box = new ElementSize(900, 700);
+  const narrow = $derived(box.width < 560);
+  /** On a phone only the letter that opens each copy has room on the maps. */
+  const mapLabels = $derived(
+    letters.map((letter, i) => (!narrow || i % data!.period === 0 ? letter : '')),
+  );
+  /** From the picked letter: the weight on the letter before it, and on those after its last copies. */
+  const oneBack = $derived(now && picked > 0 ? now.attention[0][picked][picked - 1] : null);
+  const afterLast = $derived.by(() => {
+    if (!now || !data || picked < data.period) return null;
+    let sum = 0;
+    for (let i = picked - data.period + 1; i > 0; i -= data.period)
+      sum += now.attention[1][picked][i];
+    return sum;
+  });
   const shade = (w: number) => kindMix('attention', 0.04 + 0.96 * w);
 </script>
 
@@ -72,7 +97,7 @@
       {:else if !data || !now}
         <p class="status">Loading the training run…</p>
       {:else}
-        <div class="strips">
+        <div class="strips" class:is-narrow={narrow} use:box.observe>
           <p class="row-name">the string, a new one for the model</p>
           <div class="strip" role="group" aria-label="Pick the letter that looks back">
             {#each letters as letter, i (i)}
@@ -121,21 +146,22 @@
           </div>
         </div>
 
-        <div class="maps">
+        <div class="maps" class:is-narrow={narrow}>
           {#each LAYERS as name, layer (layer)}
             <section>
               <h4>{name}</h4>
               <Heatmap
                 values={now.attention[layer]}
-                rowLabels={letters}
-                colLabels={letters}
+                rowLabels={mapLabels}
+                colLabels={mapLabels}
                 kind="attention"
                 domain={[0, 1]}
                 cellSize={12}
-                minCellSize={6}
-                highlightRow={picked}
+                minCellSize={4}
+                selected={{ row: picked, col: picked }}
+                onselect={(cell) => cell && (picked = cell.row)}
                 showValues={false}
-                legend={false}
+                legend={layer === 0}
                 align="start"
                 format={(v) => fmtPct(v, 0)}
                 label={`${name} at step ${step}: rows are the letters that look, columns what they look at`}
@@ -166,13 +192,13 @@
 
   {#snippet readout()}
     <Readout
-      label="first layer, one letter back"
-      value={now ? fmtPct(now.one_back, 0) : '–'}
+      label={`first layer: “${letters[picked] ?? ''}” to the one before`}
+      value={oneBack === null ? 'none yet' : fmtPct(oneBack, 0)}
       kind="attention"
     />
     <Readout
-      label="second layer, after last time"
-      value={now ? fmtPct(now.after_last_time, 0) : '–'}
+      label={`second layer: to what followed “${letters[picked] ?? ''}”`}
+      value={afterLast === null ? 'none yet' : fmtPct(afterLast, 0)}
       kind="attention"
     />
     <Readout label="guessed right" value={now ? fmtPct(now.repeat_accuracy, 0) : '–'} kind="prob" />
@@ -181,7 +207,7 @@
         id="m05-l10-find-the-jump"
         label="Stop at the first recorded step where all six guesses under the third copy are green."
         met={!tl.playing && step === 180}
-        success="From step 170 to step 200 the share of right guesses goes from 29% to 75%. The first copy stays wrong: nobody could guess it."
+        success="From step 170 to step 200 the share of right guesses goes from 29% to 75%. Inside the first copy it stays wrong: nobody could guess that."
       />
     </div>
   {/snippet}
@@ -209,6 +235,16 @@
     display: grid;
     grid-template-columns: repeat(24, minmax(0, 1fr));
     gap: 1px;
+  }
+  .strips.is-narrow .strip {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .maps.is-narrow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-4) var(--sp-3);
+  }
+  .maps.is-narrow .curve {
+    grid-column: 1 / -1;
   }
   .letter {
     display: grid;

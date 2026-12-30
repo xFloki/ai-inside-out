@@ -49,11 +49,8 @@ def build_copy(checkpoints=CHECKPOINTS) -> dict:
             if n_layer == 2:
                 with torch.no_grad():
                     logits, attention = model(shown)
-                    _, wide = model(ids)
                 probs = logits[0].softmax(-1)
                 row |= {
-                    "one_back": copy_model.looks_one_back(wide[0]),
-                    "after_last_time": copy_model.looks_after_last_time(wide[1], period),
                     "attention": [w[0] for w in attention],
                     "guess": [copy_model.ALPHABET[i] for i in probs.argmax(-1)],
                     "p_guess": probs.max(-1).values,

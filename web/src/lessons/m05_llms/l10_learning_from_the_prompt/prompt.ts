@@ -18,8 +18,6 @@ export interface CopyRow {
 }
 
 export interface CopyCheckpoint extends CopyRow {
-  one_back: number;
-  after_last_time: number;
   /** [layer][position that asks][position it looks at], for the example string. */
   attention: number[][][];
   /** The most likely next letter after each position. */
