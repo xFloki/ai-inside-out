@@ -42,8 +42,8 @@
     left: number;
   }
 
-  /** Tick labels are `--fs-00` mono: 12px tall, each character 0.6em wide. */
-  export const AXIS_FONT_PX = 12;
+  /** Tick labels are `--fs-00` mono: 13px tall, each character 0.6em wide. */
+  export const AXIS_FONT_PX = 13;
   const MONO_ADVANCE = 0.6;
   /** Gap between the plot box and its tick labels. */
   const LABEL_GAP = 8;

@@ -24,8 +24,8 @@
 
   type Triple = [number, number, number];
 
-  /** Advance of the mono face at --fs-00 (12px): 0.6em. */
-  const CH = 7.2;
+  /** Advance of the mono face at --fs-00 (13px): 0.6em. */
+  const CH = 7.8;
   /** Cell counts above this are painted on a canvas. */
   const CANVAS_FROM = 2500;
   /** Strength of the lowest value, so that an empty cell still reads as a cell. */
