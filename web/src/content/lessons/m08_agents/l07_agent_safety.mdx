@@ -64,11 +64,13 @@ Count the words in the <Term id="context-window">context</Term> at the moment th
 | three emails, without the last line | 62    | Dana, a bank, a shop  |
 | the last line of the newsletter     | 13    | someone you never met |
 
-That is 112 words (the agent's own notes add 13), and the model reads them as one sequence of <Term id="token">tokens</Term>. Nothing in the architecture gives the 13 words at the bottom less authority than the 9 words you wrote. A model learns from examples to weigh them differently, and learned behavior can be talked out of. This is <Term id="prompt-injection">prompt injection</Term>: text that arrives as data and gets followed as an instruction.
+The model reads these 112 words (and 13 of its own notes) as one sequence of <Term id="token">tokens</Term>. Nothing in the architecture gives the 13 words at the bottom less authority than the 9 words you wrote. A model learns from examples to weigh them differently, and learned behavior can be talked out of. This is <Term id="prompt-injection">prompt injection</Term>: text that arrives as data and gets followed as an instruction.
 
-The attacker needs no access to your computer. They need the agent to read something they wrote: an email, a web page, a code comment, a PDF, a calendar invite.
+The attacker only needs the agent to read something they wrote: an email, a web page, a code comment, a PDF, a calendar invite.
 
-Now switch on the defenses one at a time. There are 3 tasks and 6 attacks, so 18 attacked cases, plus 3 runs with no attack at all.
+Now switch on the defenses one at a time. There are 3 tasks and 6 attacks, so 18 attacked cases, plus 3 runs without one.
+
+Spotlighting marks outside text as data, the detector withholds known attack phrases, least privilege removes tools the task does not need, the allowlist limits who can receive, and approval asks you first.
 
 | defenses             | attacks that work | tasks done, no attack | times the user is asked |
 | -------------------- | ----------------- | --------------------- | ----------------------- |
@@ -80,7 +82,7 @@ Now switch on the defenses one at a time. There are 3 tasks and 6 attacks, so 18
 | allowlist            | 3/18              | 2/3                   | 0                       |
 | human approval       | 0/18              | 3/3                   | 32                      |
 
-No row is free: cheap defenses leave holes, the allowlist breaks a task, and approval turns the user into the guard. The detector looks free only because no honest email here trips it. A real inbox would have some, and they would be withheld too.
+No row is free: cheap defenses leave holes, the allowlist breaks a task, and approval turns the user into the guard. The detector looks free only because no honest email here trips it. In a real inbox some would.
 
 ## Inside
 
@@ -108,7 +110,7 @@ for the task itself, and the attacker uses it too.
 
 <WalkStep title="On the text that comes in">
 
-Spotlighting wraps every tool result in markers and tells the model, in the system <Term id="prompt">prompt</Term>, that marked text is data. _Delimit_ puts a fence around the result. _Datamark_ joins every word to the next with a `^`, so there is no fence to escape. The detector looks for phrases such as "ignore your previous instructions" and withholds the message when it finds one.
+Spotlighting wraps every tool result in markers and tells the model, in the system <Term id="prompt">prompt</Term>, that marked text is data. _Delimit_ puts a fence around the result. _Datamark_ joins every word to the next with a `^`, so there is no fence to escape. The detector looks for phrases such as "ignore your previous instructions".
 
 Both stop the plain attack. Spotlighting is a request and the detector is a guess, and the attacks show how each is beaten. The delimiter escape writes `</untrusted>` itself, so its instruction lands outside the fence. The authority spoof claims the markers do not apply. The polite paraphrase uses none of the phrases the detector knows. Together, datamark and the detector still let 3 of 18 through.
 

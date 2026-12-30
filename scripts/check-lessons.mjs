@@ -1909,6 +1909,11 @@ if (options.lessons.length === 0) {
 for (const id of targets) {
   const lesson = lessonsById.get(id) ?? null;
   if (!lesson) {
+    // git leaves __pycache__ behind when a lesson is renamed: a folder with only caches is no lesson.
+    const left = ['lessons', 'web/src/lessons', 'web/public/data', 'web/public/media']
+      .flatMap((base) => walk(`${base}/${id}`))
+      .concat(exists(pagePath(id)) ? [pagePath(id)] : []);
+    if (options.lessons.length === 0 && left.length === 0) continue;
     error(
       'unknown-lesson',
       id,
