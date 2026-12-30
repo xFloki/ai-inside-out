@@ -23,8 +23,8 @@ export interface LessonSpec {
   star: 0 | 1 | 2;
   /** The block (thread) that owns the lesson. */
   block: string;
-  /** Nice to know: last in its module, and not needed to finish the module or a route. */
-  optional?: boolean;
+  /** Nice to know: no other lesson needs it, and every page that lists it says so. */
+  optional: boolean;
 }
 
 export interface ModuleSpec {
@@ -36,6 +36,16 @@ export interface ModuleSpec {
   lessons: LessonSpec[];
 }
 
+/**
+ * Lessons that are nice to know. The same ones have `"optional": true` in curriculum.json (the
+ * lesson doctor compares them).
+ */
+const OPTIONAL = new Set<string>([
+  'm06_working_with_llms/l06_asking_a_database',
+  'm07_rag/l10_graph_rag',
+  'm08_agents/l10_many_tools_and_remote_servers',
+]);
+
 type Row = [
   slug: string,
   title: string,
@@ -44,7 +54,6 @@ type Row = [
   understand: string,
   code: string,
   piece: string,
-  optional?: 'optional',
 ];
 
 function mod(id: string, title: string, tagline: string, rows: Row[]): ModuleSpec {
@@ -52,15 +61,15 @@ function mod(id: string, title: string, tagline: string, rows: Row[]): ModuleSpe
     id,
     title,
     tagline,
-    lessons: rows.map(([slug, lessonTitle, block, star, understand, code, piece, optional]) => ({
+    lessons: rows.map(([slug, lessonTitle, block, star, understand, code, piece]) => ({
       id: `${id}/${slug}`,
       title: lessonTitle,
       block,
+      optional: OPTIONAL.has(`${id}/${slug}`),
       star,
       understand,
       code,
       piece,
-      ...(optional && { optional: true }),
     })),
   };
 }
@@ -482,7 +491,6 @@ export const curriculum: ModuleSpec[] = [
         'How a model turns a question into SQL, why a query that runs can still be wrong, and how to check it.',
         'A question-to-SQL loop on a small SQLite database, with read-only access.',
         'A question, the query a model wrote for it and the rows it returned, next to the right ones.',
-        'optional',
       ],
     ],
   ),
@@ -581,7 +589,6 @@ export const curriculum: ModuleSpec[] = [
         'An index of things and how they relate, the questions it helps with, and what it costs to build.',
         'A small knowledge graph, measured against hybrid search on the same questions.',
         'One question followed through the graph and through hybrid search.',
-        'optional',
       ],
     ],
   ),
@@ -680,7 +687,6 @@ export const curriculum: ModuleSpec[] = [
         'What happens to an agent with a hundred tools, how to find the right one, and how a remote MCP server knows who is asking.',
         'Tool search over a large catalog, and a remote MCP server that checks a token.',
         'Add tools to an agent and watch the prompt grow and the choice get worse.',
-        'optional',
       ],
     ],
   ),

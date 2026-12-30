@@ -165,10 +165,11 @@ doctor checks the headings):
    `Quiz` and `Exercise` complete the set.
 8. **Go deeper**: verified papers and resources.
 
-**Nice to know.** Something interesting that no later lesson, quiz or exercise needs goes in an
-`Optional` section (`@kit/prose`) beside the idea it belongs to: folded, at most two a page and 300
-words each, not counted in the page's words. A topic too big for that, and worth it, is a nice-to-know
-lesson (see the frontmatter notes below). If you are not sure that something is needed, it is optional.
+**Optional topics.** Something that is nice to know but that no later lesson, quiz or exercise needs
+goes in an `Optional` section beside the idea it belongs to: folded, at most two a page and 300 words
+each, not counted in the page's words. A topic too big for that, and worth it, is an optional lesson at
+the end of its module: `"optional": true` in `curriculum.json` and its id in `OPTIONAL` in
+`web/src/data/curriculum.ts`. If you are not sure that something is needed, it is optional.
 
 **Not a wall of text.** The page follows [PATTERNS.md](PATTERNS.md): the idea sentence in a
 `KeyIdea`, the steps of a mechanism in a `Walkthrough`, the main formula in a `Formula`, pitfalls in
@@ -184,11 +185,6 @@ it stays plain text until the target page is published, so no page ships a dead 
 
 Frontmatter: `title`, `summary`, `module`, `order`, `block`, `level` (`intro` | `core` |
 `advanced`), `prerequisites` (lesson ids), `status` (`draft` | `ready` | `reviewed`), `updated`.
-
-A **nice-to-know** lesson is marked in the course map only: `"optional": true` in `curriculum.json` and
-`'optional'` as the last field of its row in `web/src/data/curriculum.ts`. It comes last in its module, and
-nobody needs it to finish the module or a route, so no other lesson may list it as a prerequisite. Inside a
-lesson, use the `Optional` section above.
 
 Every interactive piece has a title, a one-line "try this" prompt, keyboard-reachable controls, a
 reset button, a badge that says "real data", "scripted model" or "illustrative" (DESIGN.md says when),
