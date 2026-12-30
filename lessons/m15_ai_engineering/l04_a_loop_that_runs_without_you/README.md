@@ -23,12 +23,12 @@ and compares what the loop believed with the truth.
 
 ```bash
 uv run python -m lessons.m15_ai_engineering.l04_a_loop_that_runs_without_you.play                 # demo
-uv run python -m lessons.m15_ai_engineering.l04_a_loop_that_runs_without_you.play fields others   # with other checks
+uv run python -m lessons.m15_ai_engineering.l04_a_loop_that_runs_without_you.play fields others   # other checks, `fields` first
 uv run python -m lessons.m15_ai_engineering.l04_a_loop_that_runs_without_you.export               # regenerate the page's data
 uv run pytest lessons/m15_ai_engineering/l04_a_loop_that_runs_without_you                         # tests
 ```
 
-The end of the demo's output:
+The end of the demo's output. The breaker is on, so it needs 36 calls and not the 45 of the page's table:
 
 ```text
 05:50  Spielhaus         1 calls  proposed

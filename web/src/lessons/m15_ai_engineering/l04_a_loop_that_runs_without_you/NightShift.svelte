@@ -141,7 +141,7 @@
               <code>{attempt.rules?.name ?? '?'}</code>
               <b>{attempt.name ?? 'nothing'}</b>
               <code>{attempt.rules?.price ?? '?'}</code>
-              <b>{attempt.price ? money(attempt.price) : 'no price'}</b>
+              <b>{attempt.price != null ? money(attempt.price) : 'no price'}</b>
               <em class:is-bad={attempt.problem}>{attempt.problem ?? 'All checks passed.'}</em>
             </li>
           {/each}

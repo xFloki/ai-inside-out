@@ -6,7 +6,7 @@ order: 4
 block: B06
 level: core
 prerequisites: [m08_agents/l09_harness_and_loops, m15_ai_engineering/l03_changing_without_breaking]
-status: ready
+status: reviewed
 updated: 2026-12-30
 ---
 
@@ -158,7 +158,7 @@ Look also at the third attempt. Set the attempts to 2 and then to 3, with any ch
 
 ### Who accepts the repair?
 
-Our loop never uses its own repair. It proposes, and somebody accepts in the morning. That costs reading time, so try what it is worth. The repairs are the ones of the table above, over the 18 shops that really changed their page. The minutes are yours:
+Our loop never uses its own repair. It proposes, and somebody accepts in the morning. That costs reading time, so try what it is worth. The repairs are the ones of the table above, over the 18 shops that really changed their page. The minutes are yours, and we assume that the person catches every wrong repair, which is generous:
 
 <WhoAccepts client:visible />
 
@@ -174,11 +174,11 @@ A night is one call. `ask` can be any model, or here the recording:
 results = run_night(NIGHT, ask, ["fields", "others", "yesterday"], max_attempts=3)
 ```
 
-Run `uv run python -m lessons.m15_ai_engineering.l04_a_loop_that_runs_without_you.play`. It prints the 24 alarms, what was handed over and why.
+Run `uv run python -m lessons.m15_ai_engineering.l04_a_loop_that_runs_without_you.play`. It prints the 24 alarms, what was handed over and why. The breaker is on here, so it needs 36 calls and not the 45 of the table.
 
 ### With real tools
 
-You do not need a server for this. A scheduled workflow is a clock, a machine and a log. The repair arrives as a pull request, which is the place where people already say yes or no:
+You do not need a server for this. A scheduled workflow in GitHub Actions is a clock, a machine and a log. Put this file in `.github/workflows/` and allow Actions to create pull requests in the settings of the repository. The repair arrives as a pull request, which is the place where people already say yes or no:
 
 <CodeFromRepo
   file="lessons/m15_ai_engineering/l04_a_loop_that_runs_without_you/night.yml"
@@ -186,7 +186,7 @@ You do not need a server for this. A scheduled workflow is a clock, a machine an
   lang="yaml"
 />
 
-If a coding agent does the work, give it the same limits. Claude Code runs without a screen with `claude -p`. These options are in its documentation as of December 30, 2026; we did not run this command for the lesson:
+If a coding agent does the work, give it the same limits. Claude Code runs without a screen with `claude -p`. These options are in its documentation as of December 30, 2026; it needs version 2.1.259 or later, and we did not run it for the lesson:
 
 ```bash
 claude -p "Repair the rules of the shop in alarm.json" \
@@ -214,7 +214,7 @@ claude -p "Repair the rules of the shop in alarm.json" \
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="An off switch nobody has tried">
-Switch the loop off once, on a quiet day, and see that it stays off. Write down where the switch is. The person who needs it at night may not be you.
+Switch the loop off once, on a quiet day, and see that it stays off. Notice too when it stops by itself: in a public repository, GitHub ends a schedule after 60 days without activity. Write down where the switch is. The person who needs it at night may not be you.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 110" alt="A switch in the off position with the words who knows where it is">
@@ -226,7 +226,7 @@ Switch the loop off once, on a quiet day, and see that it stays off. Write down 
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="A page that talks to your loop">
-Fair Deal hid a note for AI assistants in its page, with orders in it. This model did not follow it. Another one might: that is <Term id="prompt-injection">prompt injection</Term>. It could do little here, because all the model can write is two rules.
+Fair Deal hid a note for AI assistants in its page, with orders in it. This model did not follow it. Another one might: that is <Term id="prompt-injection">prompt injection</Term>. All it could write is two rules, but one of them could say €0.01, and only the comparison with yesterday would stop that.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 110" alt="A page with a hidden note, an arrow to a small box that says two rules">
@@ -323,7 +323,13 @@ if not found["price"]:
     return "The price rule finds no price on the page."
 ```
 
-Tin Soldier now says `reads "€0.00"`, which points at the sample. Whether the model then finds `main .p` is something you have to try. The recorded replies answer the old message, so `play` stops until you run `record.py` with a local model. Table Nine is a different problem. No single rule can read a price that sits in two elements, so the best thing the loop can do there is stop early and ask you.
+```python
+def test_the_message_shows_the_hidden_price():
+    problem = check_fields(shop("Tin Soldier"), {"name": "main .t", "price": "em.p"})
+    assert "€0.00" in problem
+```
+
+Tin Soldier now says `reads "€0.00"`, which points at the sample. Whether the model then finds `main .p` is something you have to try. The recorded replies answer the old message, so `play` stops until you run `record.py` with a local model. For Table Nine nothing changes: its first rule asked for an attribute that does not exist, so there is no text to show. And no single rule can read a price that sits in two elements, so the best thing the loop can do there is stop early and ask you.
 
 </Fragment>
 </Exercise>
