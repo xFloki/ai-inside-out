@@ -65,7 +65,7 @@
   id="answer-or-pass"
   title="Answer, or pass it on"
   data="real"
-  prompt="Slide left until at most 3 wrong answers get through, and count the right ones that are left. Then try another way to sort."
+  prompt="Slide left until at most 4 wrong answers get through, and count the right ones that are left. Then try another way to sort."
   source="lessons/m07_rag/l09_knowing_when_not_to_answer/answer_or_pass.py"
   onreset={reset}
 >
@@ -98,10 +98,27 @@
           </span>
         {/each}
       </div>
+      <div class="slide">
+        <Slider
+          label="Show the surest"
+          bind:value={
+            () => shown,
+            (n) => {
+              shown = n;
+              opened = null;
+            }
+          }
+          min={0}
+          max={START}
+          step={1}
+          format={(v) => `${v} answers`}
+          kind="param"
+        />
+      </div>
       <ul class="legend" aria-hidden="true">
         <li><i class="tile right"></i>right</li>
         <li><i class="tile wrong">×</i>wrong</li>
-        <li><i class="tile right is-passed"></i>passed on</li>
+        <li><i class="tile right is-passed"></i><i class="tile wrong is-passed">×</i>passed on</li>
         <li><i class="tile declined"></i>declined by itself</li>
       </ul>
     </div>
@@ -140,33 +157,17 @@
       value={fmt(bill(outcome, Number(price)), 0)}
       hint="passing all on: 100"
       kind="grad"
-      large
     />
     <Goal
       id="m07-l09-sixty-right"
-      met={outcome.right >= 60 && outcome.wrong <= 3}
-      label="Show at least 60 right answers and at most 3 wrong ones"
+      met={outcome.right >= 60 && outcome.wrong <= 4}
+      label="Show at least 60 right answers and at most 4 wrong ones"
       success="Same answers, better order: only one of the three scores can do it."
     />
   {/snippet}
 
   {#snippet controls()}
     <Segmented label="Sort by" bind:value={name} options={SCORES} />
-    <Slider
-      label="Show the surest"
-      bind:value={
-        () => shown,
-        (n) => {
-          shown = n;
-          opened = null;
-        }
-      }
-      min={0}
-      max={START}
-      step={1}
-      format={(v) => `${v} answers`}
-      kind="param"
-    />
     <Segmented label="A wrong answer costs" bind:value={price} options={['3', '10', '30']} />
   {/snippet}
 </Piece>
@@ -224,6 +225,9 @@
     outline-offset: 1px;
     opacity: 1;
   }
+  .slide {
+    margin-top: var(--sp-4);
+  }
   .legend {
     display: flex;
     flex-wrap: wrap;
@@ -279,6 +283,9 @@
     .layout {
       grid-template-columns: minmax(0, 1fr);
       gap: var(--sp-4);
+    }
+    .card {
+      min-height: 14rem;
     }
   }
 </style>

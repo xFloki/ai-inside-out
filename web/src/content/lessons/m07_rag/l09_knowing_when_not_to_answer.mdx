@@ -64,7 +64,7 @@ Each square is one question. Click any of them to read what the model said.
 
 ## Intuition
 
-Ten questions, sorted by how sure the system is of its answer. Six answers are right. A wrong answer costs you 10. A question passed on to a person costs 1, whoever is right.
+Ten questions, sorted by how sure the system is of its answer. Six answers are right, and the four with a cross are wrong. A wrong answer costs you 10. A question passed on to a person costs 1, whoever is right.
 
 <Walkthrough label="Where to stop answering">
 <WalkStep title="Answer everything">
@@ -74,6 +74,7 @@ Four of ten answers are wrong. The <Term id="coverage">coverage</Term>, the shar
   <Sketch viewBox="0 0 320 70" alt="Ten answers from surest to least sure. Numbers 4, 7, 9 and 10 are wrong. All are shown">
     <path class="f-prob" d="M10 16h24v24h-24zM40 16h24v24h-24zM70 16h24v24h-24zM130 16h24v24h-24zM160 16h24v24h-24zM220 16h24v24h-24z" />
     <path class="f-grad" d="M100 16h24v24h-24zM190 16h24v24h-24zM250 16h24v24h-24zM280 16h24v24h-24z" />
+    <path stroke="var(--paper)" stroke-width="2" d="M108 24l8 8m0 -8l-8 8M198 24l8 8m0 -8l-8 8M258 24l8 8m0 -8l-8 8M288 24l8 8m0 -8l-8 8" />
     <text x="10" y="60">surest</text>
     <text x="304" y="60" text-anchor="end">least sure</text>
   </Sketch>
@@ -88,6 +89,8 @@ One of six is wrong: 17%. Coverage falls to 60%. The bill is 10 for the wrong on
     <path class="f-grad" d="M100 16h24v24h-24z" />
     <path class="s-grad" d="M190 16h24v24h-24zM250 16h24v24h-24zM280 16h24v24h-24z" />
     <path class="s-prob" d="M220 16h24v24h-24z" />
+    <path stroke="var(--paper)" stroke-width="2" d="M108 24l8 8m0 -8l-8 8" />
+    <path class="s-grad" d="M198 24l8 8m0 -8l-8 8M258 24l8 8m0 -8l-8 8M288 24l8 8m0 -8l-8 8" />
     <path class="ink" d="M187 8v40" />
     <text x="10" y="60">shown</text>
     <text x="304" y="60" text-anchor="end">passed on</text>
@@ -122,35 +125,35 @@ The system is the RAG pipeline of this module: search the handbook, paste three 
   max={66}
   step={1}
   tolerance={1}
-  explain="One. It read that there is no doctor on the island and that the medic is Leila Haddad, and answered “Yes, there is a doctor”. The other 23 wrong answers come from excerpts that do not hold the answer."
+  explain="One. It read that there is no doctor on the island and that the medic is Leila Haddad, and answered “Yes, there is a doctor”. The other 24 wrong answers come from excerpts that do not hold the answer."
 />
 
-So the system fails almost only when the model has nothing to go on. In 13 cases the handbook does not say, and in 10 the search missed the page. Then it uses what lies nearby. Asked for the price of a ferry ticket, it gives the price of a night at the station. That is a <Term id="hallucination">hallucination</Term> with a source.
+So the system fails almost only when the model has nothing to go on. In 13 cases the handbook does not say, and in 11 the search missed the sentence. Then it often uses what lies nearby. Asked for the price of a ferry ticket, it gives the price of a night at the station. That is a <Term id="hallucination">hallucination</Term> with a source.
 
 ### Ask it to decline
 
 The simplest gate is a sentence in the prompt: "If the excerpts do not contain the answer, reply exactly: The handbook does not say." The same model, with the same excerpts:
 
-| Prompt        | Right | Wrong | None | Coverage | Error |
-| ------------- | ----- | ----- | ---- | -------- | ----- |
-| Always answer | 67    | 24    | 29   | 76%      | 26%   |
-| May decline   | 57    | 7     | 56   | 53%      | 11%   |
+| Prompt        | Right | Wrong | None | Cover | Error |
+| ------------- | ----- | ----- | ---- | ----- | ----- |
+| Always answer | 66    | 25    | 29   | 76%   | 27%   |
+| May decline   | 57    | 7     | 56   | 53%   | 11%   |
 
-It works: 17 fewer wrong answers. (Even the first prompt could not stop it from declining 29 times.) It also declined 10 questions that the first prompt got right, and for 8 of them the answer was in the excerpts. And you cannot adjust it. The prompt gives you one point, not a dial.
+It works: 18 fewer wrong answers. (Even the first prompt could not stop it from declining 29 times.) It also declined 9 questions that the first prompt got right, and for 8 of them the answer was in the excerpts. And you cannot adjust it. The prompt gives you one point, not a dial.
 
 ### Give it a dial
 
 For a dial you need a number for each answer. The piece at the top has three:
 
 - **Search similarity.** How close the best excerpt is to the question, from the <Term id="embedding">embedding</Term> search. It is free.
-- **Word probability.** The average log-probability the model gave to the tokens it wrote. It is also free, if your provider returns it.
+- **Word probability.** The average log-probability the model gave to the tokens it wrote: 0 means certain, and lower means less sure. It is also free, if your provider returns it.
 - **Second look.** Show the model the excerpts, the question and its own answer, and ask: do the excerpts state this? The score is how far it leans to YES over NO. It costs one more call that writes a single token.
 
 <ErrorCoverage client:visible />
 
-At the coverage of the prompt that may decline, 64 answers, that prompt has 7 wrong. Similarity lets 12 through and word probability 11. The second look lets 3 through.
+At the coverage of the prompt that may decline, 64 answers, that prompt has 7 wrong. Similarity and word probability let 12 through each. The second look lets 4 through.
 
-Similarity says that an excerpt is about the topic, not that it holds the answer. "Who was the Boat Master before Catriona Bell?" has the 14th most similar excerpt of all 120 questions, and the handbook does not know. Word probability says that the sentence was easy to write. "The discount for groups of researchers is 30 euros" came out with nearly 100% on every token, and there is no discount.
+Similarity says that an excerpt is about the topic, not that it holds the answer. "How many buildings does the station have?" finds three excerpts about its buildings, more similar than for most questions. None of them has the number, and the model says three. There are six. Word probability says that the sentence was easy to write. "The discount for groups of researchers is 30 euros" came out with nearly 100% on every token. The handbook mentions no discount. It does give two prices, 85 euros for researchers and 55 for students, which are 30 apart.
 
 The second look asks the question you care about. It still fails. The answer it trusts most among the wrong ones is "Channel 72", for the channel on which the ferry talks to the harbor. The excerpts do mention channel 72, for the station's own boats.
 
@@ -160,13 +163,13 @@ The second look asks the question you care about. It still fails. The answer it 
 wrong answer costs 10 and passing a question on costs 1, so 100 questions with no system at all cost
 100.
 
-Always answering costs 224. The prompt that may decline costs 105. Both are worse than having no system. To test a threshold, choose the cheapest one on 60 questions and pay on the other 60. Averages of 1,000 shuffles:
+Always answering costs 232. The prompt that may decline costs 105. Both are worse than having no system. To test a threshold, choose the cheapest one on 60 questions and pay on the other 60. Averages of 1,000 shuffles:
 
 | Bill per 100 questions | As promised | On the other half | Beats no system |
 | ---------------------- | ----------- | ----------------- | --------------- |
 | Search similarity      | 81          | 101               | 60%             |
-| Word probability       | 83          | 105               | 40%             |
-| Second look            | 59          | 79                | 88%             |
+| Word probability       | 89          | 114               | 4%              |
+| Second look            | 60          | 80                | 86%             |
 
 Only the second look earns its place, and even its promise was too good. With 60 questions, one more wrong answer moves the bill by 17.
 
@@ -184,10 +187,7 @@ Two shares and a comparison. Look at what each share divides by:
 <Tabs>
 <Tab label="Threshold">
 
-<CodeFromRepo
-  file="lessons/m07_rag/l09_knowing_when_not_to_answer/answer_or_pass.py"
-  region="choose"
-/>
+<CodeFromRepo file="lessons/m07_rag/l09_knowing_when_not_to_answer/evaluate.py" region="choose" />
 
 </Tab>
 <Tab label="Second look">
@@ -215,7 +215,7 @@ The error rate is one minus the precision of the answers shown, so scikit-learn 
 
 <Tiles>
 <Tile mark="pitfall" title="Reading the score as a probability">
-Turned into a probability, the second look gives 9 of the 24 wrong answers more than 99.99%. Its order is useful, its value is not. Plain YES or NO would let 14 wrong answers through.
+Turned into a probability, the second look gives 10 of the 25 wrong answers more than 99.99%. Its order is useful, its value is not. Plain YES or NO would let 15 wrong answers through.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 90" alt="A scale from 0 to 100 percent with right and wrong answers crowded at the top end">
@@ -241,7 +241,7 @@ The handbook answers 80 of these 120 questions. The best possible system covers 
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="Testing only questions with answers">
-Then silence never looks right, and the system that always answers wins every test. Put in questions that your documents do not cover, as close to them as your users would ask.
+Then declining is never the correct reply, and a count of right answers favors the system that always answers: 66 against 57 here. <LessonLink id="m07_rag/l07_evaluating_rag" /> made the same point. Put in questions that your documents do not cover, as close to them as your users would ask.
 </Tile>
 <Tile mark="pitfall" title="A dead end instead of an answer">
 "I don't know" alone makes people try again until something comes out. Say what was searched, show the closest page, and pass the question to somebody. Those questions also tell you what to write next.
@@ -287,7 +287,7 @@ Then silence never looks right, and the system that always answers wins every te
     'Further left: it pays to answer less',
   ]}
   answer={0}
-  explain="At 10 the lowest bill, 63, is at 44 answers, where none is wrong. At 3 it is 52, at 67 answers with 3 wrong: a mistake is now cheap enough to risk for the right answers around it."
+  explain="At 10 the lowest bill, 63, is at 44 answers, where none is wrong. At 3 it is 54, at 67 answers with 4 wrong: a mistake is now cheap enough to risk for the right answers around it."
   explanations={[
     '',
     'The curve is the same, but the prices moved, and the best point moves with them.',
@@ -298,16 +298,12 @@ Then silence never looks right, and the system that always answers wins every te
 <Quiz
   client:visible
   id="m07-l09-search"
-  question="Your system passes on 40% of the questions, and most of those do have an answer in the documents. What do you work on?"
-  options={[
-    'A lower threshold',
-    'The search, if the excerpts do not hold the answers',
-    'A prompt that forbids declining',
-  ]}
+  question="Your system passes on 40% of the questions. The documents answer most of those, but the excerpts it was given do not. What do you work on?"
+  options={['A lower threshold', 'The search', 'A prompt that forbids declining']}
   answer={1}
   explain="The gate is doing its job: it stops answers that have nothing behind them. More right answers come from putting the evidence in the prompt."
   explanations={[
-    'That shows the answers written without evidence, which here were mostly wrong.',
+    'That shows answers written without evidence. Here 24 of 25 such answers were wrong.',
     '',
     'That prompt gave the most wrong answers of all.',
   ]}
@@ -321,8 +317,8 @@ Then silence never looks right, and the system that always answers wins every te
 </Fragment>
 
   <Fragment slot="solution">
-    None, on average. The second look promises 60 and pays 110, and it beats 100 in about half of the
-    shuffles. The other two pay 129 and 136. One wrong answer now adds 50 to the bill of 60
+    None, on average. The second look promises 60 and pays 112, and it beats 100 in just under half of the
+    shuffles. The other two pay 129 and 142. One wrong answer now adds 50 to the bill of 60
     questions, and 60 questions are too few to know where the next one hides.
   </Fragment>
 </Exercise>

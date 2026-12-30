@@ -32,7 +32,7 @@ describe('answer or pass', () => {
       return Math.max(
         ...ranked.map((_, i) => {
           const o = showTop(ranked, i + 1, items.length);
-          return o.wrong <= 3 ? o.right : 0;
+          return o.wrong <= 4 ? o.right : 0;
         }),
       );
     };

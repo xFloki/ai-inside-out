@@ -20,7 +20,7 @@
 
   /** With fewer answers than this, one mistake moves the error rate by over 8 points. */
   const FIRST = 12;
-  const KINDS = { similarity: 'vector', token: 'neutral', check: 'prob' } as const;
+  const KINDS = { similarity: 'vector', token: 'token', check: 'prob' } as const;
 
   let items = $state.raw<Item[]>([]);
   let results = $state.raw<Results | null>(null);
@@ -92,7 +92,7 @@
       <Readout
         {label}
         value={outcomes.length ? fmtPct(errorRate(outcomes[shown - 1])) : '–'}
-        hint={outcomes.length ? `${outcomes[shown - 1].wrong} of ${shown}` : ''}
+        hint={outcomes.length ? `${outcomes[shown - 1].wrong} wrong` : ''}
         kind={KINDS[value]}
       />
     {/each}

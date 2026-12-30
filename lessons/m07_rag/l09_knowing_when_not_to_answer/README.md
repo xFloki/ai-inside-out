@@ -32,15 +32,15 @@ uv run pytest lessons/m07_rag/l09_knowing_when_not_to_answer
 
 ```text
                 right  wrong  passed  coverage  error rate  bill per 100
-must_answer        67     24      29       76%       26.4%           224
+must_answer        66     25      29       76%       27.5%           232
 may_decline        57      7      56       53%       10.9%           105
 
 with the evidence in the excerpts, 65 of 66 answers are right
 
 score        ranks right above wrong   bill promised   bill paid   beats passing all
-similarity                      0.75              81         101                 60%
-token                           0.79              83         105                 40%
-check                           0.96              59          79                 88%
+similarity                      0.76              81         101                 60%
+token                           0.76              89         114                  4%
+check                           0.96              60          80                 86%
 ```
 
 To record another model, change `MODEL` in `record.py`, delete `recorded/answers.json` and run it
@@ -55,8 +55,8 @@ To record another model, change `MODEL` in `record.py`, delete `recorded/answers
   score is the logit of YES minus the logit of NO.
 - **Bill.** A wrong answer costs 10 and a question passed on costs 1. The numbers are per 100
   questions, so passing everything on costs 100.
-- **Limits.** One model, one handbook, 120 questions, one reader of the answers. The order of the three scores
-  is clear here (0.75, 0.79 and 0.96); the exact bills are not.
+- **Limits.** One model, one handbook, 120 questions, one reader of the answers. That the second look ranks best (0.96) is
+  clear here. The other two tie (0.76), and the exact bills are not clear.
 
 ## Go deeper
 
@@ -65,3 +65,5 @@ To record another model, change `MODEL` in `record.py`, delete `recorded/answers
   [arXiv:2207.05221](https://arxiv.org/abs/2207.05221).
 - Yonatan Geifman and Ran El-Yaniv, _Selective Classification for Deep Neural Networks_ (2017),
   [arXiv:1705.08500](https://arxiv.org/abs/1705.08500).
+- Sebastian Farquhar and others, _Detecting hallucinations in large language models using semantic
+  entropy_ (2024), [Nature](https://pmc.ncbi.nlm.nih.gov/articles/PMC11186750/).

@@ -78,6 +78,7 @@ def arrays(items: list[Item], name: str) -> tuple[np.ndarray, np.ndarray]:
     return np.array(score), np.array(verdicts) == "right"
 
 
+# region: choose
 def bill(outcome: Outcome) -> float:
     """Per 100 questions, so that passing every question on costs 100."""
     n = outcome.right + outcome.wrong + outcome.passed
@@ -85,8 +86,15 @@ def bill(outcome: Outcome) -> float:
 
 
 def cheapest(score: np.ndarray, is_right: np.ndarray) -> float:
+    """The threshold with the lowest bill. Infinity shows nothing."""
     stops = [np.inf, *np.unique([-np.inf, *score])]
-    return min(stops, key=lambda t: bill(answer_above(t, score, is_right)))
+    return min(
+        stops,
+        key=lambda t: bill(answer_above(t, score, is_right)),
+    )
+
+
+# endregion
 
 
 def halves(items: list[Item], name: str, n: int = 1000) -> dict[str, float]:

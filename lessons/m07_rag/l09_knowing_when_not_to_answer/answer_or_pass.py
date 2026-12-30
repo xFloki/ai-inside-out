@@ -67,25 +67,6 @@ def curve(score: np.ndarray, is_right: np.ndarray) -> list[Outcome]:
 # endregion
 
 
-# region: choose
-def loosest_allowed(
-    score: np.ndarray,
-    is_right: np.ndarray,
-    max_error: float,
-) -> float:
-    """The lowest threshold that keeps the error rate in bounds."""
-    allowed = np.inf  # nothing gets through
-    for threshold in np.unique([-np.inf, *score]):
-        outcome = answer_above(threshold, score, is_right)
-        if outcome.error_rate <= max_error:
-            allowed = threshold
-            break
-    return float(allowed)
-
-
-# endregion
-
-
 def ranking_quality(score: np.ndarray, is_right: np.ndarray) -> float:
     """Chance that a right answer scores above a wrong one. 0.5 is a coin, 1 is perfect."""
     answered = np.isfinite(score)

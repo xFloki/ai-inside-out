@@ -10,11 +10,14 @@ from lessons.m07_rag.l09_knowing_when_not_to_answer.answer_or_pass import (
     Outcome,
     answer_above,
     curve,
-    loosest_allowed,
     ranking_quality,
 )
 from lessons.m07_rag.l09_knowing_when_not_to_answer.corpus import load_documents, load_questions
-from lessons.m07_rag.l09_knowing_when_not_to_answer.evaluate import arrays, load_items
+from lessons.m07_rag.l09_knowing_when_not_to_answer.evaluate import (
+    arrays,
+    cheapest,
+    load_items,
+)
 from lessons.m07_rag.l09_knowing_when_not_to_answer.export import LESSON
 
 SCORE = np.array([0.9, 0.8, 0.7, 0.6, -np.inf])
@@ -38,9 +41,10 @@ def test_the_curve_adds_one_answer_at_a_time():
     assert [o.wrong for o in outcomes] == [0, 1, 1, 1]
 
 
-def test_a_stricter_limit_answers_less():
-    assert loosest_allowed(SCORE, RIGHT, max_error=0.3) == -np.inf
-    assert answer_above(loosest_allowed(SCORE, RIGHT, 0.1), SCORE, RIGHT).right == 1
+def test_the_cheapest_threshold_stops_before_an_expensive_mistake():
+    # One right answer saves 1. The next one is wrong and costs 10 instead of 1.
+    assert answer_above(cheapest(SCORE, RIGHT), SCORE, RIGHT) == Outcome(1, 0, 4)
+    assert cheapest(SCORE, np.zeros(5, bool)) == np.inf
 
 
 def test_a_score_that_knows_nothing_is_a_coin():
@@ -76,7 +80,7 @@ def test_a_question_without_an_answer_is_never_marked_right():
 def test_what_the_page_says():
     results = read_json(LESSON, "results")
     must, may = results["ways"]["must_answer"], results["ways"]["may_decline"]
-    assert (must["right"], must["wrong"], must["passed"]) == (67, 24, 29)
+    assert (must["right"], must["wrong"], must["passed"]) == (66, 25, 29)
     assert (may["right"], may["wrong"], may["passed"]) == (57, 7, 56)
     assert must["bill"] > may["bill"] > 100  # both cost more than passing everything on
     paid = {name: row["paid"] for name, row in results["scores"].items()}

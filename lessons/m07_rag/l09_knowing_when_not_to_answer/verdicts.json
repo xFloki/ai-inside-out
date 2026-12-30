@@ -1,5 +1,5 @@
 {
-  "read": "Every answer was read next to its question, the reference answer and the handbook. Not listed means right. An answer is wrong if it says anything false, or misses what was asked.",
+  "read": "Every answer was read next to its question, the reference answer and the handbook. Not listed means right. An answer is wrong if it says anything false, or is true but does not give what was asked (\"in the morning\" for a time). Declined means that it says it cannot tell.",
   "must_answer": {
     "declined": [
       "q04",
@@ -35,6 +35,7 @@
     "wrong": [
       "q13",
       "q17",
+      "q18",
       "q22",
       "q33",
       "q34",
