@@ -63,7 +63,10 @@ export async function getRoutes(): Promise<BuiltRoute[]> {
   });
 }
 
+/** The whole course, without the optional lessons. */
 export async function getCourseTime(): Promise<LessonTime> {
-  const lessons = (await getCourse()).flatMap((m) => m.lessons).filter((l) => l.href);
+  const lessons = (await getCourse())
+    .flatMap((m) => m.lessons)
+    .filter((l) => l.href && !l.optional);
   return addTimes(lessons.map((l) => lessonTime(l.entry?.body)));
 }

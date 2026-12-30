@@ -1,6 +1,6 @@
 # Learning routes, roadmap and skill tree
 
-Owner: thread Prisma. Updated: 2026-12-29. Code: `web/src/routes/`, pages: `web/src/pages/routes/`.
+Owner: thread Prisma. Updated: 2026-12-30. Code: `web/src/routes/`, pages: `web/src/pages/routes/`.
 
 - **What it is.** Two short ways through the course: `/routes/open-a-gpt/` (8 stops) and
   `/routes/java-to-agent/` (7 stops). A route only points at lessons. To add or change one, edit
@@ -29,11 +29,19 @@ second reader has looked since.
 - **Keeping it current.** Give a planned item the lesson's real id: when the lesson is merged it
   turns into a ready one by itself and keeps its place. Items with a short name of their own (labs,
   sections, exercises) must be removed by hand, or added to their lesson, when they are done.
-- **Order.** No lesson asks for one that comes later. The map suggests four places that differ from
-  the lesson numbers: tool use before context engineering (m06), scaling up after pretraining
-  (m05), judging a detector after generalization (m01), text from files before chunking (m07). The
-  "Next" links still follow the course order.
+- **Order.** No lesson asks for one that comes later. Planned work comes before optional lessons.
 - **Review.** One fresh reader, 4 must-fix findings, fixed and tested by the author.
+
+## Optional lessons ("Nice to know")
+
+- **Mark one.** `"optional": true` in `curriculum.json` and its id in `OPTIONAL` in `curriculum.ts`,
+  last in its module. `web/src/lib/order.test.ts` fails if a main lesson or a route needs it.
+- **What follows from it.** It is labeled in the lesson, the module page, the roadmap, the tree and
+  the README. "Next" passes it by (`web/src/lib/order.ts`) and the module's last main lesson links to
+  it. The module test, the counts, the tree's tallies and the course time leave it out.
+- **In the tree** it is a smaller, dashed lamp that hangs from what it builds on. It still lights,
+  and is suggested only when no main lesson is left or when it is half done.
+- **Saved progress** keeps its format: a lesson's exercises are saved whether it is optional or not.
 
 ## Skill tree (on the landing page, `/#course`; code in `web/src/tree/`)
 
