@@ -37,10 +37,11 @@
     return 80 / Math.hypot(dx, dy);
   });
 
-  const flat = $derived(Math.abs(steep) < 0.05);
+  const flat = $derived(Math.abs(steep) < 0.1);
   const verdict = $derived.by(() => {
-    if (flat)
+    if (steep === 0)
       return 'Slope 0: the ground is flat. You are at the bottom, and there is nowhere lower to go.';
+    if (flat) return 'Almost flat: you are very near the bottom, and the steps are tiny.';
     const uphill = steep > 0 ? 'right' : 'left';
     const down = steep > 0 ? 'left' : 'right';
     return `The ground climbs to the ${uphill}, so the next step goes ${down}. ${
@@ -131,6 +132,7 @@
 
   {#snippet readout()}
     <Readout label="slope" value={num(steep)} kind="grad" large />
+    <Readout label="position" value={num(x)} kind="param" />
     <Readout label="height" value={num(height(x))} />
     <Readout label="steps" value={String(trail.length)} />
     <Legend items={[{ kind: 'grad', label: 'the slope under the ball', mark: 'line' }]} />

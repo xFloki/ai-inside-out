@@ -33,7 +33,8 @@
   const colorB = kindMix('vector', 0.58);
 
   const verdict = $derived.by(() => {
-    if (!hasAngle) return 'A vector of length 0 has no direction, so the dot product is 0.';
+    if (!hasAngle)
+      return 'Every number of this arrow is 0, so the dot product is 0. It has no direction, so there is no angle.';
     if (Math.abs(product) < 1e-9)
       return 'Exactly 0: the arrows are at a right angle. Neither says anything about the other.';
     if (product > 0)
@@ -93,6 +94,7 @@
           color={colorB}
           label="b"
           tagWithin={size}
+          tagAvoid={[[scale.x(a[0]), scale.y(a[1])]]}
         />
         <Arrow
           x1={scale.x(0)}
@@ -102,6 +104,7 @@
           color={colorA}
           label="a"
           tagWithin={size}
+          tagAvoid={[[scale.x(b[0]), scale.y(b[1])]]}
         />
         <DragHandle bind:value={b} {scale} label="Vector b" />
         <DragHandle bind:value={a} {scale} label="Vector a" />
@@ -114,10 +117,6 @@
           <b class="entry" style:--mark={colorA}>a</b> ·
           <b class="entry" style:--mark={colorB}>b</b>
         </span>
-        <span>= a₁b₁ + a₂b₂</span>
-      </p>
-      <p class="eq">
-        <span class="lhs"></span>
         <span>= ({num(a[0])} × {num(b[0])}) + ({num(a[1])} × {num(b[1])})</span>
       </p>
       <p class="eq">
@@ -130,12 +129,18 @@
       <div
         class="meter"
         role="img"
-        aria-label={`Cosine similarity ${fmt(cos)}, on a scale from -1 to 1`}
+        aria-label={hasAngle
+          ? `Cosine similarity ${fmt(cos)}, on a scale from -1 to 1`
+          : 'No cosine similarity: one arrow has no length'}
       >
-        <p class="meter-name">Similarity, whatever the lengths: {fmt(cos)}</p>
+        <p class="meter-name">
+          Cosine similarity, whatever the lengths: {hasAngle ? fmt(cos) : '–'}
+        </p>
         <div class="track">
           <span class="zero"></span>
-          <span class="needle" style:left={`${((cos + 1) / 2) * 100}%`}></span>
+          {#if hasAngle}
+            <span class="needle" style:left={`${((cos + 1) / 2) * 100}%`}></span>
+          {/if}
         </div>
         <div class="ends">
           <span>−1 opposite</span><span>0 right angle</span><span>+1 same way</span>

@@ -38,7 +38,7 @@ How does a computer decide that two things are similar? It writes each thing as 
 ## The idea in one sentence
 
 <KeyIdea>
-  Models use lists of numbers to stand for things, slopes to know which way to improve, and probabilities to say how sure they are.
+  Models use <span class="k-vector">lists of numbers</span> to stand for things, <span class="k-grad">slopes</span> to know which way to improve, and <span class="k-prob">probabilities</span> to say how sure they are.
 
   <Fragment slot="visual">
     <Sketch viewBox="0 0 400 140" alt="Three small drawings: two arrows, a ball on a slope, and bars of different heights">
@@ -48,7 +48,8 @@ How does a computer decide that two things are similar? It writes each thing as 
       <path class="s-vector" data-draw="stroke" pathLength="1" style="--i: 1" d="M30 92 62 30M52 38 62 29 65 42" />
       <path class="ink-2" d="M146 26C172 104 206 104 256 20" />
       <circle class="f-param" data-draw="fade" style="--i: 2" cx="229" cy="58" r="7" />
-      <path class="s-grad" data-draw="stroke" pathLength="1" style="--i: 3" d="M216 58 200 74M202 64 199 75 210 73" />
+      <path class="s-grad" data-draw="stroke" pathLength="1" style="--i: 2" d="M202 102 256 26" />
+      <path class="s-param" data-draw="stroke" pathLength="1" style="--i: 3" d="M214 56 198 72M200 62 197 73 208 71" />
       <path class="f-prob" data-draw="fade" style="--i: 4" d="M284 94V30h22v64zM314 94V70h22v24zM344 94V79h22v15zM374 94V90h16v4z" />
       <text class="strong" x="68" y="124" text-anchor="middle">vectors</text>
       <text class="strong" x="201" y="124" text-anchor="middle">slopes</text>
@@ -120,9 +121,9 @@ Where one has a plus the other has a minus, and minus wins.
 </Tile>
 </Tiles>
 
-The size of the result needs more care, because long arrows give large numbers. A giant, $(9, 3)$, is a knight three times over: the same direction, three times as long. The wizard scores 18 with the giant and only 6 with the knight, and yet the wizard is no closer to one than to the other.
+The size of the result needs more care, because long arrows give large numbers. A giant, $(9, 3)$, is a knight three times over: the same direction, three times as long. The wizard scores 18 with the giant and only 6 with the knight, and yet the angle between the arrows is the same both times.
 
-So models often take the lengths out and keep the direction alone. That number is the <Term id="cosine-similarity">cosine similarity</Term>. It goes from 1 (same direction) through 0 (right angle) to −1 (opposite). Knight and giant get 1. The wizard gets 0.6 with either of them.
+So models often take the lengths out and keep the direction alone. Divide the dot product by both lengths, and you have the <Term id="cosine-similarity">cosine similarity</Term>, the scale in the first piece. It goes from 1 (same direction) through 0 (right angle) to −1 (opposite). Knight and giant get 1. The wizard gets 0.6 with either of them: the knight and the wizard are both 3.16 long, and 6 / (3.16 × 3.16) = 0.6.
 
 ## Inside
 
@@ -164,7 +165,7 @@ So the slope answers two questions at once. Its sign says which way is up, and t
   explain="A negative slope means that the ground goes down to the right. The ball goes against the slope, so it steps right."
 />
 
-A real model has not one direction to move in but millions, one for each number it can adjust. Each has its own slope, and together they are called the <Term id="gradient">gradient</Term>. Walking down step by step is <Term id="gradient-descent">gradient descent</Term>, and it is how every neural network in this course is trained. The next module does it with two numbers and real data.
+A real model has not one direction to move in but millions, one for each number it can adjust. Each has its own slope, and together they are called the <Term id="gradient">gradient</Term>. Walking down step by step is <Term id="gradient-descent">gradient descent</Term>, and it is how almost every neural network in this course is trained. The next module does it with two numbers and a small set of points.
 
 ### Probabilities share out one whole
 
@@ -173,7 +174,7 @@ A model that predicts does not give one answer. It shares out one whole, 100%, a
 <Spread>
 A **probability** is the share that one option gets. It goes from 0 (never) to 1 (always), and all of them together add up to 1. A probability of 0.61 means that, over many tries, that word comes up about 61 times in 100.
 
-Inside, the model starts with a raw number for each word, called a <Term id="logit">logit</Term>. It can be anything, even negative. A function called <Term id="softmax">softmax</Term> turns those numbers into shares: a higher number gets a larger share, and nobody gets exactly 0.
+Inside, the model starts with a raw number for each word, called a <Term id="logit">logit</Term>. It can be anything, even negative. A function called <Term id="softmax">softmax</Term> turns those numbers into shares: a higher number gets a larger share, and nobody gets exactly 0. These four logits are made up, and a real model scores pieces of words as well as whole words.
 
 <Fragment slot="visual">
 
@@ -240,10 +241,10 @@ Draw many words with the given chances, and count the share of each.
 Make an arrow twice as long and its dot products double, although it points the same way. Use the cosine similarity when only the direction matters.
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 400 130" alt="The same arrow drawn once and then twice as long; only the length differs">
+  <Sketch viewBox="0 0 400 150" alt="The same arrow drawn once and then twice as long; only the length differs">
     <path class="s-vector" d="M40 112 118 86M106 84 119 85 110 95" />
     <path class="s-vector" data-draw="stroke" pathLength="1" d="M200 112 356 60M344 58 357 59 348 69" />
-    <text class="strong" x="124" y="82">a · b = 6</text><text class="strong" x="292" y="50" text-anchor="end">2a · b = 12</text>
+    <text class="strong" x="80" y="140" text-anchor="middle">a · b = 6</text><text class="strong" x="284" y="140" text-anchor="middle">2a · b = 12</text>
   </Sketch>
 </Fragment>
 </Tile>
@@ -271,6 +272,18 @@ Ten draws can put moon at 0%, or at 20%, when its probability is 3%. Frequencies
   </Sketch>
 </Fragment>
 </Tile>
+<Tile mark="pitfall" title="Looking for a name for every number">
+In a game, someone decided that the first number is strength. In a trained model nobody did, and one number alone rarely means anything you could name.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="The knight's two numbers have the names strength and magic. A trained vector has many numbers, each with a question mark">
+    <path class="f-vector" d="M36 90V30h26v60zM86 90V70h26v20z" />
+    <path class="f-vector" data-draw="fade" style="--i: 1" d="M200 90V52h20v38zM232 90V24h20v66zM264 90V74h20v16zM296 90V40h20v50zM328 90V62h20v28zM360 90V34h20v56z" />
+    <text x="49" y="112" text-anchor="middle">strength</text><text x="106" y="112" text-anchor="middle">magic</text>
+    <text x="210" y="112" text-anchor="middle">?</text><text x="242" y="112" text-anchor="middle">?</text><text x="274" y="112" text-anchor="middle">?</text><text x="306" y="112" text-anchor="middle">?</text><text x="338" y="112" text-anchor="middle">?</text><text x="370" y="112" text-anchor="middle">?</text>
+  </Sketch>
+</Fragment>
+</Tile>
 </Tiles>
 
 ## Check yourself
@@ -287,7 +300,7 @@ Ten draws can put moon at 0%, or at 20%, when its probability is 3%. Frequencies
   In the first piece, drag the tip of arrow `a` until the dot product is exactly 0. What is the angle? Can you find a second place where it happens?
 
   <Fragment slot="solution">
-    The angle is 90°. One place is a = (3, −1), because 3 × 1 + (−1) × 3 = 0. Another is (−3, 1), on the opposite side. Every point of the line through those two works: at a right angle to `b`, the dot product is 0 whatever the length.
+    The angle is 90°. One place is a = (3, −1), because 3 × 1 + (−1) × 3 = 0. Another is (−3, 1), on the opposite side. So does every other point of the line through those two: at a right angle to `b`, the dot product is 0 whatever the length. Only at (0, 0) is there no arrow left, and so no angle.
   </Fragment>
 </Exercise>
 

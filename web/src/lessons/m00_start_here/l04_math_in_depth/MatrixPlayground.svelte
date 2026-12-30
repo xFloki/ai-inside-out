@@ -164,6 +164,8 @@
     custom = { m, t: tl.t };
   }
 
+  const pixel = ([x, y]: Vec2): [number, number] => [scale.x(x), scale.y(y)];
+
   function reset() {
     custom = null;
     probe = [1, 2];
@@ -235,6 +237,7 @@
                 width={3}
                 label="col 2"
                 tagWithin={size}
+                tagAvoid={[pixel(probe), pixel(c1)]}
               />
               <Arrow
                 x1={scale.x(0)}
@@ -245,6 +248,7 @@
                 width={3}
                 label="col 1"
                 tagWithin={size}
+                tagAvoid={[pixel(probe), pixel(c2)]}
               />
             </g>
             <DragHandle bind:value={probe} {scale} label="Input vector v" kind="neutral" />

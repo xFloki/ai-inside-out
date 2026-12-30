@@ -18,6 +18,8 @@
      * inside a square drawing with this side.
      */
     tagWithin?: number;
+    /** Points, in pixels, that the tag must not cover: the tips of other arrows. */
+    tagAvoid?: [number, number][];
   }
 
   let {
@@ -31,6 +33,7 @@
     label,
     labelSide = 0,
     tagWithin,
+    tagAvoid = [],
   }: Props = $props();
 
   const HEAD = 10;
@@ -70,6 +73,8 @@
     const w = 14 + label.length * 8;
     const fits = (x: number, y: number) =>
       x > w / 2 - 2 && x < tagWithin - w / 2 + 2 && y > 9 && y < tagWithin - 9;
+    const clear = (x: number, y: number) =>
+      tagAvoid.every(([px, py]) => Math.abs(px - x) > w / 2 + 18 || Math.abs(py - y) > 11 + 12);
     // Far enough to clear the handle and its arrowheads, whichever way the tag lies.
     const spot = (dx: number, dy: number) => {
       const far = 24 + (Math.abs(dx) * w) / 2 + Math.abs(dy) * 11;
@@ -84,7 +89,10 @@
       spot(0, y2 > middle ? -1 : 1),
       spot(x2 > middle ? -1 : 1, 0),
     ];
-    const [x, y] = spots.find(([sx, sy]) => fits(sx, sy)) ?? spots[0];
+    const [x, y] =
+      spots.find(([sx, sy]) => fits(sx, sy) && clear(sx, sy)) ??
+      spots.find(([sx, sy]) => fits(sx, sy)) ??
+      spots[0];
     return { x, y, w };
   });
 </script>

@@ -55,6 +55,9 @@
 
   const uid = $props.id();
 
+  // Under the dotted line, or above it when the axis is too close.
+  const above = $derived(sy(0) - sy(curve(x)) < 26);
+
   function reset() {
     x = 1;
     gap = 1;
@@ -106,7 +109,14 @@
         <line class="run" x1={sx(x)} y1={sy(curve(x))} x2={sx(x + h)} y2={sy(curve(x))} />
         <line class="run" x1={sx(x + h)} y1={sy(curve(x))} x2={sx(x + h)} y2={sy(curve(x + h))} />
         {#if sx(x + h) - sx(x) > 14}
-          <text class="gap" x={sx(x + h / 2)} y={sy(curve(x)) + 17} text-anchor="middle">h</text>
+          <text
+            class="gap"
+            x={sx(x + h * (above ? 0.8 : 0.5))}
+            y={sy(curve(x)) + (above ? -6 : 17)}
+            text-anchor="middle"
+          >
+            h
+          </text>
         {/if}
         <circle class="point" cx={sx(x + h)} cy={sy(curve(x + h))} r="4.5" />
         <circle class="point is-main" cx={sx(x)} cy={sy(curve(x))} r="5.5" />

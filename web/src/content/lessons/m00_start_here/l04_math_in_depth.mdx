@@ -43,7 +43,7 @@ table of numbers: what does multiplying by a table do?
 ## The idea in one sentence
 
 <KeyIdea>
-  Matrices move vectors, derivatives measure how an output answers a nudge, and softmax turns any numbers into probabilities.
+  <span class="k-param">Matrices</span> move vectors, <span class="k-grad">derivatives</span> measure how an output answers a nudge, and softmax turns any numbers into <span class="k-prob">probabilities</span>.
 
   <Fragment slot="visual">
     <Sketch viewBox="0 0 400 140" alt="Three small drawings: a leaning grid for matrices, a tangent on a curve for derivatives, and bars for softmax">
@@ -135,7 +135,7 @@ A matrix with 2 rows and 3 columns has the **shape** $(2, 3)$. Here $(2, 3)$ tim
 <Predict
   client:visible
   id="m00-l02-product-shape"
-  question="Matrix A has shape (4, 3) and B has shape (3, 5). What is the shape of AB?"
+  question={'Matrix A has shape (4,\u00a03) and B has shape (3,\u00a05). What is the shape of AB?'}
   options={['(4, 5)', '(3, 3)', '(5, 4)']}
   answer={0}
   explain="The inner 3s match and disappear. There are 4 rows in A and 5 columns in B, so there are 4 × 5 dot products."
@@ -152,7 +152,7 @@ Take $f(x) = x^2$ and stand at $x = 1$. Draw a straight line through the curve a
 <SlopeExplorer client:visible />
 
 <Spread>
-As $h$ shrinks, the slope settles on 2. That limit is the **derivative**. For $f(x) = x^2$ the fraction is $((x + h)^2 - x^2) / h = 2x + h$, which goes to $2x$. At $x = 1$ that is the 2 in the table.
+As $h$ shrinks, the slope settles on 2. That limit is the **derivative**. For $f(x) = x^2$ the fraction is $((x + h)^2 - x^2) / h = 2x + h$, which goes to $2x$. At $x = 1$ that is 2, the number that the slopes in the table approach.
 
 It says how fast the output changes when you nudge the input: near $x = 1$, moving $x$ by 0.01 moves $f$ by about 0.02.
 
@@ -171,10 +171,12 @@ A function of several inputs has one derivative per input, each measured while t
 <Predict
   client:visible
   id="m00-l02-bowl-step"
-  question="The bowl g(x, y) = (x − 1)² + 2(y + 2)² has its lowest point at (1, −2). You stand at (3, 0), where g = 12 and the gradient is (4, 8). You subtract a tenth of the gradient. What happens to g?"
+  question={
+    'The bowl in the next steps is lowest at (1,\u00a0−2). You stand at (3,\u00a00), where the height is 12 and the gradient is (4,\u00a08). You subtract a tenth of the gradient. What happens to the height?'
+  }
   options={['It drops a little, by about a tenth', 'It drops to less than half', 'It goes up']}
   answer={1}
-  explain="You land on (2.6, −0.8), where g is 5.44. The steps below work it out."
+  explain="You land on (2.6, −0.8), where the height is 5.44. The steps below work it out."
 />
 
 <Walkthrough label="One step down the bowl">
@@ -200,12 +202,12 @@ Subtract a tenth of the gradient from the point. That tenth is called the <Term 
 You walk down to the bottom. This walk has a name, <Term id="gradient-descent">gradient descent</Term>.
 
 <Fragment slot="visual">
-  <BowlWalk alt="The bowl seen from above as nested ovals. A path of steps goes from (3, 0) to the lowest point at (1, -2), with shorter and shorter steps" />
+  <BowlWalk alt="The bowl seen from above as nested ovals. A path of steps goes from (3, 0) toward the lowest point at (1, -2), with shorter and shorter steps" />
 </Fragment>
 </WalkStep>
 </Walkthrough>
 
-Put a <Term id="loss">loss</Term>, a number that says how wrong a model is, in place of the bowl, and millions of parameters in place of two inputs, and this is how every neural network in the course is trained.
+Put a <Term id="loss">loss</Term>, a number that says how wrong a model is, in place of the bowl, and millions of parameters in place of two inputs, and this is how almost every neural network in the course is trained.
 
 ### Softmax, expected value and surprise
 
@@ -278,14 +280,14 @@ Here $\varphi$ is the angle between the two arrows, and $\lvert\mathbf{a}\rvert$
     <path class="hair" d="M90 200H380M110 212V16" />
     <path class="hair" d="M165 35 134 128" />
     <path class="ink thin dashed" data-draw="fade" style="--i: 3" d="M275 145 143 101" />
-    <path class="ink" data-draw="fade" style="--i: 4" d="M110 200 143 101" />
+    <path class="ink" data-draw="fade" style="--i: 4; stroke-width: 11; stroke-opacity: 0.35" d="M110 200 143 101" />
     <path class="s-vector" data-draw="stroke" pathLength="1" d="M110 200 275 145M262 143 276 145 266 155" />
     <path class="s-vector" data-draw="stroke" pathLength="1" style="--i: 1" d="M110 200 165 35M155 44 165 34 168 48" />
     <path class="ink thin" data-draw="fade" style="--i: 2" d="M148 187A40 40 0 0 0 123 162" />
     <text class="strong" x="284" y="142">a</text>
     <text class="strong" x="174" y="32">b</text>
     <text x="152" y="168">53.1°</text>
-    <text x="100" y="140" text-anchor="end">shadow</text>
+    <text x="104" y="156" text-anchor="end">shadow</text>
   </Sketch>
 </Fragment>
 </Spread>
@@ -395,7 +397,7 @@ In NumPy and PyTorch, `*` multiplies entry by entry and `@` is the matrix produc
 
   <Fragment slot="hint">The two arrows are the columns of the matrix.</Fragment>
   <Fragment slot="solution">
-    The grid collapses onto that line and the determinant reads 0. Many different points now land on the same spot, so nothing can tell where a point came from: the transformation cannot be undone. This is the Squash preset, built by hand.
+    The grid collapses onto that line and the determinant reads 0. Many different points now land on the same spot, so nothing can tell where a point came from: the transformation cannot be undone. The Squash preset is one example.
   </Fragment>
 </Exercise>
 
@@ -438,5 +440,5 @@ In NumPy and PyTorch, `*` multiplies entry by entry and `@` is the matrix produc
 ## Go deeper
 
 - 3Blue1Brown, _Essence of Linear Algebra_ (video series, 2016), [3blue1brown.com](https://3blue1brown.com/topics/linear-algebra): the geometric view of matrices used on this page, in short animated episodes.
-- Deisenroth, Faisal and Ong, _Mathematics for Machine Learning_ (2020), free at [mml-book.github.io](https://mml-book.github.io/), chapters 2, 3, 5 and 6: linear algebra, geometry, vector calculus and probability at the level the rest of the course assumes.
+- Deisenroth, Faisal and Ong, _Mathematics for Machine Learning_ (2020), free at [mml-book.github.io](https://mml-book.github.io/), chapters 2, 3, 5 and 6: linear algebra, geometry, vector calculus and probability in more depth than this course needs.
 - Goodfellow, Bengio and Courville, _Deep Learning_ (2016), free at [deeplearningbook.org](https://www.deeplearningbook.org/), chapters 2 to 4: a compact reference for the notation you will meet in papers.

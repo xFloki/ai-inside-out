@@ -61,6 +61,6 @@ one small step against the gradient -> [ 2.6 -0.8], bowl = 5.440
 - 3Blue1Brown, _Essence of Linear Algebra_ (video series, 2016): the geometric view of matrices
   used in this lesson, in short animated episodes.
 - Deisenroth, Faisal and Ong, _Mathematics for Machine Learning_ (2020), chapters 2, 3, 5 and 6:
-  linear algebra, geometry, vector calculus and probability at the level the rest of the course assumes.
+  linear algebra, geometry, vector calculus and probability in more depth than this course needs.
 - Goodfellow, Bengio and Courville, _Deep Learning_ (2016), chapters 2 to 4: a compact reference
   for the notation you will meet in papers.
