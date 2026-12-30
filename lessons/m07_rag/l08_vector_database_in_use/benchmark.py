@@ -171,7 +171,7 @@ def main() -> None:
     print("A condition that fewer and fewer rows match:")
     print(table(result["filters"], "matching", ("after", "inside", "scan")))
     print(
-        "\nMeasuring every match is cheaper than walking the graph when the share of matches is at most:"
+        "\nLargest share of matches tried at which measuring every match is cheaper than the graph:"
     )
     for row in result["crossings"]:
         print(f"{row['n']:>9,} rows: {row['share']:.0%}")

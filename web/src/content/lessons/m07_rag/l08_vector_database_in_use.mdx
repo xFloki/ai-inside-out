@@ -201,7 +201,7 @@ Juliet has 215 of the 10,000 lines. We asked for her 10 nearest lines 50 times (
 | Graph, until 10 match | 10   | 0.94   | 5,517 |
 | Index on `speaker`    | 10   | 1.00   | 209   |
 
-"Pages" are the 8 KB blocks PostgreSQL read. The second row is the default since version 1.0 (`hnsw.iterative_scan`). Older versions behave like the first row unless you change them: the condition is applied after the search. With an ordinary index on `speaker`, PostgreSQL sees that few rows match and skips the vector index. The best tool for this vector search was one line of plain SQL.
+"Pages" are the 8 KB blocks PostgreSQL read. The second row is the default since version 1.0 (`hnsw.iterative_scan`). Before 1.0 you get the first row unless you turn it on: the condition is applied after the search. With an ordinary index on `speaker`, PostgreSQL sees that few rows match and skips the vector index. The best tool for this vector search was one line of plain SQL.
 
 <Optional title="Graphs that expect a condition">
   Some engines change the graph itself. Qdrant adds links between points that share a value of a
@@ -213,7 +213,7 @@ Juliet has 215 of the 10,000 lines. We asked for her 10 nearest lines 50 times (
 ## Pitfalls
 
 <Tiles>
-<Tile mark="pitfall" title="Checking permissions after the search">
+<Tile mark="pitfall" title="Leaving permissions to the prompt">
 "Do not show this to the customer" in the prompt is not a permission. The text has already reached the model. Put the owner in the condition of every query, on the server, where the user cannot change it.
 
 <Fragment slot="visual">
@@ -295,7 +295,7 @@ At 50% every way returns 10 rows. The empty answers appear with your smallest cu
 />
 
 <Exercise title="Ask for more" difficulty="practice">
-  In `benchmark.py`, search after the condition with `EF = 50`. A colleague proposes to raise it until the 2.6% condition returns 10 rows. Use the formula to estimate the `ef` that needs. Then set `EF` and run the benchmark, which takes some minutes. Is it a good fix?
+  `benchmark.py` applies the condition after the search, with `EF = 50`. A colleague proposes to raise `EF` until the 2.6% condition returns 10 rows. Use the formula to estimate the `ef` that needs. Then set `EF` and run the benchmark, which takes some minutes. Is it a good fix?
 
 <Fragment slot="hint">You need 10 rows and 0.026 of the candidates survive.</Fragment>
 

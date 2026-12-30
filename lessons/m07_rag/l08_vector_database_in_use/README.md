@@ -80,7 +80,7 @@ A condition that fewer and fewer rows match:
       105     0.049   0.5        946     1.000  10.0      9,960     1.000  10.0        105
        52     0.025   0.3        946     1.000  10.0     10,047     1.000  10.0         52
 
-Measuring every match is cheaper than walking the graph when the share of matches is at most:
+Largest share of matches tried at which measuring every match is cheaper than the graph:
     2,500 rows: 40%
     5,000 rows: 30%
    10,000 rows: 20%

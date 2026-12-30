@@ -65,15 +65,15 @@
   const repeated = $derived(run ? run.measured.length - new Set(run.measured).size : 0);
   const latest = $derived(tl.atEnd ? -1 : (run?.measured[shown - 1] ?? -1));
 
-  const width = $derived(Math.max(200, frame.width));
-  const height = $derived(Math.min(420, Math.max(300, width * 0.62)));
-  const x = (p: Point) => PAD + p[0] * (width - 2 * PAD);
-  const y = (p: Point) => PAD + (1 - p[1]) * (height - 2 * PAD);
+  // Square, with one scale for both axes: what looks nearest is what the search measures as nearest.
+  const side = $derived(Math.min(520, Math.max(200, frame.width)));
+  const x = (p: Point) => PAD + p[0] * (side - 2 * PAD);
+  const y = (p: Point) => PAD + (1 - p[1]) * (side - 2 * PAD);
 
   function place(event: MouseEvent) {
     const box = (event.currentTarget as SVGElement).getBoundingClientRect();
-    const px = (event.clientX - box.left - PAD) / (width - 2 * PAD);
-    const py = 1 - (event.clientY - box.top - PAD) / (height - 2 * PAD);
+    const px = (event.clientX - box.left - PAD) / (side - 2 * PAD);
+    const py = 1 - (event.clientY - box.top - PAD) / (side - 2 * PAD);
     query = [clamp(px, 0, 1), clamp(py, 0, 1)];
     tl.pause();
     tl.seek(tl.duration);
@@ -102,6 +102,7 @@
   title="The 3 nearest rows that match"
   data="real"
   grid={false}
+  width="text"
   prompt="Lower “Rows that match” until the search comes back empty. Then change where the condition is applied. Click the map to move the query."
   source={`${SOURCE_DIR}/filtered.py`}
   onreset={reset}
@@ -125,8 +126,8 @@
         <div class="map" use:frame.observe>
           <!-- svelte-ignore a11y_no_noninteractive_element_interactions, a11y_no_noninteractive_tabindex -->
           <svg
-            {width}
-            {height}
+            width={side}
+            height={side}
             role="application"
             tabindex="0"
             aria-label={`Map of ${map.points.length} points, ${size} of which match. ${run.found.length} of ${map.k} rows returned after ${run.measured.length} distances. Arrow keys move the query.`}
@@ -237,7 +238,7 @@
       min={-5}
       max={0}
       step={1}
-      format={(value) => `${map?.sizes[-value] ?? ''} of 300`}
+      format={(value) => `${map?.sizes[-value] ?? ''}/300`}
       kind="token"
     />
   {/snippet}
@@ -255,6 +256,7 @@
   }
   svg {
     display: block;
+    margin: 0 auto;
     border: 1px solid var(--line);
     border-radius: var(--r-ctl);
     background: var(--surface-sunk);
