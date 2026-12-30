@@ -1,0 +1,315 @@
+---
+title: Many tools and remote servers
+summary: What happens to an agent with a hundred tools, how to find the right one, and how a remote MCP server knows who is asking.
+module: m08_agents
+order: 10
+block: B06
+level: advanced
+prerequisites: [m08_agents/l02_mcp]
+status: ready
+updated: 2026-12-30
+---
+
+import { Predict } from '@kit';
+import {
+  CodeFromRepo,
+  Exercise,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Spread,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
+import ToolHunt from '@lessons/m08_agents/l10_many_tools_and_remote_servers/ToolHunt.svelte';
+import TheDoor from '@lessons/m08_agents/l10_many_tools_and_remote_servers/TheDoor.svelte';
+
+A theme park connects its assistant to ten servers with ten tools each. Somebody writes "Nobody may get on the Kraken from this minute on, there is lightning." Should the model read a hundred descriptions first, or go and look for the right tool?
+
+<ToolHunt client:load start={13} />
+
+Each square is a request, and a small model picked a tool for it. With all 100 tools in view it made no mistake. With a simple search it read nine times less and got 10 of 40 wrong.
+
+## The idea in one sentence
+
+<KeyIdea>
+  Every tool costs <span class="k-token">tokens</span> on every call, a <span class="k-tool">search</span> saves them and can miss, and a server far away has to ask <span class="k-grad">who is calling</span>.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="From a request to a tool that runs somewhere else"
+      steps={[
+        { label: 'Request', note: 'close the Kraken', kind: 'token' },
+        { label: 'Search', note: '10 of 100 tools', kind: 'tool' },
+        { label: 'Call', note: 'rides_close_ride', kind: 'param' },
+        { label: 'The door', note: 'who are you? may you?', kind: 'grad' },
+        { label: 'The tool runs' },
+      ]}
+    />
+  </Fragment>
+</KeyIdea>
+
+## Intuition
+
+<LessonLink id="m08_agents/l02_mcp">MCP</LessonLink> makes it easy to connect one more server, so
+people do. Each one brings its tools, and the usual host puts every name, description and argument
+into the prompt, on every call, also when the request is only "thanks".
+
+Here is what that costs in the park. The tokens are the ones that the model read for one request, on average:
+
+| What the model gets       | Tokens | Right tool   |
+| ------------------------- | ------ | ------------ |
+| 10 tools of one server    | 615    | 40 of 40     |
+| 50 tools                  | 2,850  | 39 of 40     |
+| all 100 tools             | 5,678  | 40 of 40     |
+| a search, first 5 results | 617    | 30 of 40     |
+| a better search, first 10 | 834    | **36 of 40** |
+
+We expected the model to get lost among 100 tools, because you read that everywhere. It did not. The tokens did grow, by about 56 a tool. Our tools have short descriptions and different jobs. Real ones are longer and more alike, and there the picture changes: in the experiment of one paper, choosing among all tools worked 14% of the time and with a search 43%. So measure with your own tools before you decide.
+
+<Predict
+  client:visible
+  id="m08-l10-why-miss"
+  question="With the simple search, the model did not find “restore_version” for “Bring back version 3 of the document F-12.” What did it search for?"
+  options={['“bring back”', '“files”', '“version 3 of the document F-12”']}
+  answer={1}
+  explain="It named the area and not the action. Ten tools match “files” equally well, and only five came back. The one it needed was not among them, so it took “read”, the nearest thing it could see."
+/>
+
+## Inside
+
+### Looking for a tool
+
+<Walkthrough label="One request with a search">
+<WalkStep title="The model sees one tool">
+At the start there is only `search_tools`, and one line that says which areas exist. The hundred descriptions stay in your program.
+
+<Fragment slot="visual">
+
+```json
+{
+  "name": "search_tools",
+  "description": "Search the tool catalog. The best matches become available to you."
+}
+```
+
+</Fragment>
+</WalkStep>
+<WalkStep title="Your code searches">
+This is <Term id="rag">retrieval</Term>, with tools as the documents. Ours counts shared words, and a rare word counts for more. <LessonLink id="m07_rag/l05_hybrid_and_rerank" /> shows stronger ways, which look at the meaning and not only at the words.
+
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m08_agents/l10_many_tools_and_remote_servers/search.py"
+    region="search"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="What it found joins the prompt">
+The next call has the search and the tools it found. The model calls one, or searches again with other words.
+
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m08_agents/l10_many_tools_and_remote_servers/search.py"
+    region="with_search"
+  />
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+### What made it better
+
+We changed two things. The instructions now say to search for the action and the thing, as in "cancel order", and the search returns 10 tools and not 5. That brought 30 up to 36, for 217 tokens more.
+
+The four that are left show the price of not seeing. Twice the model did not search at all: it read that Jonas has a fever, and wished him well. If a tool is not in view, the model does not know that it could help. Once it searched for "crowd level" and got only the stock level of the kitchen. And once it found `files_read` where `files_share` was needed, and the model used it without a word of doubt.
+
+So keep the few tools that you use all the time in view, and put the rest behind the search. Also remember the <Term id="prompt-caching">prompt cache</Term>: a list of tools that never changes is read once and is cheaper after that, so 5,678 tokens may cost less than they seem.
+
+### A server that is not on your computer
+
+In the MCP lesson the server was a program that the host started, and the messages went through a pipe. Whoever could start it could use it. A remote server has an address, and anybody can write to it. Three things change:
+
+- Each message is an HTTP `POST` to one address. A few headers repeat what is inside, so that the machines on the way can read them.
+- Each message brings a **token**, a small signed note that says who is asking, for which server, what they may do, and until when.
+- The person gets that token by logging in once, in the browser, at a login service that the server names. This is OAuth, the same "Allow this app?" page that you know from other websites.
+
+The server reads the note and asks four questions:
+
+<TheDoor client:visible />
+
+Switch off "Made for this server?". The token of the calendar gets in: it says "read write", and Ines meant her calendar. This is why the MCP specification says that a server must check the audience and must refuse a token made for somebody else. The same holds in the other direction: do not pass on the token you received to the next server.
+
+The two refusals are different on purpose. 401 means "I do not know you", and the client starts a login. 403 means "I know you, and you may not do this". Then the client can ask the person for that one permission more, and nothing else.
+
+## Code
+
+The four questions, in order:
+
+<CodeFromRepo
+  file="lessons/m08_agents/l10_many_tools_and_remote_servers/remote.py"
+  region="check"
+/>
+
+And the server around them. The name on the closed ride comes from the token. If it came from the arguments, the model could write any name there:
+
+<CodeFromRepo
+  file="lessons/m08_agents/l10_many_tools_and_remote_servers/remote.py"
+  region="answer"
+/>
+
+Run `uv run python -m lessons.m08_agents.l10_many_tools_and_remote_servers.remote`. It starts the server on your computer and sends the six requests through a real port.
+
+This server is made to be read. A real one uses a library, HTTPS, and a signature that only the login service can make: here the server knows the secret too, so it could write its own tokens.
+
+### With real tools
+
+Several APIs have the search built in. With Claude you mark a tool as deferred, and the API loads it when the model finds it. The documentation, as of December 30, 2026, recommends this from 10 tools or 10,000 tokens on. We did not run this call:
+
+```python
+tools = [
+    {"type": "tool_search_tool_bm25_20251119", "name": "tool_search_tool_bm25"},
+    {**close_ride, "defer_loading": True},
+]
+```
+
+## Pitfalls
+
+<Tiles>
+<Tile mark="pitfall" title="Two tools called search">
+Mail, files and tickets can all have a `search`. Put the server in front, as in `mail_search`. It also helps the search: one word finds the whole family.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="Two boxes that both say search, and next to them mail_search and files_search">
+    <rect class="s-grad" x="20" y="18" width="86" height="30" rx="4" />
+    <text x="63" y="38" text-anchor="middle">search</text>
+    <rect class="s-grad" x="20" y="62" width="86" height="30" rx="4" />
+    <text x="63" y="82" text-anchor="middle">search</text>
+    <path class="ink thin" data-draw="stroke" pathLength="1" d="M120 55H158M158 55l-9-6M158 55l-9 6" />
+    <rect class="s-tool" x="174" y="18" width="126" height="30" rx="4" />
+    <text class="strong" x="237" y="38" text-anchor="middle">mail_search</text>
+    <rect class="s-tool" x="174" y="62" width="126" height="30" rx="4" />
+    <text class="strong" x="237" y="82" text-anchor="middle">files_search</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Descriptions for engineers">
+"Record food that was thrown away" is clear, and a person writes "we put it in the bin". Add the words that people use to the description, and test with their sentences.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="The words bin, old and salad on one side, thrown away and food on the other, with nothing between them">
+    <text x="24" y="38">bin</text>
+    <text x="24" y="60">old</text>
+    <text x="24" y="82">salad</text>
+    <path class="s-grad" stroke-dasharray="4 5" d="M84 56H206" />
+    <text class="strong" x="220" y="50">thrown away</text>
+    <text class="strong" x="220" y="72">food</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="One token for everything">
+If the assistant always carries a token that can write, a hidden instruction in a web page can use it too. Ask for reading first, and for more when it is needed. See <LessonLink id="m08_agents/l07_agent_safety" />.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="A small key that says read, and a big key that says read, write, delete">
+    <circle class="s-prob" cx="40" cy="36" r="10" />
+    <path class="s-prob" d="M50 36H84M76 36V45" />
+    <text x="100" y="41">read</text>
+    <circle class="s-grad" cx="44" cy="80" r="14" />
+    <path class="s-grad" d="M58 80H112M92 80V92M104 80V92" />
+    <text class="strong" x="128" y="85">read, write, delete</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="The token in the address">
+An address ends up in histories and logs. The token goes into the `Authorization` header, never behind a `?` in the URL.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="An address with a token behind the question mark, crossed out">
+    <text x="24" y="52">/mcp?token=eyJhb…</text>
+    <path class="s-grad" data-draw="stroke" pathLength="1" d="M64 47H176" />
+    <text class="strong" x="24" y="86">Authorization: Bearer eyJhb…</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+## Check yourself
+
+<Recap>
+
+- Estimate what a tool costs, and decide between showing it and searching for it.
+- Say why a search can make an agent worse, and name two ways to improve it.
+- Name the four questions a remote server asks of a token.
+- Tell a 401 from a 403.
+
+</Recap>
+
+<Quiz
+  client:visible
+  id="m08-l10-eight-tools"
+  question="Your agent has 8 tools and uses most of them in every conversation. A colleague wants to add a tool search. What do you say?"
+  options={[
+    'Yes, fewer tokens are always better',
+    'No, it would add calls and mistakes and save almost nothing',
+    'Yes, because the model gets lost with 8 tools',
+  ]}
+  answer={1}
+  explain="Eight short descriptions are a few hundred tokens. A search adds at least one more call to the model, and it can miss. It pays when the list is long and each request needs little of it."
+  explanations={[
+    'In the table, the search with the fewest tokens has the most mistakes.',
+    '',
+    'Even with 100 tools our small model did not get lost.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m08-l10-passport"
+  question="A server gets a token with a correct signature. It is still valid, and it says “Ines, may read and close rides”, for the server of another park. What should it answer?"
+  options={[
+    '200, because the signature is correct',
+    '401, because the token was not made for it',
+    '403, because Ines may not close rides',
+  ]}
+  answer={1}
+  explain="The signature only proves who wrote the token. This server is not the one it was written for. To this server, the caller is a stranger and has to log in."
+  explanations={[
+    'Then every server that ever received a token of Ines could use it here.',
+    '',
+    '403 is for somebody the server knows. It never got as far as asking what she may do.',
+  ]}
+/>
+
+<Exercise title="Help the search with better words" difficulty="practice">
+  "How crowded is it out there right now?" needs `tickets_visitor_count`. The model searched for
+  "crowd level" and did not find it. Change one description in `catalog.py` so that
+  `search("crowd level")` finds the tool, and check that a search for "entrance ticket" does not get worse.
+
+<Fragment slot="hint">
+
+Run `python -c` with `search("crowd level")` and print the names. The search only compares whole words, and it cuts an "s" at the end.
+
+</Fragment>
+
+<Fragment slot="solution">
+
+```python
+("visitor_count", "Show how many visitors are in the park now: the crowd level.", ""),
+```
+
+Now it comes first. "entrance ticket" gives the same list as before, because the new words do not appear in it. After this change the recorded replies no longer fit, because the catalog is part of the prompt. The recording needs a local model, and the search alone does not.
+
+</Fragment>
+</Exercise>
+
+## Go deeper
+
+- [Authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization), in the MCP specification. The login, step by step, with a diagram.
+- [Tool search tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool), Claude documentation. When it pays, and how it works together with the cache.
+- [RAG-MCP: Mitigating Prompt Bloat in LLM Tool Selection via Retrieval-Augmented Generation](https://arxiv.org/abs/2505.03275), Gan and Sun (2025). The paper where the search wins, 43% against 14%.
