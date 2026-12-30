@@ -84,7 +84,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 ## The course
 
 <!-- stats:start -->
-**92 of 92 lessons** have their interactive page (91 of them passed the full review loop), and 92 have runnable code and tests. Lessons not built yet are listed as planned. 1 more is nice to know: optional, last in their module.
+**92 of 92 lessons** have their interactive page (91 of them passed the full review loop), and 92 have runnable code and tests. Lessons not built yet are listed as planned. 2 more are nice to know: optional, last in their module.
 <!-- stats:end -->
 
 <!-- course-map:start -->
@@ -183,7 +183,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 | ● | Tool use | Function calling as a loop of structured messages. | [open](https://xfloki.github.io/ai-inside-out/working-with-llms/tool-use/) | [code](lessons/m06_working_with_llms/l03_tool_use/) |
 | ● | ★ Context engineering | The context window as a budget: caching, compaction and cost. | [open](https://xfloki.github.io/ai-inside-out/working-with-llms/context-engineering/) | [code](lessons/m06_working_with_llms/l04_context_engineering/) |
 | ● | Prompting Claude | Prompting a current Claude model: clear instructions, XML tags, examples, system prompts and thinking, and how to test a prompt instead of guessing. | [open](https://xfloki.github.io/ai-inside-out/working-with-llms/prompting-claude/) | [code](lessons/m06_working_with_llms/l05_prompting_claude/) |
-| ○ | Asking a database (nice to know) | How a model turns a question into SQL, why a query that runs can still be wrong, and how to check it. | planned | planned |
+| ● | Asking a database (nice to know) | How a model turns a question into SQL, why a query that runs can still be wrong, and how to check it. | [open](https://xfloki.github.io/ai-inside-out/working-with-llms/asking-a-database/) | [code](lessons/m06_working_with_llms/l06_asking_a_database/) |
 
 </details>
 
