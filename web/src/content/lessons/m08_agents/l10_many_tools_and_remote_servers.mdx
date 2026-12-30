@@ -39,7 +39,7 @@ Each square is a request, and a small model picked a tool for it. With all 100 t
 ## The idea in one sentence
 
 <KeyIdea>
-  Every tool costs <span class="k-token">tokens</span> on every call, a <span class="k-tool">search</span> saves them and can miss, and a server far away has to ask <span class="k-grad">who is calling</span>.
+  Every tool costs <span class="k-token">tokens</span> on every call, a <span class="k-tool">search</span> saves them and can miss, and a server far away has to ask who is calling.
 
   <Fragment slot="visual">
     <Pipeline
@@ -47,9 +47,9 @@ Each square is a request, and a small model picked a tool for it. With all 100 t
       steps={[
         { label: 'Request', note: 'close the Kraken', kind: 'token' },
         { label: 'Search', note: '10 of 100 tools', kind: 'tool' },
-        { label: 'Call', note: 'rides_close_ride', kind: 'param' },
-        { label: 'The door', note: 'who are you? may you?', kind: 'grad' },
-        { label: 'The tool runs' },
+        { label: 'Call', note: 'rides_close_ride', kind: 'tool' },
+        { label: 'The door', note: 'who are you? may you?' },
+        { label: 'The tool runs', kind: 'tool' },
       ]}
     />
   </Fragment>
@@ -61,17 +61,19 @@ Each square is a request, and a small model picked a tool for it. With all 100 t
 people do. Each one brings its tools, and the usual host puts every name, description and argument
 into the prompt, on every call, also when the request is only "thanks".
 
-Here is what that costs in the park. The tokens are the ones that the model read for one request, on average:
+Here is what that costs in the park. The model is Gemma 4 E4B, a small open one, and the tokens are what it read for one request, on average:
 
-| What the model gets       | Tokens | Right tool   |
-| ------------------------- | ------ | ------------ |
-| 10 tools of one server    | 615    | 40 of 40     |
-| 50 tools                  | 2,850  | 39 of 40     |
-| all 100 tools             | 5,678  | 40 of 40     |
-| a search, first 5 results | 617    | 30 of 40     |
-| a better search, first 10 | 834    | **36 of 40** |
+| What the model gets          | Tokens | Right tool   |
+| ---------------------------- | ------ | ------------ |
+| 10 tools of the right server | 615    | 40 of 40     |
+| 50 tools                     | 2,850  | 39 of 40     |
+| all 100 tools                | 5,678  | 40 of 40     |
+| a search, first 5 results    | 617    | 30 of 40     |
+| a better search, first 10    | 834    | **36 of 40** |
 
-We expected the model to get lost among 100 tools, because you read that everywhere. It did not. The tokens did grow, by about 56 a tool. Our tools have short descriptions and different jobs. Real ones are longer and more alike, and there the picture changes: in the experiment of one paper, choosing among all tools worked 14% of the time and with a search 43%. So measure with your own tools before you decide.
+In the first two rows we made sure that the needed tool was in the list, so do not count on 615. We also reworded two requests after a first run, because the model asked back for a date they did not give.
+
+We expected the model to get lost among 100 tools, because you read that everywhere, also in our MCP lesson. It did not. The tokens did grow, by about 56 a tool. Our tools have short descriptions and different jobs. Real ones are longer and more alike, and there the picture changes: in the experiment of one paper, choosing among all tools worked 14% of the time and with a search 43%. So measure with your own tools before you decide.
 
 <Predict
   client:visible
@@ -79,7 +81,7 @@ We expected the model to get lost among 100 tools, because you read that everywh
   question="With the simple search, the model did not find “restore_version” for “Bring back version 3 of the document F-12.” What did it search for?"
   options={['“bring back”', '“files”', '“version 3 of the document F-12”']}
   answer={1}
-  explain="It named the area and not the action. Ten tools match “files” equally well, and only five came back. The one it needed was not among them, so it took “read”, the nearest thing it could see."
+  explain="It named the area and not the action. Eleven tools match “files” equally well, and only five came back. The one it needed was not among them, so it took “read”, the nearest thing it could see."
 />
 
 ## Inside
@@ -127,16 +129,16 @@ The next call has the search and the tools it found. The model calls one, or sea
 
 We changed two things. The instructions now say to search for the action and the thing, as in "cancel order", and the search returns 10 tools and not 5. That brought 30 up to 36, for 217 tokens more.
 
-The four that are left show the price of not seeing. Twice the model did not search at all: it read that Jonas has a fever, and wished him well. If a tool is not in view, the model does not know that it could help. Once it searched for "crowd level" and got only the stock level of the kitchen. And once it found `files_read` where `files_share` was needed, and the model used it without a word of doubt.
+The four that are left show the price of not seeing. Twice the model did not search at all: it read that Jonas has a fever, and wished him well. If a tool is not in view, the model does not know that it could help. Once it searched for "crowd level" and got only the stock level of the kitchen. And once it found `files_read` where `files_share` was needed, and the model used it.
 
-So keep the few tools that you use all the time in view, and put the rest behind the search. Also remember the <Term id="prompt-caching">prompt cache</Term>: a list of tools that never changes is read once and is cheaper after that, so 5,678 tokens may cost less than they seem.
+So, look first or read everything? In this park, reading all 100 was right more often, 40 against 36, and it cost seven times the tokens. If your list is this short and mistakes are expensive, show it. When it gets much longer, or the model begins to miss, keep the everyday tools in view and search for the rest. Also remember the <Term id="prompt-caching">prompt cache</Term>: a list of tools that never changes is read once and is cheaper after that, so 5,678 tokens may cost less than they seem.
 
 ### A server that is not on your computer
 
 In the MCP lesson the server was a program that the host started, and the messages went through a pipe. Whoever could start it could use it. A remote server has an address, and anybody can write to it. Three things change:
 
-- Each message is an HTTP `POST` to one address. A few headers repeat what is inside, so that the machines on the way can read them.
-- Each message brings a **token**, a small signed note that says who is asking, for which server, what they may do, and until when.
+- Each message is an HTTP `POST` to one address. That is the Streamable HTTP from the MCP lesson. A few headers repeat what is inside, so that the machines on the way can read them.
+- Each message brings an **access token**. It has nothing to do with the tokens that a model reads: it is a small signed note that says who is asking, for which server, what they may do, and until when.
 - The person gets that token by logging in once, in the browser, at a login service that the server names. This is OAuth, the same "Allow this app?" page that you know from other websites.
 
 The server reads the note and asks four questions:
@@ -182,7 +184,7 @@ tools = [
 
 <Tiles>
 <Tile mark="pitfall" title="Two tools called search">
-Mail, files and tickets can all have a `search`. Put the server in front, as in `mail_search`. It also helps the search: one word finds the whole family.
+Mail, files and tickets can all have a `search`. Put the server in front, as in `mail_search`. Now the model can tell them apart, and so can you when you read the log.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 110" alt="Two boxes that both say search, and next to them mail_search and files_search">
@@ -199,16 +201,13 @@ Mail, files and tickets can all have a `search`. Put the server in front, as in 
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="Descriptions for engineers">
-"Record food that was thrown away" is clear, and a person writes "we put it in the bin". Add the words that people use to the description, and test with their sentences.
+"Show how many visitors are in the park now" is clear, and the model searched for "crowd level". Collect the searches that found nothing useful, and put their words into the descriptions.
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 320 110" alt="The words bin, old and salad on one side, thrown away and food on the other, with nothing between them">
-    <text x="24" y="38">bin</text>
-    <text x="24" y="60">old</text>
-    <text x="24" y="82">salad</text>
-    <path class="s-grad" stroke-dasharray="4 5" d="M84 56H206" />
-    <text class="strong" x="220" y="50">thrown away</text>
-    <text class="strong" x="220" y="72">food</text>
+  <Sketch viewBox="0 0 320 110" alt="Crowd level on one side, how many visitors on the other, and no word in common">
+    <text x="24" y="60">crowd level</text>
+    <path class="s-grad" stroke-dasharray="4 5" d="M116 56H176" />
+    <text class="strong" x="188" y="60">how many visitors</text>
   </Sketch>
 </Fragment>
 </Tile>
@@ -232,7 +231,7 @@ An address ends up in histories and logs. The token goes into the `Authorization
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 110" alt="An address with a token behind the question mark, crossed out">
     <text x="24" y="52">/mcp?token=eyJhb…</text>
-    <path class="s-grad" data-draw="stroke" pathLength="1" d="M64 47H176" />
+    <path class="s-grad" data-draw="stroke" pathLength="1" d="M58 47H142" />
     <text class="strong" x="24" y="86">Authorization: Bearer eyJhb…</text>
   </Sketch>
 </Fragment>
@@ -245,7 +244,7 @@ An address ends up in histories and logs. The token goes into the `Authorization
 
 - Estimate what a tool costs, and decide between showing it and searching for it.
 - Say why a search can make an agent worse, and name two ways to improve it.
-- Name the four questions a remote server asks of a token.
+- Name the four questions a remote server asks of an access token.
 - Tell a 401 from a 403.
 
 </Recap>
@@ -271,7 +270,7 @@ An address ends up in histories and logs. The token goes into the `Authorization
 <Quiz
   client:visible
   id="m08-l10-passport"
-  question="A server gets a token with a correct signature. It is still valid, and it says “Ines, may read and close rides”, for the server of another park. What should it answer?"
+  question="A server gets an access token with a correct signature. It is still valid, and it says “Ines, may read and close rides”, for the server of another park. What should it answer?"
   options={[
     '200, because the signature is correct',
     '401, because the token was not made for it',

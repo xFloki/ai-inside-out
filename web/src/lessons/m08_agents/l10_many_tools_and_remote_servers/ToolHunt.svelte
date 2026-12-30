@@ -101,41 +101,48 @@
       <Segmented
         label="What the model gets"
         options={[
-          { value: '100', label: 'all 100 tools' },
+          { value: '100', label: 'all 100' },
           { value: 'search', label: 'a search' },
-          { value: 'better search', label: 'a better search' },
+          { value: 'better search', label: 'better search' },
         ]}
         bind:value={setup}
       />
       <div class="numbers">
         <Readout label="right tool" value={`${total.right} of 40`} kind="prob" large />
-        <Readout
-          label="tokens read, each request"
-          value={total.tokens.toLocaleString('en-US')}
-          large
-        />
+        <Readout label="tokens a request" value={total.tokens.toLocaleString('en-US')} large />
       </div>
     </section>
 
-    <section class="shelf" aria-label="The tools">
-      {#each Object.entries(data?.servers ?? {}) as [server, tools] (server)}
-        <div class="server">
-          <h4>{server}</h4>
-          <ul>
-            {#each tools as t (t.name)}
-              <li
-                class:is-seen={seen.has(t.name)}
-                class:is-picked={run?.picked === t.name}
-                class:is-wrong={run?.picked === t.name && !run.right}
-                class:is-needed={request?.wanted === t.name}
-                title={t.description}
-              >
-                {t.name.slice(server.length + 1).replaceAll('_', ' ')}
-              </li>
-            {/each}
-          </ul>
-        </div>
-      {/each}
+    <section class="wall" aria-label="The tools">
+      <ul class="key">
+        <li><i class="is-seen"></i>the model sees it</li>
+        <li><i class="is-picked"></i>called, right</li>
+        <li><i class="is-picked is-wrong"></i>called, wrong</li>
+        <li><i class="is-needed"></i>needed</li>
+      </ul>
+      <div class="shelf">
+        {#each Object.entries(data?.servers ?? {}) as [server, tools] (server)}
+          <div
+            class="server"
+            class:is-idle={!tools.some((t) => seen.has(t.name) || t.name === request?.wanted)}
+          >
+            <h4>{server}</h4>
+            <ul>
+              {#each tools as t (t.name)}
+                <li
+                  class:is-seen={seen.has(t.name)}
+                  class:is-picked={run?.picked === t.name}
+                  class:is-wrong={run?.picked === t.name && !run.right}
+                  class:is-needed={request?.wanted === t.name}
+                  title={t.description}
+                >
+                  {t.name.slice(server.length + 1).replaceAll('_', ' ')}
+                </li>
+              {/each}
+            </ul>
+          </div>
+        {/each}
+      </div>
     </section>
   </div>
 </Piece>
@@ -235,39 +242,69 @@
     letter-spacing: 0;
     color: var(--text-2);
   }
-  ul {
+  .wall {
+    display: grid;
+    align-content: start;
+    gap: var(--sp-4);
+    min-width: 0;
+  }
+  .key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem var(--sp-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-mono);
+    font-size: var(--fs-00);
+    color: var(--text-2);
+  }
+  .key li {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    margin: 0;
+  }
+  .key i {
+    width: 1rem;
+    height: 0.8rem;
+    border: 1px solid transparent;
+    border-radius: 3px;
+  }
+  .server ul {
     display: grid;
     gap: 0.15rem;
     margin: 0;
     padding: 0;
     list-style: none;
   }
-  li {
+  .server li {
     margin: 0;
     padding: 0.12rem 0.35rem;
     border: 1px solid transparent;
     border-radius: 3px;
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-size: 0.72rem;
     line-height: 1.35;
-    color: var(--text-2);
-    opacity: 0.75;
+    color: var(--text-3);
   }
-  li.is-seen {
-    background: color-mix(in oklab, var(--c-tool) 28%, var(--surface));
+  .server li.is-seen,
+  .server li.is-needed {
     color: var(--text);
-    opacity: 1;
   }
-  li.is-needed {
+  .is-seen {
+    background: color-mix(in oklab, var(--c-tool) 28%, var(--surface));
+  }
+  .wall .is-needed {
     border-color: var(--c-prob);
-    opacity: 1;
   }
-  li.is-picked {
+  .wall .is-picked {
     background: var(--c-prob);
-    color: var(--surface);
-    opacity: 1;
   }
-  li.is-wrong {
+  .server li.is-picked {
+    color: var(--surface);
+  }
+  .wall .is-wrong {
     background: var(--c-grad);
   }
 
@@ -282,6 +319,9 @@
   @media (max-width: 560px) {
     .shelf {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .server.is-idle {
+      display: none;
     }
   }
 </style>

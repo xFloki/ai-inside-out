@@ -69,7 +69,7 @@
         {#each CHECKS as check, i (check)}
           {@const m = mark(row, check, i)}
           <span class="cell {m}" role="cell">
-            <em>{check}</em>{m === 'yes' ? '✓' : m === 'no' ? '✕' : m === 'off' ? 'not asked' : ''}
+            <em>{check}</em>{m === 'yes' ? '✓' : m === 'no' ? '✕' : m === 'off' ? 'off' : ''}
           </span>
         {/each}
         <span class="answer" role="cell">
@@ -89,9 +89,11 @@
       ]}
       bind:value={tool}
     />
-    {#each CHECKS as check (check)}
-      <Toggle label={LABELS[check]} bind:checked={on[check]} />
-    {/each}
+    <div class="checks">
+      {#each CHECKS as check (check)}
+        <Toggle label={LABELS[check]} bind:checked={on[check]} />
+      {/each}
+    </div>
   {/snippet}
 </Piece>
 
@@ -143,6 +145,12 @@
     font-weight: 500;
     color: var(--text);
   }
+  .checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-3) var(--sp-5);
+    width: 100%;
+  }
   .is-leak {
     border-color: var(--c-grad);
   }
@@ -155,7 +163,8 @@
       display: none;
     }
     .row {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: 1.3fr 1fr 1.15fr 0.8fr;
+      align-items: start;
       gap: 0.3rem var(--sp-2);
       padding: var(--sp-2) var(--sp-3);
     }
@@ -164,10 +173,12 @@
       grid-column: 1 / -1;
     }
     .cell {
+      min-height: 2.6em;
       font-size: var(--fs-00);
     }
     .cell em {
       display: block;
+      color: var(--text-2);
     }
   }
 </style>
