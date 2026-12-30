@@ -80,7 +80,11 @@ export class Quest {
     const next = random(seed);
     this.#order = [];
     while (this.#order.length < ROUND) {
-      const four = [...ALL].sort(() => next() - 0.5);
+      const four = [...ALL];
+      for (let i = 3; i > 0; i--) {
+        const j = Math.floor(next() * (i + 1));
+        [four[i], four[j]] = [four[j], four[i]];
+      }
       if (four[0] === this.#order.at(-1)) four.reverse();
       this.#order.push(...four);
     }
