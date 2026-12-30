@@ -1,0 +1,310 @@
+---
+title: Reading a real model
+summary: A published model comes with a small text file that describes it. Read it, count every parameter from it, and find out what fills the files of today's models.
+module: m04_transformer
+order: 9
+block: B23
+level: core
+prerequisites: [m04_transformer/l04_transformer_block, m04_transformer/l08_modern_variants]
+status: reviewed
+updated: 2026-12-30
+---
+
+import {
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
+import { Predict } from '@kit';
+import Quiz from '@kit/Quiz.svelte';
+import ConfigReader from '@lessons/m04_transformer/l09_read_a_model/ConfigReader.svelte';
+import InsideTheFile from '@lessons/m04_transformer/l09_read_a_model/InsideTheFile.svelte';
+
+Almost every open model on Hugging Face comes with a small text file, `config.json`. It looks like a form filled in by a machine. How much of the model can you read in it?
+
+<ConfigReader client:load />
+
+Almost all of it. These are the lines that decide something (the real files have more, such as the number of the token that ends a text, and some repeat a line for every block). They fix the shape of every matrix, and with the shapes you can count the parameters, the memory and the work.
+
+## The idea in one sentence
+
+<KeyIdea>
+  A few numbers in a file fix the shape of every matrix, so you can know a model's <span class="k-param">size</span> and <span class="k-attention">memory</span> before you download it.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="From the file to the size"
+      steps={[
+        { label: 'Lines', note: 'width 2,048, 36 blocks', kind: 'token' },
+        { label: 'Shapes', note: 'a matrix of 2,048 × 11,008', kind: 'param' },
+        { label: 'Size', note: '3.08 billion, 6.2 GB', kind: 'param' },
+      ]}
+    />
+  </Fragment>
+</KeyIdea>
+
+## Intuition
+
+Count a model small enough for paper. It knows 10 tokens, its vectors have 4 numbers, and it has one block, with 2 query heads that share 1 key head and 1 value head. So a head is 4 / 2 = 2 wide. The MLP is 8 wide and, as in today's models, has three matrices. Each norm has one number per dimension. _Inside_ explains both.
+
+| Part         | Matrices                                              | Numbers |
+| ------------ | ----------------------------------------------------- | ------- |
+| Token table  | 10 × 4                                                | 40      |
+| Attention    | queries 4 × 4, keys 4 × 2, values 4 × 2, output 4 × 4 | 48      |
+| MLP          | three of 4 × 8                                        | 96      |
+| Norms        | three of 4                                            | 12      |
+| Output table | the token table again                                 | 0       |
+
+That makes 196. A real model is the same table with larger numbers, and the count comes out exact: the file of SmolLM3 holds 3,075,098,624 numbers, and so does our sum.
+
+<Predict
+  client:visible
+  id="m04-l09-sharing"
+  question="In SmolLM3, 16 query heads share 4 key heads and 4 value heads. Give every query head its own again, 16 of each. What grows most?"
+  options={[
+    'The parameters: they become four times as many',
+    'The KV cache: it becomes four times as large',
+    'Both grow by about the same',
+  ]}
+  answer={1}
+  explain="The parameters grow by 7%, because the matrices for keys and values are a small part of the model. The cache holds nothing but keys and values, so it grows fourfold: from 4.8 GB to 19.3 GB for a text of 65,536 tokens."
+/>
+
+## Inside
+
+Follow a token through SmolLM3 with the file beside you. Four parts have changed since GPT-2: the positions, the norm, the sharing of keys, and the MLP. One is gone: in its blocks, GPT-2 had a bias vector beside every matrix, and here the lines that end in `_bias` say false.
+
+<Walkthrough label="The lines of the file, in the order a token meets them">
+<WalkStep title="A row of the token table">
+`vocab_size` and `hidden_size` are its two sides: 128,256 rows of 2,048 numbers. The row does not say where in the text the token stands. GPT-2 added a learned vector for that. Here `rope_theta` sets the angles of the <LessonLink id="m04_transformer/l03_position">rotary positions</LessonLink>, which add no parameters.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 360 150" alt="A tall table, 128,256 rows high and 2,048 numbers wide, with one row drawn out as a vector">
+    <rect class="s-param t-param" x="40" y="14" width="84" height="122" rx="4" />
+    <path class="s-param thin" d="M40 34H124M40 54H124M40 74H124M40 94H124M40 114H124" />
+    <rect class="f-param" x="40" y="74" width="84" height="20" /><path class="ink" data-draw="stroke" pathLength="1" d="M132 84H200M190 76 200 84 190 92" />
+    <rect class="s-vector t-vector" x="212" y="74" width="104" height="20" rx="4" />
+    <text x="212" y="118">2,048 numbers</text><text x="138" y="30">128,256 rows</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="A norm before each part">
+`rms_norm_eps` gives away the kind: **RMSNorm**. <LessonLink id="m04_transformer/l04_transformer_block">LayerNorm</LessonLink> subtracts the mean and then divides by the spread. RMSNorm skips the subtraction and only divides by the typical size, the root of the mean square. The vector (3, 4) has size 3.54 and becomes (0.85, 1.13).
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\text{RMSNorm}(\kvector{\mathbf{x}}) = \kparam{\mathbf{g}} \odot \frac{\kvector{\mathbf{x}}}{\sqrt{\frac{1}{d}\sum_i \kvector{x_i}^2 + \epsilon}}`}
+    legend={[
+      { kind: 'vector', symbol: String.raw`\mathbf{x}`, text: 'the vector, d numbers' },
+      { kind: 'param', symbol: String.raw`\mathbf{g}`, text: 'one learned scale per number' },
+      { symbol: String.raw`\epsilon`, text: 'rms_norm_eps, against dividing by zero' },
+    ]}
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Attention, with shared keys">
+`num_attention_heads` counts the query heads, `num_key_value_heads` the key heads and value heads. That is the <LessonLink id="m04_transformer/l08_modern_variants">grouped-query attention</LessonLink> of the last lesson, in one line. `head_dim` is the width of a head. If the line is missing, divide the width of the stream by the query heads: 2,048 / 16 = 128.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\begin{gathered} \underbrace{2 \cdot d \cdot 16 \cdot 128}_{\kattention{\text{queries, output}}} + \underbrace{2 \cdot d \cdot 4 \cdot 128}_{\kattention{\text{keys, values}}} \\[0.4em] = \kparam{10.5 \text{ million}} \text{ per block} \end{gathered}`}
+    legend={[{ symbol: 'd', text: 'hidden_size, 2,048' }]}
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="An MLP with a gate">
+GPT-2's MLP has two matrices, up and down. This one is a **SwiGLU** and has three. Two go up side by side. One of them passes through the smooth bend SiLU, `hidden_act` in the file, and the results are multiplied, so that it acts as a gate for the other. The author of the 2020 paper found that it works better and offered no explanation for it.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\kvector{\mathbf{y}} = \kparam{W_{\text{down}}}\big(\text{SiLU}(\kparam{W_{\text{gate}}}\, \kvector{\mathbf{x}}) \odot \kparam{W_{\text{up}}}\, \kvector{\mathbf{x}}\big)`}
+    legend={[
+      { kind: 'param', symbol: 'W', text: 'three matrices of 2,048 × 11,008' },
+      { symbol: String.raw`\odot`, text: 'number by number' },
+      { kind: 'vector', symbol: String.raw`\mathbf{x}, \mathbf{y}`, text: 'the vector before and after' },
+    ]}
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Back to tokens">
+After 36 blocks and a last norm, every token in the vocabulary gets its <Term id="logit">logit</Term>. `tie_word_embeddings: true` means the token table does that job as well. The larger Qwen3 has a table of its own for it, 311 million numbers more.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 360 150" alt="The same table at the start and at the end of the model, joined by a dashed arc">
+    <rect class="s-param t-param" x="34" y="56" width="58" height="76" rx="4" /><rect class="ink" x="128" y="66" width="104" height="56" rx="6" /><rect class="s-param t-param dashed" x="268" y="56" width="58" height="76" rx="4" />
+    <path class="ink" d="M94 94H124M236 94H264" />
+    <path class="s-param dashed" d="M63 50C90 8 270 8 297 50" />
+    <text x="180" y="99" text-anchor="middle">36 blocks</text><text x="180" y="46" text-anchor="middle">the same table</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+### Many MLPs, few used
+
+In Qwen3 30B the line `intermediate_size` is still there, but nothing uses it. (Two lines we left out, `decoder_sparse_step` and `mlp_only_layers`, say that every block has experts.) Three others replace it: each block has 128 small MLPs, and each token goes through 8 of them. That is <Term id="mixture-of-experts">mixture of experts</Term>, and it splits the size in two:
+
+- **30.5 billion** parameters have to be in memory: 61 GB at 2 bytes each.
+- **3.35 billion** work on any one token, counting the whole token table. This is the "A3B" in the model's name: 3 billion active.
+
+### What fills a file at the end of 2026
+
+Qwen4-35B-A3B came out in December 2026, and its file holds 56.8 billion numbers. Where are the other 22?
+
+<InsideTheFile client:visible />
+
+The name counts the language model that does the reading and writing. The table of token pairs and triples, the block that guesses ahead and the part that reads images come on top. Take those three away and 35.0 billion are left.
+
+This file also has lines that our count does not know, such as `full_attention_interval`. That is normal: a new family brings new parts, and its lines tell you which ones to look up.
+
+## Code
+
+The table from the intuition section, for any width:
+
+<CodeFromRepo file="lessons/m04_transformer/l09_read_a_model/count.py" region="count" />
+
+`uv run python -m lessons.m04_transformer.l09_read_a_model.count` compares the count with the number of values stored in the file of four models. Two match exactly. In the other two the file holds something twice, or something that is no parameter; the pitfalls below say what.
+
+If you do not trust the configuration, ask the weights. A `.safetensors` file begins with a table of contents, and a web server will send you only that:
+
+<CodeFromRepo file="lessons/m04_transformer/l09_read_a_model/weight_file.py" region="header" />
+
+The numbers for Qwen4 come from there. Reading them did not take one weight: `weight_file` prints them for other models on Hugging Face too.
+
+### With real libraries
+
+Hugging Face's `transformers` can build the whole model with shapes and no memory:
+
+<CodeFromRepo file="lessons/m04_transformer/l09_read_a_model/empty_model.py" region="empty" />
+
+PyTorch has `nn.RMSNorm`, and `transformers` has a SwiGLU in the code of each family. Ours are in `parts.py`, a few lines each, and the tests check that they give the same results.
+
+## Pitfalls
+
+<Tiles>
+<Tile mark="pitfall" title="Size from the file, divided by two">
+Qwen3 0.6B has a file of 1.5 GB, which at 2 bytes each would make 0.75 billion. It has 0.60: the shared token table is stored twice. The old file of GPT-2 even holds the causal mask of every block.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="A long bar for the file and a shorter one for the parameters. The difference is the token table again">
+    <rect class="s-param t-param" x="30" y="24" width="258" height="30" rx="4" /><rect class="s-param dashed" x="288" y="24" width="67" height="30" rx="4" />
+    <rect class="s-param t-param" x="30" y="84" width="258" height="30" rx="4" />
+    <text x="42" y="45">in the file</text><text x="42" y="105">parameters</text><text x="321" y="45" text-anchor="middle">again</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Heads that are wider than their share">
+In Qwen3 0.6B, 16 heads split a stream of 1,024. So 64 each? No: `head_dim` says 128. Overlook the line and you count half of the attention.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="A stream 1,024 wide above a row of heads that is 2,048 wide">
+    <rect class="s-vector t-vector" x="115" y="24" width="170" height="26" rx="4" /><rect class="s-attention t-attention" x="30" y="78" width="340" height="26" rx="4" />
+    <path class="s-attention thin" d="M51.25 78V104M72.5 78V104M93.75 78V104M115 78V104M136.25 78V104M157.5 78V104M178.75 78V104M200 78V104M221.25 78V104M242.5 78V104M263.75 78V104M285 78V104M306.25 78V104M327.5 78V104M348.75 78V104" />
+    <text x="200" y="42" text-anchor="middle">1,024</text><text x="200" y="124" text-anchor="middle">16 × 128 = 2,048</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="What no line says">
+The Qwen3 family also normalizes queries and keys, with two small norms per block. The file does not mention it. It names the family, `model_type`, and the rest is in that family's code.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="A short list of lines on the left, and a program on the right with two parts that no line points to">
+    <path class="ink-2" d="M34 30H140M34 52H120M34 74H132M34 96H108" /><rect class="ink" x="220" y="16" width="146" height="98" rx="6" />
+    <path class="s-token" d="M150 30H212M202 23 212 30 202 37" />
+    <rect class="s-param t-param" x="230" y="70" width="60" height="30" rx="4" /><rect class="s-param t-param" x="296" y="70" width="60" height="30" rx="4" />
+    <text x="293" y="46" text-anchor="middle">qwen3</text><text x="260" y="90" text-anchor="middle">q norm</text><text x="326" y="90" text-anchor="middle">k norm</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="A long context for free">
+`max_position_embeddings: 65536` adds no parameters. But each token leaves a key and a value in 36 blocks, 4 heads of 128 numbers at 2 bytes: 2 × 36 × 4 × 128 × 2 = 73,728 bytes. Times 65,536 tokens, that is 4.8 GB, next to 6.2 GB of weights.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Two bars: the weights, 6.2 GB, and almost as much cache, 4.8 GB">
+    <rect class="s-param t-param" x="30" y="24" width="310" height="30" rx="4" /><rect class="s-attention t-attention" x="30" y="76" width="240" height="30" rx="4" />
+    <text x="42" y="45">weights, 6.2 GB</text><text x="42" y="97">cache, 4.8 GB</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+## Check yourself
+
+<Recap>
+
+- Go through a `config.json` and say which part of the network each line decides.
+- Count parameters, memory at 2 bytes, and KV cache per token, from the file alone.
+- Explain RMSNorm and SwiGLU to someone who only knows the block of GPT-2.
+
+</Recap>
+
+<Quiz
+  client:visible
+  id="m04-l09-tie"
+  question="Qwen3 0.6B has 151,936 tokens and vectors of 1,024 numbers. Change tie_word_embeddings to false. How much larger does the model get?"
+  options={['It stays the same', 'About 26% larger', 'About twice as large']}
+  answer={1}
+  explain="The output table becomes a matrix of its own: 151,936 × 1,024 is 156 million, next to the 596 million it had. In small models this table weighs a lot, and sharing it saves most."
+  explanations={[
+    'The output table was the token table used again. Now it needs its own numbers.',
+    '',
+    'Only one table is added. The blocks do not change.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m04-l09-cache"
+  question="In the first piece, compare Qwen3 0.6B with SmolLM3 3B. The small one has a fifth of the parameters and needs more cache per token. Which line is behind it?"
+  options={['hidden_size', 'num_key_value_heads', 'max_position_embeddings']}
+  answer={1}
+  explain="Qwen3 0.6B keeps 8 key heads and SmolLM3 only 4, all 128 wide. It has fewer blocks, 28 against 36, but twice the keys and values in each: 114.7 kB per token against 73.7."
+  explanations={[
+    'The stream of Qwen3 0.6B is half as wide. Its heads do not follow the width, because head_dim fixes them at 128.',
+    '',
+    'That line says how many tokens fit. It does not change the cost of one.',
+  ]}
+/>
+
+<Exercise title="Count one you have not seen" difficulty="practice">
+  Open the `config.json` of `Qwen/Qwen3-1.7B` on Hugging Face, under "Files". Count its parameters with paper
+  or with `count`, and say how much memory they take at 2 bytes each.
+
+<Fragment slot="hint">
+  You need vocabulary, width, blocks, both kinds of heads, `head_dim`, the width of the MLP, whether
+  the table is shared, and the family, `model_type`, for the part that no line mentions.
+</Fragment>
+
+  <Fragment slot="solution">
+    ```python
+    from lessons.m04_transformer.l09_read_a_model.count import count
+
+    config = {
+        "model_type": "qwen3", "vocab_size": 151936, "hidden_size": 2048,
+        "num_hidden_layers": 28, "num_attention_heads": 16, "num_key_value_heads": 8,
+        "head_dim": 128, "intermediate_size": 6144, "tie_word_embeddings": True,
+    }
+    print(sum(count(config).values()))  # 1720574976
+    ```
+
+    1.72 billion, as the name says, and 3.4 GB. The MLPs hold 61% of it. The file holds 2.03 billion numbers, because the shared table is in it twice.
+
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- Biao Zhang and Rico Sennrich, _Root Mean Square Layer Normalization_ (2019), [arXiv:1910.07467](https://arxiv.org/abs/1910.07467). The norm of step 2, tested against LayerNorm.
+- Noam Shazeer, _GLU Variants Improve Transformer_ (2020), [arXiv:2002.05202](https://arxiv.org/abs/2002.05202). The paper that tried SwiGLU and its relatives.
+- Qwen team, _Qwen4-35B-A3B_ (2026), [model card](https://huggingface.co/Qwen/Qwen4-35B-A3B). Compare its description with the bars above. The card gives 2 billion for the block that guesses ahead, and the file holds 0.86; the card probably counts the token tables that this block shares.
+- Sebastian Raschka, [a roundup of new open models](https://magazine.sebastianraschka.com/p/roundup-looped-transformers-qwen4) (December 2026). Qwen4 and others, drawn part by part.

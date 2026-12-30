@@ -20,6 +20,7 @@ import {
   Walkthrough,
   WalkStep,
   Formula,
+  Optional,
   Sketch,
   Stats,
   Stat,
@@ -190,6 +191,28 @@ Training took 6 <Term id="epoch">epochs</Term>: 6 passes over the 60,000 MNIST t
     label="wrong, some with great confidence: press “Show a mistake” in the piece"
   />
 </Stats>
+
+<Optional title="Only twenty examples of each?">
+
+Few people have 60,000 labeled images. So we gave the same network a harder job: learn the digits 5 to 9 from a handful of each. There are two standard ways to help it.
+
+**Reuse a trained network.** Train on the digits 0 to 4 first. Keep the filters, throw away the last layer, and train a new one on the digits 5 to 9. This is **transfer learning**. The filters are what helps: keep random ones that never saw a digit, and 20 images of each give 86.4%, about the same as from zero.
+
+**Make more of what you have.** Nudge each image by up to 2 pixels every time it is used. This is **data augmentation**.
+
+| Images of each digit | From zero | Nudged | Reused filters | Both  |
+| -------------------- | --------- | ------ | -------------- | ----- |
+| 5                    | 77.0%     | 78.1%  | 81.9%          | 84.1% |
+| 20                   | 86.2%     | 89.4%  | 91.5%          | 93.4% |
+| 100                  | 93.8%     | 95.6%  | 96.1%          | 97.2% |
+
+With both, 20 images of each digit do almost as well as 100 from zero. Each number is the mean of five draws, and `transfer.py` runs them in about two minutes.
+
+Nudge only in ways that keep the label true. Turn a 6 upside down and you are teaching the network that a 9 is a 6.
+
+The idea of reuse carried over to language: a model is trained once on a large pile of text, and <LessonLink id="m05_llms/l04_fine_tuning_lora">fine-tuning</LessonLink> adapts it to your task.
+
+</Optional>
 
 ## Pitfalls
 

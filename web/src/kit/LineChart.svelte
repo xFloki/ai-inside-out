@@ -697,17 +697,18 @@
             clip-path={dim ? `url(#${uid}-past)` : undefined}
           />
         {/each}
-        {#each dots as d (d.key)}
-          <circle
-            class="dot is-small"
-            class:is-ahead={dim && cursor !== null && d.x > cursor}
-            cx={d.px}
-            cy={d.py}
-            r="3.5"
-            fill={d.color}
-          />
-        {/each}
       </g>
+      <!-- Outside the clip: a point on the edge of the plot is drawn whole. `dots` holds only visible ones. -->
+      {#each dots as d (d.key)}
+        <circle
+          class="dot is-small"
+          class:is-ahead={dim && cursor !== null && d.x > cursor}
+          cx={d.px}
+          cy={d.py}
+          r="3.5"
+          fill={d.color}
+        />
+      {/each}
 
       {#each marks as m (m.i)}
         {#if m.point}

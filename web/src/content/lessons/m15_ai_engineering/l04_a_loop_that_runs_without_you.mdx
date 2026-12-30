@@ -196,7 +196,7 @@ claude -p "Repair the rules of the shop in alarm.json" \
   --output-format json
 ```
 
-`--allowedTools` says what it may use without asking, `--permission-prompts none` refuses what would need your yes, `--max-budget-usd` is the budget, and the JSON goes into your log. The checks still run afterwards, in your own code. Do not leave them to the agent whose work they judge.
+`--allowedTools` says what it may use without asking, `--permission-prompts none` refuses what would need your yes, `--max-budget-usd` is the budget (it stops once an estimate reaches it, so the bill can end a little higher), and the JSON goes into your log. The checks still run afterwards, in your own code. Do not leave them to the agent whose work they judge.
 
 ## Pitfalls
 

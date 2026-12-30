@@ -13,7 +13,9 @@ about half a minute). Writes to web/public/data/m02_neural_networks/l05_cnn/:
   the test digits are shifted sideways;
 * ``filters.json``: the two hand-made filters and the 5x5 example of the Intuition section;
 * ``reference.json``: logits and activation sums for three digits at full
-  precision, which the browser port of the network is tested against.
+  precision, which the browser port of the network is tested against;
+* ``transfer.json``: accuracy on five new digits from a few examples, with and without reusing a
+  network that knows the other five (about two minutes).
 
 Running it twice gives identical files.
 """
@@ -26,6 +28,7 @@ import torch
 from lessons.common.export import write_json, write_tensors
 from lessons.common.seeds import seed_everything
 from lessons.m02_neural_networks.l05_cnn import train as training
+from lessons.m02_neural_networks.l05_cnn import transfer
 from lessons.m02_neural_networks.l05_cnn.conv import (
     HORIZONTAL_EDGE,
     VERTICAL_EDGE,
@@ -174,7 +177,8 @@ def main() -> None:
     write_json(LESSON, "training", out["training"], seed=SEED, digits=4)
     write_json(LESSON, "filters", out["filters"], seed=SEED)
     write_json(LESSON, "reference", {"samples": out["reference"]}, seed=SEED, digits=None)
-    print(f"wrote 5 files for {LESSON}")
+    write_json(LESSON, "transfer", {"rows": transfer.compare(training.load_mnist())}, digits=4)
+    print(f"wrote 6 files for {LESSON}")
     print(
         f"  test accuracy {accuracy:.2%}, {out['samples']['n_wrong']} of 10,000 test digits wrong"
     )

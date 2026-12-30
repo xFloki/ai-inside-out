@@ -17,6 +17,7 @@ import {
   Exercise,
   Formula,
   KeyIdea,
+  Optional,
   Pipeline,
   Recap,
   Sketch,
@@ -167,6 +168,18 @@ As of December 2026:
 - **Graphs.** [GraphCast](https://arxiv.org/abs/2212.12794) (2022) forecasts ten days of global weather in under a minute, and beat the most accurate single physical forecast of its day on 90% of the targets, with 37 million parameters.
 
 None of them can write you an email. And none of them needed to.
+
+<Optional title="The same trick inside a language model">
+
+Repeating layers has reached the large general models too. A **looped transformer** sends each token through some of its blocks more than once, with the same weights.
+
+Inkling 2 Mini, an open model from November 2026, has 24 blocks and runs the middle 12 three times. That makes 48 steps per token with the parameters of 24.
+
+What does it buy? In a [2025 comparison](https://arxiv.org/abs/2502.17416), 12 blocks used twice were set against 24 different ones, for the same amount of calculation. The looped model solved more math word problems, 34% against 29%. It was worse at predicting text and at answering questions from memory. One way to read it: rounds add steps, but facts need parameters to be stored in.
+
+It is not free. Sebastian Raschka [timed](https://magazine.sebastianraschka.com/p/roundup-looped-transformers-qwen4) a research version of the model on one small machine in December 2026: 68 tokens per second with one pass and 38 with three.
+
+</Optional>
 
 ## Code
 
@@ -325,6 +338,7 @@ In most models a low loss is good news. In a JEPA it can mean collapse. Check th
 ## Go deeper
 
 - Alexia Jolicoeur-Martineau, _Less is More: Recursive Reasoning with Tiny Networks_ (2025), [arXiv:2510.04871](https://arxiv.org/abs/2510.04871). The model our maze solver is a miniature of. Short and very readable.
+- Nikunj Saunshi and others, _Reasoning with Latent Thoughts: On the Power of Looped Transformers_ (2025), [arXiv:2502.17416](https://arxiv.org/abs/2502.17416). When repeating the same blocks helps a language model, and when it does not.
 - Mido Assran and others, _V-JEPA 2_ (2025), [arXiv:2506.09985](https://arxiv.org/abs/2506.09985). From watching videos to moving a robot arm.
 - Randall Balestriero and Yann LeCun, _LeJEPA_ (2025), [arXiv:2511.08544](https://arxiv.org/abs/2511.08544). A theory of collapse, and a simple cure for it.
 - Remi Lam and others, _GraphCast_ (2022), [arXiv:2212.12794](https://arxiv.org/abs/2212.12794). The weather model, with drawings of its graph over the globe.

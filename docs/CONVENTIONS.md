@@ -50,7 +50,7 @@ ai-inside-out/
 
 ## 3. Ownership
 
-Work is split into blocks (`FH`, `FW`, `FV`, `B01` … `B22`, `X1`); one thread owns one block.
+Work is split into blocks (`FH`, `FW`, `FV`, `B01` … `B23`, `X1`); one thread owns one block.
 `curriculum.json` says which block owns which lesson.
 
 - **A block owns exactly these paths** for each of its lesson ids: `lessons/<lessonId>/**`,

@@ -36,8 +36,8 @@
     direction?: 'forward' | 'backward';
   }
 
-  /** Advance of the mono face at --fs-00 (12px): 0.6em. */
-  const CH = 7.2;
+  /** Advance of the mono face at --fs-00 (13px): 0.6em. */
+  const CH = 7.8;
   /** Opacity factor of edges that are not connected to the node in focus. */
   const DIM = 0.14;
   /** Length of the pulse's tail, as a fraction of the edge. */

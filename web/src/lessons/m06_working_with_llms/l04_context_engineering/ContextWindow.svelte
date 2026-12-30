@@ -210,7 +210,7 @@
     });
     return out.map((marker, i) => {
       const room = ((out[i + 1]?.x ?? CALLS) - marker.x) * perCall;
-      const width = marker.label.length * 7.2 + 9;
+      const width = marker.label.length * 7.8 + 9;
       const underCursor = state_ > marker.x && (state_ - marker.x) * perCall < width;
       return room >= width && !underCursor ? marker : { ...marker, label: '' };
     });

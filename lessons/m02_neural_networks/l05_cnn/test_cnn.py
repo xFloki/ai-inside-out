@@ -27,6 +27,7 @@ from lessons.m02_neural_networks.l05_cnn.model import (
     forward_numpy,
     to_numpy_weights,
 )
+from lessons.m02_neural_networks.l05_cnn.transfer import reuse
 
 
 def test_one_patch_by_hand():
@@ -161,3 +162,20 @@ def test_export_is_reproducible(tmp_data_dir):
     first = [f.read_bytes() for f in files]
     export.main()
     assert [f.read_bytes() for f in files] == first
+
+
+def test_reuse_and_nudging_make_up_for_missing_examples():
+    """What the page says about the table: twenty images with both come close to 100 from zero."""
+    rows = {r["per_digit"]: r for r in read_json(export.LESSON, "transfer")["rows"]}
+    for row in rows.values():
+        assert row["both"] > row["zero"]
+    assert rows[100]["zero"] - rows[20]["both"] < 0.01
+    assert abs(rows[20]["random"] - rows[20]["zero"]) < 0.01 < rows[20]["reused"] - rows[20]["zero"]
+
+
+def test_reusing_a_network_keeps_its_filters_and_frees_the_last_layer():
+    trained = SmallCNN()
+    model = reuse(trained)
+    assert torch.equal(model.conv1.weight, trained.conv1.weight)
+    assert not torch.equal(model.fc.weight, trained.fc.weight)
+    assert [n for n, p in model.named_parameters() if p.requires_grad] == ["fc.weight", "fc.bias"]

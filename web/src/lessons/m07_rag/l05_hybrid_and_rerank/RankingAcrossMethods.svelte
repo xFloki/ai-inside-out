@@ -78,7 +78,7 @@
 
   // Geometry in real pixels, so labels never scale with the drawing.
   const narrow = $derived(box.width < 620);
-  const gap = $derived(narrow ? 18 : box.width < 860 ? 36 : 56);
+  const gap = $derived(narrow ? 18 : 28);
   /** On a phone the cells have no room for the rank, so it stands once, in a gutter. */
   const gutter = $derived(narrow ? 20 : 0);
   const colW = $derived(
@@ -511,7 +511,7 @@
     display: flex;
     align-items: center;
     gap: 0.4em;
-    padding: 0 0.5em;
+    padding: 0 0.4em;
     font: inherit;
     font-size: var(--fs-00);
     line-height: 1;
