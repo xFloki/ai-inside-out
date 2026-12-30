@@ -6,7 +6,7 @@ order: 10
 block: B13
 level: advanced
 prerequisites: [m07_rag/l05_hybrid_and_rerank, m07_rag/l06_advanced_rag]
-status: ready
+status: reviewed
 updated: 2026-12-30
 ---
 
@@ -184,7 +184,7 @@ We wrote the questions before the graph existed: 46 answered by one paragraph, 2
 
 <MethodBoard client:visible />
 
-With 24 and 10 questions, a difference of two is not proof. A larger study compares a graph with plain RAG and scores the final answers of Llama 3.1 70B. Its direction matches our first and last rows: Han and others found plain RAG ahead of a local GraphRAG on one-step questions (F1 of 68.2 against 65.4 on Natural Questions) and behind it on multi-step ones (accuracy of 65.8% against 71.2% on MultiHop-RAG). Their plain RAG takes the 10 closest passages and mentions no reranker, so the study says nothing about our strongest rival.
+With 24 and 10 questions, a difference of two is not proof. A larger study compares a graph with plain RAG and scores the final answers of Llama 3.1 70B. Its direction matches our first and last rows: Han and others found plain RAG ahead of a local GraphRAG on one-step questions (F1 of 68.2 against 65.4 on Natural Questions) and behind it on multi-step ones (accuracy of 65.8% against 71.2% on MultiHop-RAG). With Llama 3.1 8B they also add a reranker to both on MultiHop-RAG, and plain RAG draws level: 69.9% against 69.8%. HippoRAG 2, a walk like ours, with the same reranker, stays ahead at 72.3%.
 
 ### What it cost
 
@@ -229,7 +229,7 @@ Run `uv run python -m lessons.m07_rag.l10_graph_rag.evaluate` to print the table
 
 <Tile mark="pitfall" title="Expecting the links to fix a bad start">
 
-In 8 of the 10 two-paragraph questions the graph loses, it finds the first paragraph and not the second. In all 8, none of the 5 starting facts comes from the second one. As a test, we linked the two paragraphs by hand: 0 of the 8 came back. When the walk also started on that link, 7 did.
+In 8 of the 10 two-paragraph questions the graph loses, it finds the first paragraph and not the second. In the 14 it wins, the second paragraph always mentions a starting thing, so it is one link away. In these 8, only 3 times. As a test, we linked the two paragraphs by hand: 0 of the 8 came back. When the walk also started on that link, 7 did.
 
 <Sketch
   slot="visual"
@@ -407,4 +407,4 @@ This page builds the kind that finds text, close to HippoRAG. Microsoft's GraphR
 
 - Bernal Jiménez Gutiérrez and others, _From RAG to Memory: Non-Parametric Continual Learning for Large Language Models_ (2025), [arXiv:2502.14802](https://arxiv.org/abs/2502.14802). HippoRAG 2: the walk of this page with paragraphs added to the start, and a model that filters the starting facts.
 - Darren Edge and others, _From Local to Global: A Graph RAG Approach to Query-Focused Summarization_ (2024), [arXiv:2404.16130](https://arxiv.org/abs/2404.16130). Microsoft's GraphRAG: communities, their summaries, and questions about a whole collection.
-- Haoyu Han and others, _RAG vs. GraphRAG: A Systematic Evaluation and Key Insights_ (2025), [arXiv:2502.11371](https://arxiv.org/abs/2502.11371). The study quoted above, with the kinds of questions where each one wins.
+- Haoyu Han and others, _RAG vs. GraphRAG: A Systematic Evaluation and Key Insights_ (2025), [arXiv:2502.11371v3](https://arxiv.org/abs/2502.11371v3). The study quoted above, with the kinds of questions where each one wins. The rerankers are in its Table 18.

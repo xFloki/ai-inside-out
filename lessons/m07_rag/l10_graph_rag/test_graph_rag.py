@@ -225,7 +225,11 @@ def test_the_start_decides(methods: dict) -> None:
     """The pitfall "Expecting the links to fix a bad start"."""
     rows = methods["bridges"].values()
     assert len(rows) == 8
-    assert all(row["facts_from_second"] == 0 for row in rows)
+    near = methods["one_link_away"]
+    won = [q["id"] for q in methods["questions"] if near.get(q["id"]) and q["score"]["graph"] == 1]
+    assert sum(q["score"]["graph"] == 1 for q in methods["questions"] if q["id"] in near) == 14
+    assert len(won) == 14
+    assert sum(near[name] for name in methods["bridges"]) == 3
     assert sum(row["link"] <= 5 for row in rows) == 0
     assert sum(row["start"] <= 5 for row in rows) == 7
 

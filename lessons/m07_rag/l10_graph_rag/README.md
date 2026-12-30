@@ -74,7 +74,8 @@ spends on each paragraph is its score: `r = 0.5 * s + 0.5 * P @ r`, repeated unt
 - **Two effects, not one.** Searching the facts without any link gives 89% on lists, so
   most of that gain comes from the facts. The links are what helps with two paragraphs, 10 to 14.
 - **The start decides.** In 8 of the 10 lost two-paragraph questions only the second paragraph is
-  missing. A perfect link between the two brings back none; starting on it brings back 7
+  missing. In the 14 it wins, that paragraph always mentions a starting thing; in those 8, 3 times.
+  A perfect link between the two brings back none; starting on it brings back 7
   (`bridges.py`, which uses the known answer, so it is a test and not a method).
 - **The settings hardly matter.** With 3, 5 or 10 starting facts and a chance to jump back from 0.15
   to 0.9, the graph finds 36 to 38, 12 to 15 and 89 to 96%. The page uses 5 and 0.5, chosen before
@@ -87,4 +88,4 @@ spends on each paragraph is its score: `r = 0.5 * s + 0.5 * P @ r`, repeated unt
 
 - Bernal Jiménez Gutiérrez and others, _From RAG to Memory_ (2025), <https://arxiv.org/abs/2502.14802>
 - Darren Edge and others, _From Local to Global_ (2024), <https://arxiv.org/abs/2404.16130>
-- Haoyu Han and others, _RAG vs. GraphRAG_ (2025), <https://arxiv.org/abs/2502.11371>
+- Haoyu Han and others, _RAG vs. GraphRAG_ (2025), <https://arxiv.org/abs/2502.11371v3>

@@ -1,6 +1,8 @@
-"""Why does the walk miss the second paragraph? Two repairs that use the known answer.
+"""Why does the walk miss the second paragraph?
 
-In 8 of the 10 two-paragraph questions the graph loses, the first paragraph is found and the
+First, a comparison of the questions it wins and loses: does the second paragraph mention one of
+the starting things, so that it is one link away from the start? Then two repairs that use the
+known answer. In 8 of the 10 two-paragraph questions the graph loses, the first paragraph is found and the
 second is not. For each of them this prints the rank of the second paragraph, which has to be 5 or
 better:
 
@@ -46,9 +48,18 @@ def second_ranks(experiment: Experiment, questions: list[Question]) -> dict[str,
             "now": rank(found.visits, second, n_chunks),
             "link": rank(walk(links, start), second, n_chunks),
             "start": rank(walk(links, moved), second, n_chunks),
-            "facts_from_second": sum(graph.facts[i].chunk == second for i in found.facts),
         }
     return rows
+
+
+def one_link_away(experiment: Experiment, questions: list[Question]) -> dict[str, bool]:
+    """For each two-paragraph question: does its second paragraph mention a starting thing?"""
+    links, search = experiment.graph.graph.links, experiment.graph
+    return {
+        q.id: bool(links[evidence_of(q, experiment)[1]] @ search.search(q.question).start > 0)
+        for q in questions
+        if q.kind == "two_hop"
+    }
 
 
 def main() -> None:
@@ -58,6 +69,7 @@ def main() -> None:
     from lessons.m07_rag.l10_graph_rag.recorded import RecordedLLM
 
     experiment = build_experiment(embed, cross_encoder_scores, RecordedLLM())
+    print("one link away from the start:", one_link_away(experiment, load_questions()))
     for name, row in second_ranks(experiment, load_questions()).items():
         print(name, row)
 
