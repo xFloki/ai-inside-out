@@ -13,7 +13,7 @@ What to do when a model is slow, busy or down, and how to know and limit what ea
 | `budget.py`                 | The price of a call, a cap that is checked before the call, and the bill of a night                          |
 | `with_sdk.py`               | The same with the official `anthropic` library: its own retries, and a batch                                 |
 | `recorded/agent_calls.json` | The tokens of every model call in 22 tasks of a real agent (see below)                                       |
-| `demo.py`                   | Prints every number of the page                                                                              |
+| `demo.py`                   | Prints the main numbers of the page                                                                          |
 | `export.py`                 | Writes the data the page shows to `web/public/data/m15_ai_engineering/l05_calls_that_hold/`                  |
 | `test_calls_that_hold.py`   | Tests of all of it. The library runs against a stand-in for the network, so nothing is paid                  |
 
@@ -69,8 +69,9 @@ and each wave wins four coins at most. With a random wait they arrive spread out
 sends one request every half second, is better than both: nothing is refused.
 
 `Budget.allows` adds the worst case of the next call, its prompt plus `max_tokens`, to what the task
-has already spent. If that passes the cap, the call is not sent. So a task can never cost more than
-its cap, whatever the model does.
+has already spent. If that passes the cap, the call is not sent. So a task stays under
+its cap, as long as the prompt is counted well and every try is paid for, the ones without a reply
+included.
 
 **Where the recording comes from.** The 22 tasks are the test questions of the research agent in
 `m13_capstones/c02_research_agent`, in the version before its repairs, run with Qwen3-1.7B

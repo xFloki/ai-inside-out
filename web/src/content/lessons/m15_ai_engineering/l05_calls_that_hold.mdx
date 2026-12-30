@@ -65,7 +65,7 @@ Picture a jar that holds four coins. Two coins fall in every second, and what do
 <Spread ratio="visual">
 Forty requests arrive at second 0. Four get a coin and 36 are refused.
 
-A refusal takes 0.1 seconds. If the 36 then wait exactly one second, two coins are ready. Two get in and 34 are refused, again together. After six tries, 15 have an answer and 25 have given up.
+A refusal takes 0.1 seconds. If the 36 then wait exactly one second, two coins are ready. Two get in and 34 are refused, again together. Each round of 1.1 seconds earns 2.2 coins, and by the sixth try the leftovers make one coin more. So 15 have an answer and 25 have given up.
 
 No coin was wasted. The requests gave up too soon: six tries were over after 5.5 seconds, and 36 more coins need 18. So they have to wait longer. Is that enough?
 
@@ -77,6 +77,8 @@ No coin was wasted. The requests gave up too soon: six tries were over after 5.5
 | 1.1    | 36   | 2     | 34      |
 | 2.2    | 34   | 2     | 32      |
 | 3.3    | 32   | 2     | 30      |
+| 4.4    | 30   | 2     | 28      |
+| 5.5    | 28   | 3     | 25      |
 
 </Fragment>
 </Spread>
@@ -169,11 +171,11 @@ The four dearest tasks took a third of the money and gave one right answer. The 
 
 This agent had a limit of 16 turns. Its longest prompts grew by about 107 tokens per call. Without that limit, 100 turns at the same pace would read \$2.32 of prompts instead of \$0.08: six times the turns, 28 times the money.
 
-**The cap has to come before the call.** You know how many tokens you are about to send, and `max_tokens` limits what can come back. If that worst case does not fit in what is left, do not send it.
+**The cap has to come before the call.** You can count the tokens you are about to send, almost exactly, and `max_tokens` limits what can come back. If that worst case does not fit in what is left, do not send it.
 
 <CodeFromRepo file="lessons/m15_ai_engineering/l05_calls_that_hold/budget.py" region="budget" />
 
-A cap does not make a normal night cheap. At 8 cents it saves 9 cents of \$1.13 and loses one right answer. What it gives you is a bill that you know in advance: 22 tasks can never cost more than \$1.76, whatever goes wrong.
+A cap does not make a normal night cheap. At 8 cents it saves 9 cents of \$1.13 and loses one right answer. What it gives you is a bill that you know in advance: 22 tasks stay under \$1.76, as long as every try is counted. A call without a reply may have been worked on, and perhaps billed. So book its worst case before you send it again.
 
 ### Pay less for the same answers
 
@@ -182,7 +184,7 @@ A cap does not make a normal night cheap. At 8 cents it saves 9 cents of \$1.13 
 This made-up job sends the same 3,000 tokens of instructions with each of 1,000 messages. Two switches change the bill without changing the model:
 
 - **Can it wait until tomorrow?** A <Term id="batch-api">batch API</Term> takes many requests at once and answers within 24 hours. Anthropic and OpenAI both charge half for it, and it has limits of its own (December 2026).
-- **Does every prompt begin the same way?** <Term id="prompt-caching">Prompt caching</Term> reads the repeated beginning at a twentieth of the price with Opus 5.6. <LessonLink id="m04_transformer/l07_kv_cache" /> explains why only the beginning can be reused.
+- **Does every prompt begin the same way?** <Term id="prompt-caching">Prompt caching</Term> reads the repeated beginning at a twentieth of the price with Opus 5.6. <LessonLink id="m04_transformer/l07_kv_cache" /> explains why only the beginning can be reused. It is kept for five minutes by default and is ready once the first answer has started, so send one call first and the others soon after.
 
 The two combine, and \$2.21 is the best case. Calls in a batch run side by side, so some do not find the cache, and each of those pays to write it: a quarter more than normal reading. Anthropic reports that 30% to 98% find it. At 98% this night costs \$2.34, at 30% \$7.24. A cheaper model is the third way, and the only one that can change the answers. Measure that first, as in <LessonLink id="m15_ai_engineering/l01_choosing_a_model" />.
 
@@ -192,7 +194,7 @@ The loop asks two small functions. `worth_retrying` you have seen, and `wait_bef
 
 <CodeFromRepo file="lessons/m15_ai_engineering/l05_calls_that_hold/calls.py" region="wait" />
 
-Look at the three reasons to stop. The time limit of a single call belongs to `send`:
+Look at the three reasons to stop. The time limit of a single call belongs to `send`, so the last try can run past the deadline by that much:
 
 <CodeFromRepo file="lessons/m15_ai_engineering/l05_calls_that_hold/calls.py" region="call" />
 
