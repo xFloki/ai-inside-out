@@ -1403,7 +1403,8 @@ function checkPage(id, lesson) {
         'The page has no hands-on exercise, only quizzes.',
         'Add at least one of Predict, OrderSteps or FillCode (from \'@kit\', with client:visible), or a Goal inside a piece. Examples: /kit/, group "Exercises".',
       );
-    if (!exists(`web/src/lessons/${id}/questions.ts`))
+    // The module test leaves optional lessons out.
+    if (!lesson.optional && !exists(`web/src/lessons/${id}/questions.ts`))
       warn(
         'hands-on',
         id,

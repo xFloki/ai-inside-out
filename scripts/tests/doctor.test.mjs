@@ -663,3 +663,12 @@ test('hands-on: a finished page needs an exercise and module-test questions', ()
   );
   expectClean({ ...kit, ...questions, [PAGE]: page({ extra: '<Predict client:visible />' }) });
 });
+test('hands-on: an optional lesson needs no module-test questions', () => {
+  const map = JSON.parse(files()['curriculum.json']);
+  map.modules[0].lessons[0].optional = true;
+  expectClean({
+    'web/src/kit/exercises/Predict.svelte': '<div></div>\n',
+    'curriculum.json': JSON.stringify(map),
+    [PAGE]: page({ extra: '<Predict client:visible />' }),
+  });
+});

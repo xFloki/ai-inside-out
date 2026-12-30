@@ -11,6 +11,8 @@ export interface Item {
   label: string;
   needs: string[];
   href?: string;
+  /** "guided lab" for the ones that are not a lesson. */
+  form?: string;
   /** Its module. Named in the panel when it is not the module of the picked lesson. */
   group?: string;
 }
@@ -103,6 +105,7 @@ export function explore(
     const open = find('d-open') as HTMLAnchorElement;
     open.hidden = !item.href;
     if (item.href) open.href = item.href;
+    open.textContent = item.form === 'guided lab' ? 'Open the lab' : 'Open the lesson';
   };
 
   /** The panel opens over the foot of the window: keep the picked lesson above it. */
