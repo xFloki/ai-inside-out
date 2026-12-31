@@ -36,7 +36,7 @@ ai-inside-out/
 ├── .github/workflows/         ci.yml, pages.yml
 ├── .claude/                   settings.json (hooks), skills/, agents/
 ├── docs/                      PLAN, CONVENTIONS, DESIGN, WRITING, decisions/, status/
-├── scripts/                   check.mjs, check-lessons.mjs (lesson doctor), new-lesson.mjs, templates/
+├── scripts/                   check.mjs, check-lessons.mjs (lesson doctor), new-lesson.mjs, build-readme.mjs and readme_board.py (the root README), templates/
 ├── lessons/                   the Python package (module 14 is Java: a Maven reactor)
 │   ├── common/                seeds.py, data.py, export.py, llm.py
 │   └── m04_transformer/

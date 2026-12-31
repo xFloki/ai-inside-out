@@ -1,56 +1,72 @@
-# AI Inside Out
+<h1 align="center">
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/readme/title-dark-phone.svg">
+  <source media="(max-width: 600px)" srcset="docs/readme/title-light-phone.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/title-dark.svg">
+  <img src="docs/readme/title-light.svg" alt="AI Inside Out" width="100%">
+</picture>
+</h1>
 
-**Learn how AI works by opening it up.** Every concept comes three ways: an interactive piece
-that shows what happens inside, a clear technical explanation, and small runnable code written
-from scratch. From a single neuron to transformers, RAG and agents.
+<!-- board:start -->
+<p align="center">
+<b>Learn how AI works by opening it up.</b><br>
+A free course for curious people who can read a little code: 98 lessons you can play with.
+</p>
 
-<!-- gallery:start -->
-<table>
-<tr>
-<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/learning-from-data/linear-regression/"><img src="web/public/media/m01_learning_from_data/l01_linear_regression/gradient-descent.gif" alt="Linear regression: animated capture of the interactive piece" width="100%"></a><br><sub><b>Linear regression</b><br>A model is a function with knobs, loss measures error, and gradient descent turns the knobs.</sub></td>
-<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/neural-networks/backprop/"><img src="web/public/media/m02_neural_networks/l03_backprop/backprop-graph.gif" alt="Backpropagation: animated capture of the interactive piece" width="100%"></a><br><sub><b>Backpropagation</b><br>The chain rule on a computation graph, and how autograd automates it.</sub></td>
-<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/text-to-numbers/word-embeddings/"><img src="web/public/media/m03_text_to_numbers/l02_word_embeddings/word2vec-training.gif" alt="Word embeddings: animated capture of the interactive piece" width="100%"></a><br><sub><b>Word embeddings</b><br>Meaning as direction and distance; word2vec.</sub></td>
-</tr>
-<tr>
-<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/transformer/attention-intuition/"><img src="web/public/media/m04_transformer/l01_attention_intuition/attention-explorer.gif" alt="Attention, intuitively: animated capture of the interactive piece" width="100%"></a><br><sub><b>Attention, intuitively</b><br>Each token asks a question and collects answers from the others: query, key and value.</sub></td>
-<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/transformer/build-a-gpt/"><img src="web/public/media/m04_transformer/l05_build_a_gpt/gpt-lab.gif" alt="Build a GPT: animated capture of the interactive piece" width="100%"></a><br><sub><b>Build a GPT</b><br>The whole model end to end, and what training changes.</sub></td>
-<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/llms/fine-tuning-lora/"><img src="web/public/media/m05_llms/l04_fine_tuning_lora/lora-ranks.gif" alt="Fine-tuning and LoRA: animated capture of the interactive piece" width="100%"></a><br><sub><b>Fine-tuning and LoRA</b><br>Full fine-tuning versus LoRA and QLoRA.</sub></td>
-</tr>
-<tr>
-<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/rag/vector-search/"><img src="web/public/media/m07_rag/l04_vector_search/hnsw-search.gif" alt="Vector search: animated capture of the interactive piece" width="100%"></a><br><sub><b>Vector search</b><br>Brute force, IVF, HNSW and product quantization.</sub></td>
-<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/agents/agent-graphs/"><img src="web/public/media/m08_agents/l08_agent_graphs/graph-runner.gif" alt="Agent graphs: animated capture of the interactive piece" width="100%"></a><br><sub><b>Agent graphs</b><br>Agents as graphs: nodes, edges, shared state, branches, cycles and checkpoints.</sub></td>
-<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/generative-media/diffusion/"><img src="web/public/media/m09_generative_media/l03_diffusion/denoising-lab.gif" alt="Diffusion: animated capture of the interactive piece" width="100%"></a><br><sub><b>Diffusion</b><br>Add noise, then learn to remove it.</sub></td>
-</tr>
-<tr>
-<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/reinforcement-learning/q-learning/"><img src="web/public/media/m10_reinforcement_learning/l01_q_learning/dungeon-agent.gif" alt="Q-learning: animated capture of the interactive piece" width="100%"></a><br><sub><b>Q-learning</b><br>States, actions, rewards and exploration.</sub></td>
-<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/beyond-transformers/text-diffusion/"><img src="web/public/media/m11_beyond_transformers/l02_text_diffusion/unmasking.gif" alt="Text diffusion: animated capture of the interactive piece" width="100%"></a><br><sub><b>Text diffusion</b><br>A model that starts from a line of blanks and fills them in any order, several at a time.</sub></td>
-<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/capstones/secret-word/"><img src="web/public/media/m13_capstones/c05_secret_word/unlit-table.gif" alt="The odd one out: agents with hidden information: animated capture of the interactive piece" width="100%"></a><br><sub><b>The odd one out: agents with hidden information</b><br>Several agents share a secret word and one does not: deduction, bluffing and voting between language models.</sub></td>
-</tr>
-</table>
+<p align="center">
+<a href="https://xfloki.github.io/ai-inside-out/"><b>Open&nbsp;the&nbsp;course</b></a> &nbsp;·&nbsp;
+<a href="#quick-start"><b>Run&nbsp;the&nbsp;code</b></a> &nbsp;·&nbsp;
+<a href="#the-course"><b>All&nbsp;98&nbsp;lessons</b></a>
+</p>
 
-<sub>Every animation above is a capture of a piece you can play with on the site, made with `pnpm capture`.</sub>
-<!-- gallery:end -->
+<p align="center">New here? Start with 0. In a hurry? <a href="https://xfloki.github.io/ai-inside-out/routes/">Pick&nbsp;a&nbsp;route</a>.</p>
 
-## What is in here
+<p align="center">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/stage-0-dark.svg"><img src="docs/readme/stage-0-light.svg" alt="Start with the ideas:" width="152"></picture>
+<a href="https://xfloki.github.io/ai-inside-out/start-here/"><img src="docs/readme/m00_start_here.svg" alt="Module 0: Start here, 4 lessons" width="152"></a>
+<a href="https://xfloki.github.io/ai-inside-out/learning-from-data/"><img src="docs/readme/m01_learning_from_data.svg" alt="Module 1: Learning from data, 5 lessons" width="152"></a>
+<a href="https://xfloki.github.io/ai-inside-out/neural-networks/"><img src="docs/readme/m02_neural_networks.svg" alt="Module 2: Neural networks, 6 lessons" width="152"></a>
+<a href="https://xfloki.github.io/ai-inside-out/text-to-numbers/"><img src="docs/readme/m03_text_to_numbers.svg" alt="Module 3: Text to numbers, 4 lessons" width="152"></a>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/stage-1-dark.svg"><img src="docs/readme/stage-1-light.svg" alt="Meet the language model:" width="152"></picture>
+<a href="https://xfloki.github.io/ai-inside-out/transformer/"><img src="docs/readme/m04_transformer.svg" alt="Module 4: The transformer, 9 lessons" width="152"></a>
+<a href="https://xfloki.github.io/ai-inside-out/llms/"><img src="docs/readme/m05_llms.svg" alt="Module 5: Large language models, 10 lessons" width="152"></a>
+<a href="https://xfloki.github.io/ai-inside-out/working-with-llms/"><img src="docs/readme/m06_working_with_llms.svg" alt="Module 6: Working with LLMs, 6 lessons" width="152"></a>
+<a href="https://xfloki.github.io/ai-inside-out/rag/"><img src="docs/readme/m07_rag.svg" alt="Module 7: Retrieval-augmented generation, 10 lessons" width="152"></a>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/stage-2-dark.svg"><img src="docs/readme/stage-2-light.svg" alt="Go wider:" width="152"></picture>
+<a href="https://xfloki.github.io/ai-inside-out/agents/"><img src="docs/readme/m08_agents.svg" alt="Module 8: Agents, 10 lessons" width="152"></a>
+<a href="https://xfloki.github.io/ai-inside-out/generative-media/"><img src="docs/readme/m09_generative_media.svg" alt="Module 9: Generative media, 7 lessons" width="152"></a>
+<a href="https://xfloki.github.io/ai-inside-out/reinforcement-learning/"><img src="docs/readme/m10_reinforcement_learning.svg" alt="Module 10: Reinforcement learning, 4 lessons" width="152"></a>
+<a href="https://xfloki.github.io/ai-inside-out/beyond-transformers/"><img src="docs/readme/m11_beyond_transformers.svg" alt="Module 11: Beyond transformers, 3 lessons" width="152"></a>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/stage-3-dark.svg"><img src="docs/readme/stage-3-light.svg" alt="Build for real:" width="152"></picture>
+<a href="https://xfloki.github.io/ai-inside-out/production-and-responsibility/"><img src="docs/readme/m12_production_and_responsibility.svg" alt="Module 12: Production and responsibility, 4 lessons" width="152"></a>
+<a href="https://xfloki.github.io/ai-inside-out/capstones/"><img src="docs/readme/m13_capstones.svg" alt="Module 13: Capstones, 5 lessons" width="152"></a>
+<a href="https://xfloki.github.io/ai-inside-out/java-ai/"><img src="docs/readme/m14_java_ai.svg" alt="Module 14: AI for Java programmers, 5 lessons" width="152"></a>
+<a href="https://xfloki.github.io/ai-inside-out/ai-engineering/"><img src="docs/readme/m15_ai_engineering.svg" alt="Module 15: AI engineering day to day, 6 lessons" width="152"></a>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/stage-4-dark.svg"><img src="docs/readme/stage-4-light.svg" alt="Take a detour:" width="152"></picture>
+<a href="https://xfloki.github.io/ai-inside-out/routes/"><img src="docs/readme/routes.svg" alt="Pick a route, if time is short" width="152"></a>
+<a href="https://xfloki.github.io/ai-inside-out/tests/"><img src="docs/readme/tests.svg" alt="Final tests" width="152"></a>
+<a href="https://xfloki.github.io/ai-inside-out/build/ghost-driver/"><img src="docs/readme/ghost-driver.svg" alt="Ghost driver, a racing game lab" width="152"></a>
+<a href="https://xfloki.github.io/ai-inside-out/build/bank-statement/"><img src="docs/readme/bank-statement.svg" alt="Bank statement, an everyday project" width="152"></a>
+</p>
+<!-- board:end -->
 
-| | Where | What it is |
-| --- | --- | --- |
-| **The site** | [`web/`](web/) | The main way to learn. One page per lesson: you play with the piece first, then read how it works. Static, runs anywhere. |
-| **The code** | [`lessons/`](lessons/) | A from-scratch implementation behind every lesson, in Python (NumPy first, PyTorch when it earns it), with tests. Module 14 is in Java. It also produces every number the site shows. |
-| **The READMEs** | next to each lesson | A technical summary, how to run it, and what to expect. |
+## What a lesson looks like
 
-> **Who checked this.** AI agents wrote and reviewed every lesson, and automatic tests check the code
-> and the pages. No person has reviewed the lessons yet. If something looks wrong,
-> [open an issue](https://github.com/xFloki/ai-inside-out/issues).
+<a href="https://xfloki.github.io/ai-inside-out/transformer/build-a-gpt/"><img src="web/public/media/m04_transformer/l05_build_a_gpt/gpt-lab.gif" alt="A small GPT opened up: its training curve, the text it reads, where each attention head looks, and its guesses for the next character" width="100%"></a>
 
-Three rules shape every lesson:
+This is the piece of [Build a GPT](https://xfloki.github.io/ai-inside-out/transformer/build-a-gpt/). Every
+lesson has one: you play with it, read how it works, and run the small program behind it.
 
 1. **Play first.** The interactive piece comes before the theory.
-2. **Real numbers.** What a page shows was computed by code in this repository: a model that ran,
-   an export script you can rerun. Anything drawn by hand for clarity says "illustrative",
-   and a run where a script plays the language model says "scripted model".
-3. **From scratch, then for real.** First the smallest implementation that shows the mechanism,
-   then the same thing with the libraries people use.
+2. **Real numbers.** What a page shows was computed by code in this repository. Anything drawn by
+   hand says "illustrative", and a run where a script plays the language model says "scripted model".
+3. **From scratch, then for real.** First the smallest code that shows the mechanism, then the same
+   thing with the libraries people use.
+
+> [!NOTE]
+> AI agents wrote and reviewed every lesson, and automatic tests check the code and the pages.
+> No person has reviewed the lessons yet. If something looks wrong,
+> [open an issue](https://github.com/xFloki/ai-inside-out/issues).
 
 ## Quick start
 
@@ -65,8 +81,6 @@ pnpm run setup      # site dependencies and the Python environment (includes PyT
 pnpm dev            # the interactive site at http://localhost:4321/ai-inside-out/
 uv run pytest       # the tests of every Python lesson
 ```
-
-Until the site is published, the "open" links in the course map lead nowhere: use `pnpm dev`.
 
 Module 14 also needs JDK 21 and Maven 3.9. Its tests run with `mvn -f lessons/m14_java_ai/pom.xml test`.
 
@@ -84,14 +98,14 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 ## The course
 
 <!-- stats:start -->
-**94 of 94 lessons** have their interactive page (92 of them passed the full review loop), and 94 have runnable code and tests. Lessons not built yet are listed as planned. 4 more are nice to know: optional, last in their module.
+**98 lessons in 16 modules**, each with its interactive page, its code and its tests. 4 are optional, marked "nice to know". Open a module to see its lessons.
 <!-- stats:end -->
 
 <!-- course-map:start -->
-● built  ◐ in progress  ○ planned  ★ has a star piece (captured as an animation)
+★ has an animation you can also watch in the lesson's README
 
-<details open>
-<summary><b>0. Start here</b> · Orientation: the map of the field and the math you need. <sub>(3/3)</sub></summary>
+<details>
+<summary><b>0. Start here</b> · Orientation: the map of the field and the math you need. <sub>(4 lessons)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -102,8 +116,8 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 
 </details>
 
-<details open>
-<summary><b>1. Learning from data</b> · Classic machine learning: models, loss, and generalization. <sub>(5/5)</sub></summary>
+<details>
+<summary><b>1. Learning from data</b> · Classic machine learning: models, loss, and generalization. <sub>(5 lessons)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -115,8 +129,8 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 
 </details>
 
-<details open>
-<summary><b>2. Neural networks</b> · From one neuron to networks that see and remember. <sub>(6/6)</sub></summary>
+<details>
+<summary><b>2. Neural networks</b> · From one neuron to networks that see and remember. <sub>(6 lessons)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -129,8 +143,8 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 
 </details>
 
-<details open>
-<summary><b>3. Text to numbers</b> · Tokens and embeddings: how language becomes vectors. <sub>(4/4)</sub></summary>
+<details>
+<summary><b>3. Text to numbers</b> · Tokens and embeddings: how language becomes vectors. <sub>(4 lessons)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -141,8 +155,8 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 
 </details>
 
-<details open>
-<summary><b>4. The transformer</b> · The center of the course: attention, the block, and a GPT you build and run. <sub>(9/9)</sub></summary>
+<details>
+<summary><b>4. The transformer</b> · The center of the course: attention, the block, and a GPT you build and run. <sub>(9 lessons)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -158,8 +172,8 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 
 </details>
 
-<details open>
-<summary><b>5. Large language models</b> · From a trained model to an assistant. <sub>(10/10)</sub></summary>
+<details>
+<summary><b>5. Large language models</b> · From a trained model to an assistant. <sub>(10 lessons)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -176,8 +190,8 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 
 </details>
 
-<details open>
-<summary><b>6. Working with LLMs</b> · Prompts, structure, context and tools. <sub>(5/5)</sub></summary>
+<details>
+<summary><b>6. Working with LLMs</b> · Prompts, structure, context and tools. <sub>(6 lessons)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -190,8 +204,8 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 
 </details>
 
-<details open>
-<summary><b>7. Retrieval-augmented generation</b> · Giving a model knowledge it was not trained on. <sub>(9/9)</sub></summary>
+<details>
+<summary><b>7. Retrieval-augmented generation</b> · Giving a model knowledge it was not trained on. <sub>(10 lessons)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -208,8 +222,8 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 
 </details>
 
-<details open>
-<summary><b>8. Agents</b> · Models that act: loops, tools, memory and safety. <sub>(9/9)</sub></summary>
+<details>
+<summary><b>8. Agents</b> · Models that act: loops, tools, memory and safety. <sub>(10 lessons)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -226,8 +240,8 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 
 </details>
 
-<details open>
-<summary><b>9. Generative media</b> · Images, audio and video: latent spaces, GANs and diffusion. <sub>(7/7)</sub></summary>
+<details>
+<summary><b>9. Generative media</b> · Images, audio and video: latent spaces, GANs and diffusion. <sub>(7 lessons)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -241,8 +255,8 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 
 </details>
 
-<details open>
-<summary><b>10. Reinforcement learning</b> · Learning from reward: values, policies and search. <sub>(4/4)</sub></summary>
+<details>
+<summary><b>10. Reinforcement learning</b> · Learning from reward: values, policies and search. <sub>(4 lessons)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -253,8 +267,8 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 
 </details>
 
-<details open>
-<summary><b>11. Beyond transformers</b> · Architectures that bet on something else. <sub>(3/3)</sub></summary>
+<details>
+<summary><b>11. Beyond transformers</b> · Architectures that bet on something else. <sub>(3 lessons)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -264,8 +278,8 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 
 </details>
 
-<details open>
-<summary><b>12. Production and responsibility</b> · Running models for real, and doing it responsibly. <sub>(4/4)</sub></summary>
+<details>
+<summary><b>12. Production and responsibility</b> · Running models for real, and doing it responsibly. <sub>(4 lessons)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -276,8 +290,8 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 
 </details>
 
-<details open>
-<summary><b>13. Capstones</b> · Projects that put the pieces together. <sub>(5/5)</sub></summary>
+<details>
+<summary><b>13. Capstones</b> · Projects that put the pieces together. <sub>(5 lessons)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -289,8 +303,8 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 
 </details>
 
-<details open>
-<summary><b>14. AI for Java programmers</b> · The same ideas from the JVM: calling models, RAG, tools, agents and local inference in Java. <sub>(5/5)</sub></summary>
+<details>
+<summary><b>14. AI for Java programmers</b> · The same ideas from the JVM: calling models, RAG, tools, agents and local inference in Java. <sub>(5 lessons)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -302,8 +316,8 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 
 </details>
 
-<details open>
-<summary><b>15. AI engineering day to day</b> · The decisions around a model: which one, how to teach it your facts, how to change it safely, and how to keep it running. <sub>(6/6)</sub></summary>
+<details>
+<summary><b>15. AI engineering day to day</b> · The decisions around a model: which one, how to teach it your facts, how to change it safely, and how to keep it running. <sub>(6 lessons)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -317,7 +331,10 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 <!-- course-map:end -->
 
-## How a lesson is built
+## Behind the scenes
+
+<details>
+<summary><b>How a lesson is built</b></summary>
 
 Every lesson has the same id everywhere, for example `m04_transformer/l05_build_a_gpt`, and the
 same anatomy: a hook with the piece, the idea in one sentence, intuition with small numbers, the
@@ -333,7 +350,10 @@ web/public/data/m04_transformer/…/            the data it shows, written by ex
 The animations are not videos: each one is a scene whose picture is a function of time, so you can
 pause, step and scrub it on the site, and the GIFs here are captured from the same scenes.
 
-## Built by agents, held together by a harness
+</details>
+
+<details>
+<summary><b>Built by agents, held together by a harness</b></summary>
 
 This repository was written by AI coding agents working in parallel, and it is set up so that
 agents and people can keep extending it without it drifting apart:
@@ -347,6 +367,8 @@ agents and people can keep extending it without it drifting apart:
 
 Why each of these exists is written down in [`docs/decisions/`](docs/decisions/), starting with
 [how many agents produce one consistent codebase](docs/decisions/0006-consistency-harness.md).
+
+</details>
 
 ## Contributing
 

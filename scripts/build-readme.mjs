@@ -1,15 +1,18 @@
 #!/usr/bin/env node
 // Regenerates the parts of README.md that are derived from the repository:
-// the progress line, the gallery of captured GIFs and the course map.
+// the board of module tiles, the progress line and the course map.
 //
 //   node scripts/build-readme.mjs          rewrite the regions between <!-- name:start --> and <!-- name:end -->
 //   node scripts/build-readme.mjs --check  exit 1 if README.md is out of date
 //
+// The tiles are SVG files in docs/readme/, drawn by scripts/readme_board.py. This script fails when a
+// tile no longer matches its module, and says how to draw them again.
+//
 // Sources: curriculum.json (modules, lessons, stars), the lesson pages' frontmatter (status),
-// lessons/<id>/ (code exists) and web/public/media/<id>/*.gif (captured media).
+// lessons/<id>/ (code exists).
 // The integrator runs it after merging; nobody edits those regions by hand.
 
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import {
   ROOT,
@@ -29,73 +32,85 @@ function pageStatus(lessonId) {
   return match ? match[1] : 'draft';
 }
 
-function gifsOf(lessonId) {
-  const dir = path.join(ROOT, 'web/public/media', lessonId);
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir)
-    .filter((f) => f.endsWith('.gif'))
-    .sort()
-    .map((f) => `web/public/media/${lessonId}/${f}`);
-}
-
 const lessons = allLessons().map((lesson) => {
   const status = pageStatus(lesson.id);
   const hasCode = exists(`lessons/${lesson.id}/README.md`);
   const built = status === 'ready' || status === 'reviewed';
-  return { ...lesson, status, hasCode, built, gifs: gifsOf(lesson.id) };
+  return { ...lesson, status, hasCode, built };
 });
 
 // ---------------------------------------------------------------------------- stats
 const main = lessons.filter((l) => !l.optional);
 const built = main.filter((l) => l.built).length;
-const reviewed = main.filter((l) => l.status === 'reviewed').length;
 const withCode = main.filter((l) => l.hasCode).length;
 const nice = lessons.filter((l) => l.optional && l.built).length;
-const stats =
-  `**${built} of ${main.length} lessons** have their interactive page (${reviewed} of them passed the full review loop), ` +
-  `and ${withCode} have runnable code and tests. Lessons not built yet are listed as planned.` +
-  (nice
-    ? ` ${nice} more ${nice === 1 ? 'is' : 'are'} nice to know: optional, last in their module.`
-    : '');
+const complete = built === main.length && withCode === main.length;
+const total = built + nice;
+const optional = nice ? ` ${nice} are optional, marked "nice to know".` : '';
+const stats = complete
+  ? `**${total} lessons in ${loadCurriculum().modules.length} modules**, each with its interactive page, its code and its tests.${optional} Open a module to see its lessons.`
+  : `**${built} of ${main.length} lessons** have their interactive page, and ${withCode} have runnable code and tests. Lessons not built yet are listed as planned.${optional}`;
 
-// -------------------------------------------------------------------------- gallery
-// One picture per stop of the course, in course order, so that the first screen of the README shows
-// its whole range. If one is missing, the next captured lessons fill its place.
-const PICKS = [
-  'm01_learning_from_data/l01_linear_regression',
-  'm02_neural_networks/l03_backprop',
-  'm03_text_to_numbers/l02_word_embeddings',
-  'm04_transformer/l01_attention_intuition',
-  'm04_transformer/l05_build_a_gpt',
-  'm05_llms/l04_fine_tuning_lora',
-  'm07_rag/l04_vector_search',
-  'm08_agents/l08_agent_graphs',
-  'm09_generative_media/l03_diffusion',
-  'm10_reinforcement_learning/l01_q_learning',
-  'm11_beyond_transformers/l02_text_diffusion',
-  'm13_capstones/c05_secret_word',
+// ---------------------------------------------------------------------------- board
+// Five tiles per row on a computer and two on a phone: the first tile of a row names the stage.
+const STAGES = [
+  'Start with the ideas',
+  'Meet the language model',
+  'Go wider',
+  'Build for real',
+  'Take a detour',
 ];
-const captured = lessons.filter((l) => l.built && l.gifs.length);
-const chosen = new Set(
-  [
-    ...captured.filter((l) => PICKS.includes(l.id)),
-    ...captured.filter((l) => !PICKS.includes(l.id)),
-  ].slice(0, PICKS.length),
-);
-const featured = captured.filter((l) => chosen.has(l));
-let gallery = '';
-if (featured.length) {
-  const cells = featured.map(
-    (l) =>
-      `<td width="33%" valign="top"><a href="${SITE_URL}${lessonUrlPath(l.id)}"><img src="${l.gifs[0]}" alt="${l.title}: animated capture of the interactive piece" width="100%"></a><br><sub><b>${l.title}</b><br>${l.summary}</sub></td>`,
+const DETOURS = [
+  ['routes', 'routes/', 'Pick a route, if time is short'],
+  ['tests', 'tests/', 'Final tests'],
+  ['ghost-driver', 'build/ghost-driver/', 'Ghost driver, a racing game lab'],
+  ['bank-statement', 'build/bank-statement/', 'Bank statement, an everyday project'],
+];
+const link = (file, url, alt) =>
+  `<a href="${SITE_URL}/${url}"><img src="docs/readme/${file}.svg" alt="${alt}" width="152"></a>`;
+const stage = (n) =>
+  `<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/stage-${n}-dark.svg"><img src="docs/readme/stage-${n}-light.svg" alt="${STAGES[n]}:" width="152"></picture>`;
+
+const outdated = [];
+const tiles = loadCurriculum().modules.map((module, n) => {
+  const own = lessons.filter((l) => l.module.id === module.id);
+  const label = `${module.title}, ${own.length} lessons`;
+  const file = path.join(ROOT, 'docs/readme', `${module.id}.svg`);
+  if (!existsSync(file) || !readFileSync(file, 'utf8').includes(`aria-label="${label}"`))
+    outdated.push(module.id);
+  const url = lessonUrlPath(own[0].id)
+    .replace(/^\//, '')
+    .replace(/[^/]+\/$/, '');
+  return link(module.id, url, `Module ${n}: ${label}`);
+});
+if (outdated.length || tiles.length !== 16) {
+  console.error(
+    `build-readme: the board does not match curriculum.json (${outdated.join(', ') || `${tiles.length} modules`}). Draw it again:\n` +
+      '  uv run --no-project --with fonttools --with brotli python scripts/readme_board.py\n' +
+      'A new module also needs a drawing, a color and a place on the board there and here.',
   );
-  const rows = [];
-  for (let i = 0; i < cells.length; i += 3)
-    rows.push(`<tr>\n${cells.slice(i, i + 3).join('\n')}\n</tr>`);
-  gallery = `<table>\n${rows.join('\n')}\n</table>\n\n<sub>Every animation above is a capture of a piece you can play with on the site, made with \`pnpm capture\`.</sub>`;
-} else {
-  gallery = '_Captured animations of the interactive pieces appear here as lessons are finished._';
+  process.exit(1);
 }
+const rows = [0, 1, 2, 3].map((n) => [stage(n), ...tiles.slice(n * 4, n * 4 + 4)]);
+rows.push([stage(4), ...DETOURS.map(([file, url, alt]) => link(file, url, alt))]);
+const board = [
+  '<p align="center">',
+  '<b>Learn how AI works by opening it up.</b><br>',
+  `A free course for curious people who can read a little code: ${total} lessons you can play with.`,
+  '</p>',
+  '',
+  '<p align="center">',
+  `<a href="${SITE_URL}/"><b>Open&nbsp;the&nbsp;course</b></a> &nbsp;·&nbsp;`,
+  '<a href="#quick-start"><b>Run&nbsp;the&nbsp;code</b></a> &nbsp;·&nbsp;',
+  `<a href="#the-course"><b>All&nbsp;${total}&nbsp;lessons</b></a>`,
+  '</p>',
+  '',
+  `<p align="center">New here? Start with 0. In a hurry? <a href="${SITE_URL}/routes/">Pick&nbsp;a&nbsp;route</a>.</p>`,
+  '',
+  '<p align="center">',
+  ...rows.flat(),
+  '</p>',
+].join('\n');
 
 // ----------------------------------------------------------------------- course map
 const mark = (l) => (l.built ? '●' : l.hasCode || l.status ? '◐' : '○');
@@ -117,12 +132,12 @@ const sections = loadCurriculum().modules.map((module) => {
       return `| ${mark(l)} | ${title} | ${l.summary} | ${page} | ${code} |`;
     });
   const number = Number(module.id.slice(1, 3));
-  // Optional lessons are listed, but a module is complete without them.
-  const main = lessons.filter((l) => l.module.id === module.id && !l.optional);
-  const done = main.filter((l) => l.built).length;
+  const own = lessons.filter((l) => l.module.id === module.id);
+  const done = own.filter((l) => l.built).length;
+  const count = done === own.length ? `${done} lessons` : `${done} of ${own.length} lessons`;
   return [
-    `<details${done ? ' open' : ''}>`,
-    `<summary><b>${number}. ${module.title}</b> · ${module.summary} <sub>(${done}/${main.length})</sub></summary>`,
+    '<details>',
+    `<summary><b>${number}. ${module.title}</b> · ${module.summary} <sub>(${count})</sub></summary>`,
     '',
     '|  | Lesson | You will understand | Page | Code |',
     '| --- | --- | --- | --- | --- |',
@@ -131,13 +146,14 @@ const sections = loadCurriculum().modules.map((module) => {
     '</details>',
   ].join('\n');
 });
-const courseMap = `● built  ◐ in progress  ○ planned  ★ has a star piece (captured as an animation)\n\n${sections.join('\n\n')}`;
+const legend = `${complete ? '' : '● built  ◐ in progress  ○ planned  '}★ has an animation you can also watch in the lesson's README`;
+const courseMap = `${legend}\n\n${sections.join('\n\n')}`;
 
 // ------------------------------------------------------------------------------ write
 const file = path.join(ROOT, 'README.md');
 const original = readFileSync(file, 'utf8');
 let text = original;
-for (const [name, content] of Object.entries({ stats, gallery, 'course-map': courseMap })) {
+for (const [name, content] of Object.entries({ board, stats, 'course-map': courseMap })) {
   const pattern = new RegExp(`(<!-- ${name}:start -->)[\\s\\S]*?(<!-- ${name}:end -->)`);
   if (!pattern.test(text)) {
     console.error(
@@ -158,5 +174,5 @@ if (process.argv.includes('--check')) {
 }
 if (text !== original) writeFileSync(file, text);
 console.log(
-  `README.md: ${built}/${main.length} lessons built, ${withCode} with code, ${featured.length} GIF(s) in the gallery${text === original ? ' (unchanged)' : ''}.`,
+  `README.md: ${built}/${main.length} lessons built, ${withCode} with code, ${tiles.length} module tiles${text === original ? ' (unchanged)' : ''}.`,
 );
