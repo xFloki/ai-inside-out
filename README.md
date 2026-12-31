@@ -22,31 +22,31 @@ A free course for curious people who can read a little code: 98 lessons you can 
 <p align="center">New here? Start with 0. In a hurry? <a href="https://xfloki.github.io/ai-inside-out/routes/">Pick&nbsp;a&nbsp;route</a>.</p>
 
 <p align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/stage-0-dark.svg"><img src="docs/readme/stage-0-light.svg" alt="Start with the ideas:" width="160"></picture>
-<a href="https://xfloki.github.io/ai-inside-out/start-here/"><img src="docs/readme/m00_start_here.svg" alt="Module 0: Start here, 4 lessons" width="160"></a>
-<a href="https://xfloki.github.io/ai-inside-out/learning-from-data/"><img src="docs/readme/m01_learning_from_data.svg" alt="Module 1: Learning from data, 5 lessons" width="160"></a>
-<a href="https://xfloki.github.io/ai-inside-out/neural-networks/"><img src="docs/readme/m02_neural_networks.svg" alt="Module 2: Neural networks, 6 lessons" width="160"></a>
-<a href="https://xfloki.github.io/ai-inside-out/text-to-numbers/"><img src="docs/readme/m03_text_to_numbers.svg" alt="Module 3: Text to numbers, 4 lessons" width="160"></a>
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/stage-1-dark.svg"><img src="docs/readme/stage-1-light.svg" alt="Meet the language model:" width="160"></picture>
-<a href="https://xfloki.github.io/ai-inside-out/transformer/"><img src="docs/readme/m04_transformer.svg" alt="Module 4: The transformer, 9 lessons" width="160"></a>
-<a href="https://xfloki.github.io/ai-inside-out/llms/"><img src="docs/readme/m05_llms.svg" alt="Module 5: Large language models, 10 lessons" width="160"></a>
-<a href="https://xfloki.github.io/ai-inside-out/working-with-llms/"><img src="docs/readme/m06_working_with_llms.svg" alt="Module 6: Working with LLMs, 6 lessons" width="160"></a>
-<a href="https://xfloki.github.io/ai-inside-out/rag/"><img src="docs/readme/m07_rag.svg" alt="Module 7: Retrieval-augmented generation, 10 lessons" width="160"></a>
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/stage-2-dark.svg"><img src="docs/readme/stage-2-light.svg" alt="Go wider:" width="160"></picture>
-<a href="https://xfloki.github.io/ai-inside-out/agents/"><img src="docs/readme/m08_agents.svg" alt="Module 8: Agents, 10 lessons" width="160"></a>
-<a href="https://xfloki.github.io/ai-inside-out/generative-media/"><img src="docs/readme/m09_generative_media.svg" alt="Module 9: Generative media, 7 lessons" width="160"></a>
-<a href="https://xfloki.github.io/ai-inside-out/reinforcement-learning/"><img src="docs/readme/m10_reinforcement_learning.svg" alt="Module 10: Reinforcement learning, 4 lessons" width="160"></a>
-<a href="https://xfloki.github.io/ai-inside-out/beyond-transformers/"><img src="docs/readme/m11_beyond_transformers.svg" alt="Module 11: Beyond transformers, 3 lessons" width="160"></a>
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/stage-3-dark.svg"><img src="docs/readme/stage-3-light.svg" alt="Build for real:" width="160"></picture>
-<a href="https://xfloki.github.io/ai-inside-out/production-and-responsibility/"><img src="docs/readme/m12_production_and_responsibility.svg" alt="Module 12: Production and responsibility, 4 lessons" width="160"></a>
-<a href="https://xfloki.github.io/ai-inside-out/capstones/"><img src="docs/readme/m13_capstones.svg" alt="Module 13: Capstones, 5 lessons" width="160"></a>
-<a href="https://xfloki.github.io/ai-inside-out/java-ai/"><img src="docs/readme/m14_java_ai.svg" alt="Module 14: AI for Java programmers, 5 lessons" width="160"></a>
-<a href="https://xfloki.github.io/ai-inside-out/ai-engineering/"><img src="docs/readme/m15_ai_engineering.svg" alt="Module 15: AI engineering day to day, 6 lessons" width="160"></a>
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/stage-4-dark.svg"><img src="docs/readme/stage-4-light.svg" alt="Take a detour:" width="160"></picture>
-<a href="https://xfloki.github.io/ai-inside-out/routes/"><img src="docs/readme/routes.svg" alt="Pick a route, if time is short" width="160"></a>
-<a href="https://xfloki.github.io/ai-inside-out/tests/"><img src="docs/readme/tests.svg" alt="Final tests" width="160"></a>
-<a href="https://xfloki.github.io/ai-inside-out/build/ghost-driver/"><img src="docs/readme/ghost-driver.svg" alt="Ghost driver, a racing game lab" width="160"></a>
-<a href="https://xfloki.github.io/ai-inside-out/build/bank-statement/"><img src="docs/readme/bank-statement.svg" alt="Bank statement, an everyday project" width="160"></a>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/stage-0-dark.svg"><img src="docs/readme/stage-0-light.svg" alt="Start with the ideas:" width="152"></picture>
+<a href="https://xfloki.github.io/ai-inside-out/start-here/"><img src="docs/readme/m00_start_here.svg" alt="Module 0: Start here, 4 lessons" width="152"></a>
+<a href="https://xfloki.github.io/ai-inside-out/learning-from-data/"><img src="docs/readme/m01_learning_from_data.svg" alt="Module 1: Learning from data, 5 lessons" width="152"></a>
+<a href="https://xfloki.github.io/ai-inside-out/neural-networks/"><img src="docs/readme/m02_neural_networks.svg" alt="Module 2: Neural networks, 6 lessons" width="152"></a>
+<a href="https://xfloki.github.io/ai-inside-out/text-to-numbers/"><img src="docs/readme/m03_text_to_numbers.svg" alt="Module 3: Text to numbers, 4 lessons" width="152"></a>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/stage-1-dark.svg"><img src="docs/readme/stage-1-light.svg" alt="Meet the language model:" width="152"></picture>
+<a href="https://xfloki.github.io/ai-inside-out/transformer/"><img src="docs/readme/m04_transformer.svg" alt="Module 4: The transformer, 9 lessons" width="152"></a>
+<a href="https://xfloki.github.io/ai-inside-out/llms/"><img src="docs/readme/m05_llms.svg" alt="Module 5: Large language models, 10 lessons" width="152"></a>
+<a href="https://xfloki.github.io/ai-inside-out/working-with-llms/"><img src="docs/readme/m06_working_with_llms.svg" alt="Module 6: Working with LLMs, 6 lessons" width="152"></a>
+<a href="https://xfloki.github.io/ai-inside-out/rag/"><img src="docs/readme/m07_rag.svg" alt="Module 7: Retrieval-augmented generation, 10 lessons" width="152"></a>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/stage-2-dark.svg"><img src="docs/readme/stage-2-light.svg" alt="Go wider:" width="152"></picture>
+<a href="https://xfloki.github.io/ai-inside-out/agents/"><img src="docs/readme/m08_agents.svg" alt="Module 8: Agents, 10 lessons" width="152"></a>
+<a href="https://xfloki.github.io/ai-inside-out/generative-media/"><img src="docs/readme/m09_generative_media.svg" alt="Module 9: Generative media, 7 lessons" width="152"></a>
+<a href="https://xfloki.github.io/ai-inside-out/reinforcement-learning/"><img src="docs/readme/m10_reinforcement_learning.svg" alt="Module 10: Reinforcement learning, 4 lessons" width="152"></a>
+<a href="https://xfloki.github.io/ai-inside-out/beyond-transformers/"><img src="docs/readme/m11_beyond_transformers.svg" alt="Module 11: Beyond transformers, 3 lessons" width="152"></a>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/stage-3-dark.svg"><img src="docs/readme/stage-3-light.svg" alt="Build for real:" width="152"></picture>
+<a href="https://xfloki.github.io/ai-inside-out/production-and-responsibility/"><img src="docs/readme/m12_production_and_responsibility.svg" alt="Module 12: Production and responsibility, 4 lessons" width="152"></a>
+<a href="https://xfloki.github.io/ai-inside-out/capstones/"><img src="docs/readme/m13_capstones.svg" alt="Module 13: Capstones, 5 lessons" width="152"></a>
+<a href="https://xfloki.github.io/ai-inside-out/java-ai/"><img src="docs/readme/m14_java_ai.svg" alt="Module 14: AI for Java programmers, 5 lessons" width="152"></a>
+<a href="https://xfloki.github.io/ai-inside-out/ai-engineering/"><img src="docs/readme/m15_ai_engineering.svg" alt="Module 15: AI engineering day to day, 6 lessons" width="152"></a>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/stage-4-dark.svg"><img src="docs/readme/stage-4-light.svg" alt="Take a detour:" width="152"></picture>
+<a href="https://xfloki.github.io/ai-inside-out/routes/"><img src="docs/readme/routes.svg" alt="Pick a route, if time is short" width="152"></a>
+<a href="https://xfloki.github.io/ai-inside-out/tests/"><img src="docs/readme/tests.svg" alt="Final tests" width="152"></a>
+<a href="https://xfloki.github.io/ai-inside-out/build/ghost-driver/"><img src="docs/readme/ghost-driver.svg" alt="Ghost driver, a racing game lab" width="152"></a>
+<a href="https://xfloki.github.io/ai-inside-out/build/bank-statement/"><img src="docs/readme/bank-statement.svg" alt="Bank statement, an everyday project" width="152"></a>
 </p>
 <!-- board:end -->
 

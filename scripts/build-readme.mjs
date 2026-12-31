@@ -67,9 +67,9 @@ const DETOURS = [
   ['bank-statement', 'build/bank-statement/', 'Bank statement, an everyday project'],
 ];
 const link = (file, url, alt) =>
-  `<a href="${SITE_URL}/${url}"><img src="docs/readme/${file}.svg" alt="${alt}" width="160"></a>`;
+  `<a href="${SITE_URL}/${url}"><img src="docs/readme/${file}.svg" alt="${alt}" width="152"></a>`;
 const stage = (n) =>
-  `<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/stage-${n}-dark.svg"><img src="docs/readme/stage-${n}-light.svg" alt="${STAGES[n]}:" width="160"></picture>`;
+  `<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/stage-${n}-dark.svg"><img src="docs/readme/stage-${n}-light.svg" alt="${STAGES[n]}:" width="152"></picture>`;
 
 const outdated = [];
 const tiles = loadCurriculum().modules.map((module, n) => {
