@@ -10,10 +10,11 @@
 
   Sequential by default (more ink for more value, towards `max`); `diverging`
   draws negative values with the cool sign color and positive ones with the warm one.
-  Non-finite values stay empty.
+  Non-finite values stay empty. `describe` adds a tooltip for the cell under the pointer.
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
+  import Tooltip from './chart/Tooltip.svelte';
   import { kindVar, type ColorKind } from './kinds';
   import { onThemeChange } from './canvas';
 
@@ -30,13 +31,37 @@
     diverging?: boolean;
     /** What the map shows, for screen readers. */
     label: string;
+    /** Text for the cell under the pointer. Without it there is no tooltip. */
+    describe?: (row: number, col: number, value: number) => string;
   }
 
-  let { values, rows, cols, kind = 'vector', max, diverging = false, label }: Props = $props();
+  let {
+    values,
+    rows,
+    cols,
+    kind = 'vector',
+    max,
+    diverging = false,
+    label,
+    describe,
+  }: Props = $props();
 
   let canvas = $state<HTMLCanvasElement | null>(null);
   let probe = $state<HTMLSpanElement | null>(null);
   let theme = $state(0);
+  let width = $state(0);
+  let hover = $state<{ x: number; y: number; text: string } | null>(null);
+
+  function point(event: PointerEvent) {
+    if (!describe || !canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    const row = Math.min(rows - 1, Math.max(0, Math.floor((y / rect.height) * rows)));
+    const col = Math.min(cols - 1, Math.max(0, Math.floor((x / rect.width) * cols)));
+    const value = values[row * cols + col];
+    hover = Number.isFinite(value) ? { x, y, text: describe(row, col, value) } : null;
+  }
 
   // Tokens change with the page theme; read them again when it flips.
   onMount(() => onThemeChange(() => theme++));
@@ -87,16 +112,31 @@
   <span style:color="var(--c-neg)"></span>
   <span style:color="var(--c-pos)"></span>
 </span>
-<canvas
-  bind:this={canvas}
-  width={cols}
-  height={rows}
-  style:aspect-ratio={`${cols} / ${rows}`}
-  role="img"
-  aria-label={label}
-></canvas>
+<div
+  class="map"
+  role="presentation"
+  bind:clientWidth={width}
+  onpointermove={point}
+  onpointerleave={() => (hover = null)}
+>
+  <canvas
+    bind:this={canvas}
+    width={cols}
+    height={rows}
+    style:aspect-ratio={`${cols} / ${rows}`}
+    role="img"
+    aria-label={label}
+  ></canvas>
+  {#if hover}
+    <Tooltip x={hover.x} y={hover.y} visible bound={width}>{hover.text}</Tooltip>
+  {/if}
+</div>
 
 <style>
+  .map {
+    position: relative;
+    width: 100%;
+  }
   .probe {
     display: none;
   }

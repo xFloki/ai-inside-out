@@ -1,6 +1,6 @@
 # 0005. Path ownership per block and a single integration trunk
 
-Status: accepted · Date: 2026-12-29 · Decided by: FH with the coordinator
+Status: superseded by [0010](0010-main-is-the-trunk.md) · Date: 2026-12-29 · Decided by: FH with the coordinator
 
 ## Context
 

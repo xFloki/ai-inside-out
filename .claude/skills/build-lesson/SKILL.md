@@ -16,9 +16,9 @@ Read first, once per session: `AGENTS.md`, `docs/CONVENTIONS.md`, `docs/WRITING.
 ## 0. Start clean
 
 ```bash
-git fetch origin claude/project-thread-dj56k0 && git merge --no-edit FETCH_HEAD   # take the trunk
-pnpm run setup                                                                    # once per checkout
-pnpm new:lesson --list Bxx                                                        # your lessons
+git fetch origin main && git switch -c feat/<name> origin/main   # a new branch, named after the work
+pnpm run setup                                                   # once per checkout
+pnpm new:lesson --list Bxx                                       # your lessons
 ```
 
 Create `docs/status/<block>.md` from the template in `docs/status/README.md` if it does not exist.
@@ -66,7 +66,7 @@ pnpm check:lesson <lessonId> --fast
 
 Compute the numbers for the "Intuition" example now and keep them; the page must match the code.
 
-If the web kit is not on the trunk yet, stop here, commit, push, and start step 3 of your next
+If the web kit is not on `main` yet, stop here, commit, push, and start step 3 of your next
 lesson. Come back when `docs/DESIGN.md` and the reference lesson exist.
 
 ## 4. The piece
@@ -155,9 +155,12 @@ gaps" in your status file.
 ```bash
 pnpm check:lesson <lessonId> --block Bxx
 git add -A && git commit -m "feat(Bxx): <lesson title>"
-git fetch origin claude/project-thread-dj56k0 && git merge --no-edit FETCH_HEAD
+git fetch origin main && git merge --no-edit origin/main
 git push -u origin HEAD
 ```
+
+Then open a pull request to `main`. It can be merged once its check "pnpm check" passes. Never push
+to `main` itself.
 
 Update your status file (the lesson's row, decisions, kit candidates, known gaps) in the same
 commit. Then start the next lesson at step 1.

@@ -1,15 +1,13 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import type { SteppingTimeline as SteppingTimelineClass } from './stepping.svelte';
 
-// Vitest runs without the Svelte compiler: `$state(x)` is a plain call, and the kit's index, which
-// also exports components, is replaced by the one class that is needed here.
+// Vitest runs without the Svelte compiler, so `$state(x)` is a plain call: give it the value back.
 let SteppingTimeline: typeof SteppingTimelineClass;
 
 beforeAll(async () => {
   vi.stubGlobal('$state', <T>(value: T) => value);
   vi.stubGlobal('requestAnimationFrame', () => 1);
   vi.stubGlobal('cancelAnimationFrame', () => {});
-  vi.doMock('@kit', () => import('@kit/timeline.svelte'));
   ({ SteppingTimeline } = await import('./stepping.svelte'));
 });
 

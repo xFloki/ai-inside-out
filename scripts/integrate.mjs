@@ -12,6 +12,9 @@
 // scopes), and refuses the branch if the merge conflicts, touches files outside the block's
 // paths, or leaves the lesson doctor with errors. Refused branches are reported and left alone.
 // Only the integrator runs this, on the trunk branch, with a clean working tree.
+//
+// This is how the first version was built (docs/decisions/0005). Since then the trunk is `main`, and
+// changes arrive as pull requests (docs/decisions/0010).
 
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';

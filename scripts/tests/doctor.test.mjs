@@ -78,16 +78,17 @@ ${extra}
 `;
 };
 
+const texts = { summary: 'What.', code: 'A function.', piece: 'A button.' };
 const files = () => ({
   'curriculum.json': JSON.stringify({
     modules: [
       {
         id: 'm01_basics',
         title: 'Basics',
-        summary: '',
+        summary: 'Why.',
         lessons: [
-          { id: ID, title: 'First lesson', order: 1, block: 'B01', star: true, summary: '' },
-          { id: OTHER, title: 'Second lesson', order: 2, block: 'B02', star: false, summary: '' },
+          { id: ID, title: 'First lesson', order: 1, block: 'B01', star: 1, ...texts },
+          { id: OTHER, title: 'Second lesson', order: 2, block: 'B02', star: 0, ...texts },
         ],
       },
     ],
@@ -350,14 +351,6 @@ test('optional: a section that is too long', () =>
   expectError('optional', { [PAGE]: page({ extra: optional(320) }) }));
 test('optional: too many sections', () =>
   expectError('optional', { [PAGE]: page({ extra: optional(20).repeat(3) }) }));
-test('curriculum-sync: optional in only one of the two maps', () =>
-  expectError(
-    'curriculum-sync',
-    {
-      'web/src/data/curriculum.ts': `const OPTIONAL = new Set<string>(['${OTHER}']);\nmod('m01_basics', 'Basics', '', [\n['${ID.split('/')[1]}', 'First lesson', 'B01'],\n['${OTHER.split('/')[1]}', 'Second lesson', 'B02'],\n]);\n`,
-    },
-    { mentions: /optional in only one/ },
-  ));
 test('lesson-links: unknown lesson id in the text', () =>
   expectError('lesson-links', { [PAGE]: page({ extra: 'See m07_rag/l09_nope for more.' }) }));
 test('base-path: hard-coded link in the page', () =>
@@ -463,17 +456,50 @@ test('--files maps paths to lessons and ignores the rest', () => {
 });
 
 // --- repository
-test('curriculum-sync: curriculum.ts disagrees', () => {
-  const ts = `export const curriculum = [mod('m01_basics', 'Basics', 't', [\n  [\n    'l01_first',\n    'First lesson',\n    'B03',\n    1, 'u', 'c', 'p'],\n  ['l02_second', "Second's lesson", 'B02', 0, 'u', 'c', 'p'],\n])];\n`;
+const courseMap = (change) => {
+  const map = JSON.parse(files()['curriculum.json']);
+  change(map.modules[0].lessons, map);
+  return { 'curriculum.json': JSON.stringify(map, null, 2) };
+};
+test('curriculum: the same id twice', () =>
   expectError(
-    'curriculum-sync',
-    { 'web/src/data/curriculum.ts': ts },
-    { mentions: /belongs to block B03 here but to B01/ },
-  );
-});
-test('curriculum-sync: agreeing files pass', () => {
-  const ts = `mod('m01_basics', 'Basics', 't', [['l01_first', 'First lesson', 'B01', 1], ['l02_second', 'Second lesson', 'B02', 0]])`;
-  expectClean({ 'web/src/data/curriculum.ts': ts });
+    'curriculum',
+    courseMap((_, map) => map.modules.push({ ...map.modules[0], lessons: [] })),
+    { mentions: /m01_basics: this id appears twice/ },
+  ));
+test('curriculum: a lesson in the wrong module', () =>
+  expectError(
+    'curriculum',
+    courseMap((lessons) => (lessons[1].id = 'm02_other/l02_second')),
+    { mentions: /not a lesson id of m01_basics/ },
+  ));
+test('curriculum: an unknown star value', () =>
+  expectError(
+    'curriculum',
+    courseMap((lessons) => (lessons[1].star = true)),
+    { mentions: /curriculum\.json:\d+\n.*"star" is true/ },
+  ));
+test('curriculum: a lesson without its texts', () =>
+  expectError(
+    'curriculum',
+    courseMap((lessons) => {
+      delete lessons[0].piece;
+      lessons[0].code = '';
+    }),
+    { mentions: /no text in "code", "piece"/ },
+  ));
+test('curriculum: lessons out of order', () =>
+  expectError(
+    'curriculum',
+    courseMap((lessons) => lessons.reverse()),
+    { mentions: /"order" is 2, but it is lesson 1/ },
+  ));
+test('curriculum: lesson data copied into curriculum.ts', () => {
+  const site = (code) => ({ 'web/src/data/curriculum.ts': `/** "${ID}". */\n${code}\n` });
+  expectClean(site("import map from '../../../curriculum.json';"));
+  expectError('curriculum', site(`const OPTIONAL = new Set(['${OTHER}']);`), {
+    mentions: /curriculum\.ts:2\n.*a second copy again/,
+  });
 });
 
 // --- ownership
@@ -565,6 +591,25 @@ test('ownership: changes inside the block pass, outside fail, declared fixes war
   }
 });
 
+test('ownership: compares with origin/main unless --base says otherwise', () => {
+  const { root, git } = gitRepo();
+  try {
+    writeFileSync(path.join(root, 'curriculum.json'), files()['curriculum.json'] + '\n');
+    git('commit', '-q', '-a', '-m', 'feat(B01): sneaky');
+    let result = doctor(root, '--block', 'B01');
+    assert.equal(result.status, 0, result.output);
+    assert.match(result.output, /warning\s+\[ownership\]/);
+    assert.match(result.output, /git fetch origin main/);
+
+    git('update-ref', 'refs/remotes/origin/main', 'trunk');
+    result = doctor(root, '--block', 'B01');
+    assert.equal(result.status, 1, result.output);
+    assert.match(result.output, /error\s+\[ownership\] curriculum\.json/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 // ------------------------------------------------------------------ Java lessons
 const JAVA_ID = 'm02_java/l01_hello';
 const JAVA_DIR = `lessons/${JAVA_ID}`;
@@ -575,16 +620,16 @@ const javaLesson = (overrides = {}) => {
   curriculum.modules.push({
     id: 'm02_java',
     title: 'Java',
-    summary: '',
+    summary: 'Why.',
     lessons: [
       {
         id: JAVA_ID,
         title: 'Hello',
         order: 1,
         block: 'B03',
-        star: false,
+        star: 0,
         language: 'java',
-        summary: '',
+        ...texts,
       },
     ],
   });

@@ -26,7 +26,7 @@ const { id } = Astro.props;
 const lesson = findLesson(id);
 if (!lesson) {
   throw new Error(
-    `<LessonLink id="${id}">: there is no such lesson in src/data/curriculum.ts. ` +
+    `<LessonLink id="${id}">: there is no such lesson in curriculum.json. ` +
       'List the ids with `pnpm new:lesson --list`.',
   );
 }
