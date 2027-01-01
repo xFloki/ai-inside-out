@@ -1,11 +1,11 @@
 <!-- The whole road from above, with the sheep and the cars. -->
 <script lang="ts">
-  import type { Sheep } from './game';
+  import type { Look, Sheep } from './game';
   import { HALF, ROAD } from './track';
 
   interface Props {
     sheep: readonly Sheep[];
-    dots: { x: number; y: number; look: 'you' | 'ghost' | 'rival' }[];
+    dots: { x: number; y: number; look: Look }[];
   }
   let { sheep, dots }: Props = $props();
 
