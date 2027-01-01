@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from lessons.common.browser_rng import BrowserRng
 from lessons.common.export import write_json
 from lessons.common.seeds import make_rng, seed_everything
 from lessons.m10_reinforcement_learning.l01_q_learning.gridworld import (
@@ -36,21 +37,6 @@ SETTINGS = (
     ("always random", 1.0, False),
     ("random at first, then less and less", 1.0, True),
 )
-
-
-class BrowserRng:
-    """The page's random numbers (mulberry32), so page and Python play the very same games."""
-
-    def __init__(self, seed: int) -> None:
-        self.state = seed & 0xFFFFFFFF
-
-    def random(self) -> float:
-        mask = 0xFFFFFFFF
-        self.state = (self.state + 0x6D2B79F5) & mask
-        t = self.state
-        t = ((t ^ (t >> 15)) * (t | 1)) & mask
-        t ^= (t + ((t ^ (t >> 7)) * (t | 61))) & mask
-        return ((t ^ (t >> 14)) & mask) / 4294967296
 
 
 def star_run() -> dict:

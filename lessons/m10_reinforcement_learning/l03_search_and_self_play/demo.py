@@ -5,10 +5,10 @@ uv run python -m lessons.m10_reinforcement_learning.l03_search_and_self_play.dem
 
 from __future__ import annotations
 
+from lessons.common.browser_rng import BrowserRng
 from lessons.m10_reinforcement_learning.l03_search_and_self_play.export import (
     SEED,
     TRAP,
-    BrowserRng,
 )
 from lessons.m10_reinforcement_learning.l03_search_and_self_play.mcts import (
     Node,

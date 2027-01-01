@@ -5,7 +5,7 @@ uv run python -m lessons.m10_reinforcement_learning.l01_q_learning.demo
 
 from __future__ import annotations
 
-from lessons.m10_reinforcement_learning.l01_q_learning.export import BrowserRng
+from lessons.common.browser_rng import BrowserRng
 from lessons.m10_reinforcement_learning.l01_q_learning.gridworld import Gridworld
 from lessons.m10_reinforcement_learning.l01_q_learning.q_learning import greedy_path, train
 
