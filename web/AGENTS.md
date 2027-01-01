@@ -16,7 +16,7 @@ site with MDX lesson pages and Svelte 5 islands. It is a map; the rules live nex
 | `src/build/`                                     | Exercises you program step by step; see its README                               | shared (FW)              |
 | `src/lib/core/`                                  | Paths, data loading, formatting, math, seeded randomness                         | shared (FW)              |
 | `src/styles/tokens.css`                          | The design tokens. The only source of color, space and type                      | shared (FW)              |
-| `src/data/curriculum.ts`, `src/data/glossary.ts` | Course map and glossary                                                          | shared (FW)              |
+| `src/data/curriculum.ts`, `src/data/glossary.ts` | Course map (types over `curriculum.json`) and glossary                           | shared (FW)              |
 | `src/layouts/`, `src/pages/`, `src/components/`  | Page shells and routes                                                           | shared (FW)              |
 | `scripts/`                                       | `verify.mjs`, `capture.mjs`, `shot.mjs`                                          | shared (FW)              |
 

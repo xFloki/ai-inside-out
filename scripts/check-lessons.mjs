@@ -158,8 +158,8 @@ const HYPE =
   /\b(revolutionary|game-?chang(?:er|ing)|mind-?blowing|magical(?:ly)?|obviously|trivially|seamless(?:ly)?|supercharge[sd]?|unleash(?:es|ed)?|cutting-edge|blazing(?:ly)?|delve[sd]?|effortless(?:ly)?)\b/gi;
 
 const RULES = {
-  'curriculum-sync':
-    'curriculum.json and web/src/data/curriculum.ts list the same lessons and blocks',
+  curriculum:
+    'curriculum.json, the only copy of the course map, is complete: unique ids, texts, order, star 0 to 2',
   'unknown-lesson': 'every lesson folder and page is a lesson id from curriculum.json',
   'python-structure': 'a lesson folder has __init__.py, README.md and at least one test_*.py',
   'java-structure':
@@ -523,83 +523,69 @@ function checkProse(id, file, prose, firstLine = 1) {
 
 // -------------------------------------------------------------------- global rules
 
-function checkCurriculumSync() {
-  const file = 'web/src/data/curriculum.ts';
-  if (!exists(file)) return;
+/** curriculum.json is the only copy of the course map, so what it says must be complete and consistent. */
+function checkCurriculum() {
+  const file = 'curriculum.json';
   const text = read(file);
-  const seen = new Map();
-  let currentModule = null;
-  const token =
-    /mod\(\s*'(m\d{2}_[a-z0-9_]+)'|\[\s*'([lc]\d{2}_[a-z0-9_]+)',\s*(?:'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"),\s*'([A-Z][A-Z0-9]+)'/g;
-  for (const match of text.matchAll(token)) {
-    if (match[1]) currentModule = match[1];
-    else if (currentModule)
-      seen.set(`${currentModule}/${match[2]}`, {
-        block: match[3],
-        line: lineAt(text, match.index),
-      });
+  const problem = (id, message, fix) => {
+    const at = text.indexOf(`"id": "${id}"`);
+    error('curriculum', null, file, at < 0 ? null : lineAt(text, at), `${id}: ${message}`, fix);
+  };
+  const needText = (entry, keys) => {
+    const missing = keys.filter((key) => typeof entry[key] !== 'string' || !entry[key].trim());
+    if (missing.length)
+      problem(
+        entry.id,
+        `no text in ${missing.map((key) => `"${key}"`).join(', ')}.`,
+        'The README and the site show these texts. Copy the fields of a neighbor and fill them in.',
+      );
+  };
+  const seen = new Set();
+  const once = (id) => {
+    if (seen.has(id)) problem(id, 'this id appears twice.', 'Every id is used once: rename one.');
+    seen.add(id);
+  };
+  for (const module of curriculum.modules) {
+    once(module.id);
+    needText(module, ['title', 'summary']);
+    module.lessons.forEach((lesson, i) => {
+      once(lesson.id);
+      needText(lesson, ['title', 'block', 'summary', 'code', 'piece']);
+      if (!LESSON_ID.test(lesson.id) || !lesson.id.startsWith(`${module.id}/`))
+        problem(
+          lesson.id,
+          `not a lesson id of ${module.id}.`,
+          `Lesson ids have the form ${module.id}/l01_name.`,
+        );
+      if (![0, 1, 2].includes(lesson.star))
+        problem(
+          lesson.id,
+          `"star" is ${JSON.stringify(lesson.star)}.`,
+          'Use 0 for a regular piece, 1 for a star piece and 2 for the flagship.',
+        );
+      if (lesson.order !== i + 1)
+        problem(
+          lesson.id,
+          `"order" is ${lesson.order}, but it is lesson ${i + 1} of its module.`,
+          'Lessons are listed in learning order. To move one, use scripts/reorder-lessons.mjs.',
+        );
+    });
   }
-  if (seen.size === 0) {
-    warn(
-      'curriculum-sync',
+
+  // The site's module only adds types and lookups. Comments there may name a lesson.
+  const site = 'web/src/data/curriculum.ts';
+  if (!exists(site)) return;
+  const code = read(site).replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, ' '));
+  const copied = /['"`](?:m\d{2}_[a-z0-9_]+\/)?[lc]\d{2}_[a-z0-9_]+['"`]/.exec(code);
+  if (copied)
+    error(
+      'curriculum',
       null,
-      file,
-      1,
-      'Could not read any lesson from curriculum.ts, so it was not compared with curriculum.json.',
-      'If the format of curriculum.ts changed, update checkCurriculumSync() in scripts/check-lessons.mjs.',
+      site,
+      lineAt(code, copied.index),
+      `Names the lesson ${copied[0]}: the course map has a second copy again.`,
+      'Lesson data lives only in curriculum.json. Add a field there and read it here.',
     );
-    return;
-  }
-  const optionalIds = new Set(
-    [
-      ...(/const OPTIONAL = new Set<string>\(\[([\s\S]*?)\]\)/.exec(text)?.[1] ?? '').matchAll(
-        /'([^']+)'/g,
-      ),
-    ].map((match) => match[1]),
-  );
-  for (const id of new Set([...optionalIds, ...lessonsById.keys()])) {
-    if (optionalIds.has(id) !== Boolean(lessonsById.get(id)?.optional))
-      error(
-        'curriculum-sync',
-        null,
-        file,
-        null,
-        `${id} is optional in only one of curriculum.json and curriculum.ts.`,
-        'An optional lesson has "optional": true in curriculum.json and its id in OPTIONAL in curriculum.ts.',
-      );
-  }
-  for (const [id, lesson] of lessonsById) {
-    const other = seen.get(id);
-    if (!other)
-      error(
-        'curriculum-sync',
-        null,
-        file,
-        1,
-        `${id} is in curriculum.json but not in curriculum.ts.`,
-        'Add it to curriculum.ts, or remove it from curriculum.json if the course map changed. The two files must agree.',
-      );
-    else if (other.block !== lesson.block)
-      error(
-        'curriculum-sync',
-        null,
-        file,
-        other.line,
-        `${id} belongs to block ${other.block} here but to ${lesson.block} in curriculum.json.`,
-        'Make the two files agree (docs/PLAN.md section 8 is the source).',
-      );
-  }
-  for (const [id, other] of seen) {
-    if (!lessonsById.has(id))
-      error(
-        'curriculum-sync',
-        null,
-        file,
-        other.line,
-        `${id} is in curriculum.ts but not in curriculum.json.`,
-        'Add it to curriculum.json at the repo root (owner: integrator).',
-      );
-  }
 }
 
 function checkStrayFolders() {
@@ -1902,7 +1888,7 @@ const discovered = discoverLessons();
 const targets = options.lessons.length ? options.lessons : discovered;
 
 if (options.lessons.length === 0) {
-  checkCurriculumSync();
+  checkCurriculum();
   checkStrayFolders();
 }
 

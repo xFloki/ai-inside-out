@@ -10,8 +10,7 @@
 //     "sentences": [{ "file": "…", "from": "of lesson 4,", "to": "of lesson 5," }] }
 //
 // The second lesson of the list becomes l02, and so on. That changes the folders (git mv), the ids in
-// every tracked text file, the course map (curriculum.json, web/src/data/curriculum.ts), `order` in
-// the front matter, and "lesson N" at the top of the READMEs. All ids change in one pass, so
+// every tracked text file, the course map (curriculum.json), `order` in the front matter, and "lesson N" at the top of the READMEs. All ids change in one pass, so
 // l02 -> l03 never chains into l03 -> l04. Page addresses stay: they never contained the number.
 //
 // It stops with an error when the list does not fit the repository (for example because it has
@@ -128,28 +127,6 @@ edit('curriculum.json', (text) => {
     lessons.forEach((lesson, i) => (lesson.order = i + 1));
   }
   return `${JSON.stringify(next, null, 2)}\n`;
-});
-edit('web/src/data/curriculum.ts', (text) => {
-  for (const [moduleId, order] of Object.entries(plan.modules)) {
-    const names = order.map((name) => byName.get(name) ?? name);
-    const start = text.search(new RegExp(`'${moduleId}'`));
-    // One row per lesson: ['l02_chunking', …], on several lines or on one.
-    const rows = names.map((name) => {
-      const row = new RegExp(
-        String.raw`\n {6}\[\s*'${name}',(?:[^\n]*\],(?=\n)|[\s\S]*?\n {6}\],)`,
-      );
-      const found = text.slice(start).match(row);
-      if (!found) die(`no row for ${moduleId}/${name} in web/src/data/curriculum.ts`);
-      return { at: start + found.index, text: found[0] };
-    });
-    const first = Math.min(...rows.map((row) => row.at));
-    const last = Math.max(...rows.map((row) => row.at + row.text.length));
-    if (last - first !== rows.reduce((sum, row) => sum + row.text.length, 0)) {
-      die(`the rows of ${moduleId} in web/src/data/curriculum.ts are not next to each other.`);
-    }
-    text = text.slice(0, first) + rows.map((row) => row.text).join('') + text.slice(last);
-  }
-  return text;
 });
 
 // --- front matter and READMEs

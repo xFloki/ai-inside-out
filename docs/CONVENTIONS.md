@@ -10,7 +10,8 @@ policing them.
 A lesson id is `mNN_module/lNN_lesson` (capstones use `cNN_`), for example
 `m04_transformer/l05_build_a_gpt`. Folder names are valid Python identifiers. The page URL drops the
 prefixes and turns `_` into `-`: `/transformer/build-a-gpt/`. The full list of ids, with the block
-that owns each one, is [`curriculum.json`](../curriculum.json).
+that owns each one, is [`curriculum.json`](../curriculum.json). That file is the only copy of the course
+map: the site reads it through `web/src/data/curriculum.ts`, the scripts through `scripts/lib/curriculum.mjs`.
 
 | What                                            | Where                                    |
 | ----------------------------------------------- | ---------------------------------------- |
@@ -28,7 +29,7 @@ Do not name any file or folder `code` (it shadows a standard-library module).
 ```
 ai-inside-out/
 ├── README.md  AGENTS.md  CLAUDE.md  CONTRIBUTING.md  LICENSE  LICENSE-CONTENT
-├── curriculum.json            every module and lesson, its block, its star flag
+├── curriculum.json            the course map: every module and lesson, its texts, block and star
 ├── package.json               root scripts only; delegates to web/ and uv
 ├── pyproject.toml  uv.lock    one Python project for all lessons
 ├── conftest.py                shared test setup (offline tests, tmp_data_dir fixture)
@@ -168,8 +169,8 @@ doctor checks the headings):
 **Optional topics.** Something that is nice to know but that no later lesson, quiz or exercise needs
 goes in an `Optional` section beside the idea it belongs to: folded, at most two a page and 300 words
 each, not counted in the page's words. A topic too big for that, and worth it, is an optional lesson at
-the end of its module: `"optional": true` in `curriculum.json` and its id in `OPTIONAL` in
-`web/src/data/curriculum.ts`. If you are not sure that something is needed, it is optional.
+the end of its module: `"optional": true` in `curriculum.json`. If you are not sure that something is
+needed, it is optional.
 The site labels it "Nice to know". "Next" passes it by, the module test, the counts and the times
 leave it out, and it needs no `questions.ts`. No main lesson and no route may depend on it.
 

@@ -14,7 +14,7 @@ can enforce live in the tool, details live in `docs/`.
 | `web/`                              | Astro + MDX + Svelte site, the kit, lesson pages                         | [web/AGENTS.md](web/AGENTS.md)         |
 | `web/public/data/<lessonId>/`       | Data the site shows. **Generated** by `export.py`, never edited by hand  |                                        |
 | `web/public/media/<lessonId>/`      | GIF, MP4, PNG. **Generated** by `pnpm capture`                           |                                        |
-| `curriculum.json`                   | Every module and lesson, its block, its star flag                        | shared, do not edit                    |
+| `curriculum.json`                   | The course map: every module and lesson, its texts, block and star       | shared, do not edit                    |
 | `scripts/`                          | The gate (`check.mjs`), lesson doctor, scaffolder                        | shared, do not edit                    |
 | `docs/CONVENTIONS.md`               | The contract: layout, ownership, git, definition of done                 | read before working                    |
 | `docs/WRITING.md`, `docs/DESIGN.md` | Voice and terminology; visual system and kit                             | read before writing or drawing         |
