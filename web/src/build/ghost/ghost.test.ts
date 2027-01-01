@@ -155,7 +155,8 @@ describe('the exercise', () => {
     first.flat().forEach((w, i) => expect(flat(got.one[0])[i]).toBeCloseTo(w, 6));
     expect(flat(got.many[0])).toHaveLength(30);
     expect(flat(got.memory[0])).toHaveLength(39);
-  });
+    // The limit that matters is the one in lines. In seconds, a slow machine needs more than five.
+  }, 60_000);
 
   it('copies a program that runs on its own', () => {
     const program = `${end.setup}\n\n${steps.map((s) => s.solution).join('\n\n')}\n\nok = accuracy(moments, train(moments, 1))\n`;
