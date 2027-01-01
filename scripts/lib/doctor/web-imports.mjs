@@ -9,7 +9,7 @@ export function checkWebImports(id, file, text, firstLine = 1) {
   const sharedAlias = `@lessons/${moduleId}/_shared`;
   const ownDir = `web/src/lessons/${id}`;
   const sharedDir = `web/src/lessons/${moduleId}/_shared`;
-  const fix = `Lesson code may import: its own folder (${ownAlias}/…), its module's shared folder (${sharedAlias}/…), the kit (@kit/…), @core/… and npm packages. If another lesson has what you need, copy the small part, or list it under "Kit candidates" in your status file.`;
+  const fix = `Lesson code may import: its own folder (${ownAlias}/…), its module's shared folder (${sharedAlias}/…), the kit (@kit/…), @core/…, the base of the 3D games (@/games/…) and npm packages. If another lesson has what you need, copy the small part, or list it under "Kit candidates" in your status file.`;
   const importPattern =
     /(?:^|[\s;])(?:import|export)\s+(?:[^'"`;]*?\sfrom\s+)?['"]([^'"]+)['"]|import\(\s*['"]([^'"]+)['"]\s*\)/g;
   scan(text, importPattern, 'cross-imports', (match, line) => {
@@ -32,9 +32,14 @@ export function checkWebImports(id, file, text, firstLine = 1) {
         );
     } else if (specifier.startsWith('@/')) {
       const target = `web/src/${specifier.slice(2)}`;
-      const ok = [ownDir, sharedDir, 'web/src/kit', 'web/src/lib/core', 'web/src/styles'].some(
-        (allowed) => target === allowed || target.startsWith(`${allowed}/`),
-      );
+      const ok = [
+        ownDir,
+        sharedDir,
+        'web/src/kit',
+        'web/src/lib/core',
+        'web/src/styles',
+        'web/src/games',
+      ].some((allowed) => target === allowed || target.startsWith(`${allowed}/`));
       if (!ok)
         error(
           'cross-imports',

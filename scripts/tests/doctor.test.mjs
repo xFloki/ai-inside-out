@@ -409,6 +409,10 @@ test('cross-imports: relative path out of the lesson', () =>
   expectError('cross-imports', script("import { y } from '../../../pages/y';")));
 test('cross-imports: module _shared is fine', () =>
   expectClean(script("import { z } from '@lessons/m01_basics/_shared/z';")));
+test('cross-imports: the base of the games is fine, a game is not', () => {
+  expectClean(script("import { World } from '@/games/world';"));
+  expectError('cross-imports', script("import { Run } from '@/build/ghost/game';"));
+});
 test('svelte-runes: export let', () =>
   expectError('svelte-runes', script('export let value = 1;')));
 test('svelte-runes: on:click', () =>

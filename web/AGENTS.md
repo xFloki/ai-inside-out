@@ -34,7 +34,8 @@ site with MDX lesson pages and Svelte 5 islands. It is a map; the rules live nex
 ## Rules that are easy to break
 
 1. **Imports.** `@kit` and `@kit/prose` for the kit, `@core/*` for helpers, `@lessons/<your id>/…`
-   for your own files, `@lessons/<module>/_shared/…` for your module's shared code. Nothing from
+   for your own files, `@lessons/<module>/_shared/…` for your module's shared code, `@/games/…` for a
+   3D game. Nothing from
    another lesson, nothing from `src/pages` or `src/layouts`.
 2. **Tokens only.** No hex, `rgb()`, `hsl()` or named colors. A data color means its kind (token,
    vector, attention, parameter, gradient, probability, tool), never "series 3".
