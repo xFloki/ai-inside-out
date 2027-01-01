@@ -217,7 +217,7 @@ A lesson is done when all of these hold. `pnpm check:lesson <lessonId>` checks t
 | ------------------------------------- | -------------------------------------------------------------------- |
 | `pnpm check:lesson <lessonId> --fast` | ruff, prettier, that lesson's tests, lesson doctor                   |
 | `pnpm check:lesson <lessonId>`        | the above, plus `astro check`, Vitest, `astro build`, browser verify |
-| `pnpm check`                          | everything for every lesson; this is what CI runs                    |
+| `pnpm check`                          | everything for every lesson; CI runs the same steps, side by side    |
 | `pnpm lint` / `pnpm format`           | static checks only / fix what can be fixed                           |
 
 Steps that cannot run yet are reported as skipped, and a lesson is not done while a step is

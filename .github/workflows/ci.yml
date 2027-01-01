@@ -1,6 +1,7 @@
 name: CI
 
-# The same gate everyone runs locally: `pnpm check`.
+# The same gate everyone runs locally, `pnpm check`, with its groups side by side. Every group of
+# scripts/check.mjs must be in the matrix. The last job is the check that `main` requires.
 on:
   push:
     branches: [main]
@@ -15,10 +16,23 @@ permissions:
   contents: read
 
 jobs:
-  check:
-    name: pnpm check
+  part:
+    name: ${{ matrix.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: lessons
+            run: --only lint,py,doctor
+            lessons: true
+          - name: site
+            run: --only web
+          - name: pages 1/2
+            run: --only verify --shard 1/2
+          - name: pages 2/2
+            run: --only verify --shard 2/2
     steps:
       - uses: actions/checkout@v7
 
@@ -33,22 +47,38 @@ jobs:
             pnpm-lock.yaml
             web/pnpm-lock.yaml
 
+      - name: Install (site and tooling)
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --dir web install --frozen-lockfile
+
       - uses: astral-sh/setup-uv@v7
+        if: matrix.lessons
         with:
           enable-cache: true
 
       # Module 14 is Java: its lessons are tested with Maven (`pnpm check` runs it).
       - uses: actions/setup-java@v6
+        if: matrix.lessons
         with:
           distribution: temurin
           java-version: 21
           cache: maven
 
-      - name: Install (site, tooling, Python environment)
-        run: |
-          pnpm install --frozen-lockfile
-          pnpm --dir web install --frozen-lockfile
-          uv sync --locked
+      - name: Install (Python environment)
+        if: matrix.lessons
+        run: uv sync --locked
 
       - name: Check
-        run: pnpm check
+        run: pnpm check ${{ matrix.run }}
+
+  # A skipped required check counts as passed on GitHub, so this one always runs and looks.
+  check:
+    name: pnpm check
+    needs: part
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every part passed
+        run: test "${{ needs.part.result }}" = success

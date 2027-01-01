@@ -8,6 +8,7 @@
 //
 // Options: --only <group>[,<group>]  groups: lint, py, doctor, web, verify
 //          --skip <group>[,<group>]
+//          --shard <i/n>             check only part i of n of the pages in the browser (CI runs the parts side by side)
 //          --block <Bxx>             also check that changed files stay inside that block's paths (two: B01,B17)
 //
 // Every step runs even if an earlier one failed, so one run shows everything that is broken.
@@ -23,7 +24,7 @@ const LESSON_ID = /^m\d{2}_[a-z0-9_]+\/[lc]\d{2}_[a-z0-9_]+$/;
 const GROUPS = ['lint', 'py', 'doctor', 'web', 'verify'];
 
 function parseArgs(argv) {
-  const args = { lesson: null, fast: false, only: null, skip: [], block: null };
+  const args = { lesson: null, fast: false, only: null, skip: [], block: null, shard: null };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--lesson')
@@ -32,6 +33,7 @@ function parseArgs(argv) {
     else if (a === '--only') args.only = argv[++i].split(',');
     else if (a === '--skip') args.skip = argv[++i].split(',');
     else if (a === '--block') args.block = argv[++i];
+    else if (a === '--shard') args.shard = argv[++i] ?? '';
     else if (a === '--') continue;
     else if (a.startsWith('-')) fail(`Unknown option ${a}. See the header of scripts/check.mjs.`);
     else if (!args.lesson) args.lesson = a.replace(/^lessons\//, '').replace(/\/$/, '');
@@ -43,6 +45,8 @@ function parseArgs(argv) {
   for (const g of [...(args.only ?? []), ...args.skip]) {
     if (!GROUPS.includes(g)) fail(`Unknown group "${g}". Groups: ${GROUPS.join(', ')}.`);
   }
+  if (args.shard !== null && args.lesson)
+    fail('--shard is for the whole site, not for one lesson.');
   if (argv.includes('--lesson') && !args.lesson) {
     fail('Usage: pnpm check:lesson <lessonId>   (for example m04_transformer/l05_build_a_gpt)');
   }
@@ -238,7 +242,9 @@ if (wanted('verify') && !args.fast) {
   // its status becomes "ready".
   else {
     if (!builtForProduction) web('astro build', 'build');
-    web('verify (browser, every published page)', 'verify', ['--all', '--no-build']);
+    const part = args.shard === null ? [] : ['--shard', args.shard];
+    const pages = part.length ? `part ${args.shard} of the pages` : 'every published page';
+    web(`verify (browser, ${pages})`, 'verify', ['--all', '--no-build', ...part]);
   }
 }
 
