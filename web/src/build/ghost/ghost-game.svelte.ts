@@ -306,6 +306,8 @@ export class GhostGame {
     entry.from = run.car;
     this.#grip = 0;
     this.cut = true;
+    // So close to the finish, it was put back past it.
+    if (run.ended) this.#finish();
   }
   #finish() {
     const [first, second] = this.#entries.map((e) => e.run);

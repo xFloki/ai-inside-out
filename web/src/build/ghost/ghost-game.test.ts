@@ -1,6 +1,7 @@
 // The rules of the game, without a screen: the loop, whose key counts, and how a drive ends.
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { driver, lapOf, someone } from './drivers';
+import { Run } from './game';
 import type { Garage } from './garage.svelte';
 import type { GhostStageSpec } from './ghost';
 import type { GhostGame as GhostGameClass } from './ghost-game.svelte';
@@ -8,7 +9,7 @@ import { Hands, sideOf } from './hands';
 import { accuracy, press, train, type Pair, type Weights } from './learner';
 import type { Practice as PracticeClass } from './practice.svelte';
 import type { GhostBench } from './student.svelte';
-import type { Car, Key } from './track';
+import { ROAD, type Car, type Key } from './track';
 
 // Vitest runs without the Svelte compiler, so `$state(x)` is a plain call: give the value back.
 let GhostGame: typeof GhostGameClass;
@@ -133,6 +134,26 @@ describe('a drive of yours', () => {
     // Nobody holds left for a whole second in the lap that is kept.
     expect(kept.slice(0, 10).every((m: { key: Key }) => m.key === 0)).toBe(false);
   });
+  it.each(['drive', 'coach'] as const)(
+    'ends the lap when a car leaves the road so late that it is put back past the finish: %s',
+    async (mode) => {
+      const game = open(mode === 'drive' ? 'hand' : 'coach');
+      await game.learn(false);
+      const press = vi.spyOn(Run.prototype, 'press').mockImplementationOnce(function (this: Run) {
+        this.meters = ROAD.middle.length - 1;
+        this.ended = 'road';
+        return [this.car];
+      });
+      if (mode === 'drive') game.driveLap();
+      else game.coach();
+      await play(game);
+      expect(press).toHaveBeenCalledOnce();
+      expect(game.mode).toBe('idle');
+      expect(game.status).toMatch(mode === 'drive' ? /^Lap done/ : /^You never took the wheel/);
+      expect(garage.keepLap).toHaveBeenCalledTimes(mode === 'drive' ? 1 : 0);
+      press.mockRestore();
+    },
+  );
   it('stops at once, and a late answer changes nothing', async () => {
     const game = open('hand');
     game.driveLap();
