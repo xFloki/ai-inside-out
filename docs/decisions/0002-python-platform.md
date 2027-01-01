@@ -27,8 +27,10 @@ should get the same environment; tests must not depend on the network or on API 
 ## Consequences
 
 One environment of a few gigabytes (PyTorch) instead of per-lesson installs. Lessons stay
-independent, at the price of some duplicated helper code. Data in the repository is always
-reproducible and small enough for plain git.
+independent, at the price of repeated code: a lesson keeps its own copy of whatever it teaches, and
+only plumbing the reader need not study (recorded replies, the site's random numbers, loading an
+embedding model) moves to `lessons/common`. Data in the repository is always reproducible and small
+enough for plain git.
 
 ## Revisit when
 

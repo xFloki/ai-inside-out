@@ -23,6 +23,10 @@ Scaffold it with `pnpm new:lesson <lessonId>` instead of creating files by hand.
   from third-party packages. Never import another lesson: if you need its model, export your own
   small version and link to that lesson.
 - **Run things as modules from the repo root**: `uv run python -m lessons.<module>.<lesson>.export`.
+- **Plumbing is shared, teaching code is repeated.** What a lesson teaches (a GPT, a chunker, a
+  retriever) stays in its folder, even when another lesson has the same, so each one reads alone.
+  What the reader need not study goes in `lessons/common`, which also offers `recorded` (replay a
+  real model's replies), `browser_rng` (the site's random numbers) and `embedder` (MiniLM, cached).
 - **Randomness** comes from `lessons.common.seeds`: `rng = seed_everything(0)` at the top of every
   script, then pass `rng` down. No `np.random.*` globals, no unseeded `torch` calls.
 - **Exports** go through `lessons.common.export` (`write_json`, `write_tensors`). They enforce the
