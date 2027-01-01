@@ -63,11 +63,13 @@ for an agent, start a general-purpose agent whose whole prompt is "Read
    (`docs/CONVENTIONS.md`, "Ownership"). Everything else is shared: do not edit it. If something
    shared blocks you, make the smallest fix in a commit of its own (`fix(kit): …`,
    `fix(harness): …`) and note it in your status file.
-2. **Git.** Work on your own session branch. Take the trunk often with
-   `git fetch origin claude/project-thread-dj56k0 && git merge --no-edit FETCH_HEAD`. After a merge, `pnpm check`
+2. **Git.** The trunk is `main`, and it is protected: it changes only through a pull request whose
+   GitHub check "pnpm check" passes. Start a branch from it, named after what it does:
+   `git fetch origin main && git switch -c feat/sampling-playground origin/main` (or `fix/…`). Take
+   `main` often with `git fetch origin main && git merge --no-edit origin/main`. After a merge, `pnpm check`
    reinstalls the site's dependencies by itself when they changed; `pnpm dev` does not, so run
    `pnpm run setup` if the dev server breaks. Never push to
-   `main` or to the trunk, never rebase or force-push. Push only commits that pass
+   `main`, never rebase or force-push. Push only commits that pass
    `pnpm check:lesson`, at least once per finished lesson. Commit messages:
    `feat(B04): sampling playground`.
 3. **Real numbers.** Whatever a page shows comes from code in this repo, through `export.py`.

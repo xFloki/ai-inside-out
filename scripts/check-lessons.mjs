@@ -9,7 +9,7 @@
 //   node scripts/check-lessons.mjs --block B04 --changed <path> [...]   ownership of exactly these files
 //   node scripts/check-lessons.mjs --rules               list every rule
 //
-// Options: --base <git ref>   what --block compares against (default: the trunk)
+// Options: --base <git ref>   what --block compares against (default: origin/main)
 //          --root <dir>       run against another checkout (used by the doctor's own tests)
 //          --quiet            print errors only
 //
@@ -37,7 +37,7 @@ const WORDS_MAX = 1800;
 const OPTIONAL_MAX = 2;
 const OPTIONAL_WORDS_MAX = 300;
 const SUMMARY_MAX = 220;
-const TRUNK = 'origin/claude/project-thread-dj56k0';
+const TRUNK = 'origin/main';
 
 const LESSON_ID = /^m\d{2}_[a-z0-9_]+\/[lc]\d{2}_[a-z0-9_]+$/;
 const LESSON_ID_ANYWHERE = /\bm\d{2}_[a-z0-9_]+\/[lc]\d{2}_[a-z0-9_]+\b/g;
@@ -1730,6 +1730,14 @@ function gitRaw(...args) {
   });
 }
 const git = (...args) => gitRaw(...args).trim();
+function gitHas(ref) {
+  try {
+    git('rev-parse', '--verify', '--quiet', ref);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 function ownedBy(block) {
   const patterns = [new RegExp(`^docs/status/${block}\\.md$`), ...(EXTRA_OWNERSHIP[block] ?? [])];
@@ -1788,26 +1796,16 @@ function checkOwnership(blocks) {
     }
     return;
   }
-  let base = options.base;
+  const base = options.base ?? TRUNK;
   try {
-    if (!base) {
-      base = [TRUNK, 'origin/main'].find((ref) => {
-        try {
-          git('rev-parse', '--verify', '--quiet', ref);
-          return true;
-        } catch {
-          return false;
-        }
-      });
-    }
-    if (!base) {
+    if (!options.base && !gitHas(TRUNK)) {
       warn(
         'ownership',
         null,
         null,
         null,
-        'Could not find the trunk to compare against, so ownership was not checked.',
-        'Run `git fetch origin claude/project-thread-dj56k0`, or pass --base <ref>.',
+        `Could not find ${TRUNK} to compare against, so ownership was not checked.`,
+        'Run `git fetch origin main`, or pass --base <ref>.',
       );
       return;
     }

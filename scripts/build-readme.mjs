@@ -10,7 +10,7 @@
 //
 // Sources: curriculum.json (modules, lessons, stars), the lesson pages' frontmatter (status),
 // lessons/<id>/ (code exists).
-// The integrator runs it after merging; nobody edits those regions by hand.
+// Run it when one of those changes; nobody edits those regions by hand.
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';

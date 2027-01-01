@@ -591,6 +591,25 @@ test('ownership: changes inside the block pass, outside fail, declared fixes war
   }
 });
 
+test('ownership: compares with origin/main unless --base says otherwise', () => {
+  const { root, git } = gitRepo();
+  try {
+    writeFileSync(path.join(root, 'curriculum.json'), files()['curriculum.json'] + '\n');
+    git('commit', '-q', '-a', '-m', 'feat(B01): sneaky');
+    let result = doctor(root, '--block', 'B01');
+    assert.equal(result.status, 0, result.output);
+    assert.match(result.output, /warning\s+\[ownership\]/);
+    assert.match(result.output, /git fetch origin main/);
+
+    git('update-ref', 'refs/remotes/origin/main', 'trunk');
+    result = doctor(root, '--block', 'B01');
+    assert.equal(result.status, 1, result.output);
+    assert.match(result.output, /error\s+\[ownership\] curriculum\.json/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 // ------------------------------------------------------------------ Java lessons
 const JAVA_ID = 'm02_java/l01_hello';
 const JAVA_DIR = `lessons/${JAVA_ID}`;

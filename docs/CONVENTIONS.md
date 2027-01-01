@@ -81,7 +81,7 @@ Work is split into blocks (`FH`, `FW`, `FV`, `B01` … `B23`, `X1`); one thread 
 - npm and Python dependencies are fixed by the foundation blocks. Adding one needs a real reason,
   written under "Dependencies added" in your status file.
 - `uv.lock` is committed by the integrator only. If `uv` changes it in your checkout, do not commit
-  that change. On a `web/pnpm-lock.yaml` conflict, take the trunk's version and reinstall.
+  that change. On a `web/pnpm-lock.yaml` conflict, take the version of `main` and reinstall.
 - **Data budgets:** JSON for small data; `.bin` plus a `.tensors.json` manifest for weights. At
   most 5 MB per file and 15 MB per lesson. No Git LFS.
 - **Every data file is reproducible** with `uv run python -m lessons.<module>.<lesson>.export`,
@@ -123,21 +123,17 @@ values, back to back, each starting on a 4-byte boundary so the browser can view
 
 ## 5. Git
 
-- **The trunk is the branch `claude/project-thread-dj56k0`** while the course is first being built.
-  Nobody pushes to `main`; it receives the trunk through a pull request. Only the integrator
-  pushes to the trunk.
-- **Every thread works on and pushes to its own branch.** Take the trunk at the start, before
-  each lesson and before each push:
-  `git fetch origin claude/project-thread-dj56k0 && git merge --no-edit FETCH_HEAD`.
-- **The integrator merges thread branches into the trunk** whenever a branch has a finished
-  milestone or lesson. It merges whatever is on the branch, so push only commits that pass
-  `pnpm check:lesson <lessonId>`. Your first commit creates `docs/status/<block>.md`, which tells
-  the integrator whose branch it is.
+- **The trunk is `main`, and it is protected.** Nobody pushes to it: every change arrives as a pull
+  request, and GitHub merges it only when the check "pnpm check" passes
+  (see [CONTRIBUTING.md](../CONTRIBUTING.md) and [decision 0010](decisions/0010-main-is-the-trunk.md)).
+- **One branch per piece of work**, started from `main` and named after what it does (`feat/…`, `fix/…`):
+  `git fetch origin main && git switch -c feat/sampling-playground origin/main`.
+- **Take `main` often**, and always before you open the pull request:
+  `git fetch origin main && git merge --no-edit origin/main`.
 - **Merge; never rebase or force-push.** Small commits, [Conventional Commits](https://www.conventionalcommits.org/)
-  with the block as scope: `feat(B04): sampling playground`, `fix(kit): heatmap legend overflow`,
-  `docs(B04): status`. Push at least once per finished lesson.
-- Once the first build is merged, `main` is the trunk and changes arrive as pull requests
-  (see [CONTRIBUTING.md](../CONTRIBUTING.md)).
+  with the block or the area as scope: `feat(B04): sampling playground`, `fix(kit): heatmap legend overflow`,
+  `docs(B04): status`. Push only commits that pass `pnpm check:lesson <lessonId>`, at least once per
+  finished lesson.
 
 ## 6. Language and naming
 
