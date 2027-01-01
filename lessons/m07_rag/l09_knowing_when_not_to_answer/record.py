@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from lessons.common.embedder import embed
 from lessons.common.llm import LocalLLM, Message
 from lessons.m07_rag.l09_knowing_when_not_to_answer.corpus import (
     Chunk,
@@ -20,7 +21,6 @@ from lessons.m07_rag.l09_knowing_when_not_to_answer.corpus import (
     load_documents,
     load_questions,
 )
-from lessons.m07_rag.l09_knowing_when_not_to_answer.embedder import embed
 from lessons.m07_rag.l09_knowing_when_not_to_answer.rag import (
     MAY_DECLINE,
     MUST_ANSWER,

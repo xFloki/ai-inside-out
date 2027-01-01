@@ -19,10 +19,10 @@ from pathlib import Path
 
 import numpy as np
 
+from lessons.common.embedder import embed
 from lessons.common.llm import Message, get_llm
 from lessons.common.seeds import seed_everything
 from lessons.m07_rag.l02_text_from_files.corpus import load_questions
-from lessons.m07_rag.l02_text_from_files.embedder import embed
 from lessons.m07_rag.l02_text_from_files.evaluate import readings, windows
 
 RECORDING = Path(__file__).parent / "recorded_answers.json"

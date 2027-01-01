@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import pytest
 
+from lessons.common.embedder import toy_embed
 from lessons.common.export import read_json
 from lessons.m07_rag.l02_text_from_files import export
 from lessons.m07_rag.l02_text_from_files.corpus import load_documents, load_questions
-from lessons.m07_rag.l02_text_from_files.embedder import toy_embed
 from lessons.m07_rag.l02_text_from_files.evaluate import count, evaluate, windows
 from lessons.m07_rag.l02_text_from_files.pdf import Font, Word, characters, page_words, read_pdf
 from lessons.m07_rag.l02_text_from_files.record import FACTS, is_right
