@@ -10,7 +10,8 @@ policing them.
 A lesson id is `mNN_module/lNN_lesson` (capstones use `cNN_`), for example
 `m04_transformer/l05_build_a_gpt`. Folder names are valid Python identifiers. The page URL drops the
 prefixes and turns `_` into `-`: `/transformer/build-a-gpt/`. The full list of ids, with the block
-that owns each one, is [`curriculum.json`](../curriculum.json).
+that owns each one, is [`curriculum.json`](../curriculum.json). That file is the only copy of the course
+map: the site reads it through `web/src/data/curriculum.ts`, the scripts through `scripts/lib/curriculum.mjs`.
 
 | What                                            | Where                                    |
 | ----------------------------------------------- | ---------------------------------------- |
@@ -28,7 +29,7 @@ Do not name any file or folder `code` (it shadows a standard-library module).
 ```
 ai-inside-out/
 ├── README.md  AGENTS.md  CLAUDE.md  CONTRIBUTING.md  LICENSE  LICENSE-CONTENT
-├── curriculum.json            every module and lesson, its block, its star flag
+├── curriculum.json            the course map: every module and lesson, its texts, block and star
 ├── package.json               root scripts only; delegates to web/ and uv
 ├── pyproject.toml  uv.lock    one Python project for all lessons
 ├── conftest.py                shared test setup (offline tests, tmp_data_dir fixture)
@@ -36,7 +37,7 @@ ai-inside-out/
 ├── .github/workflows/         ci.yml, pages.yml
 ├── .claude/                   settings.json (hooks), skills/, agents/
 ├── docs/                      PLAN, CONVENTIONS, DESIGN, WRITING, decisions/, status/
-├── scripts/                   check.mjs, check-lessons.mjs (lesson doctor), new-lesson.mjs, build-readme.mjs and readme_board.py (the root README), templates/
+├── scripts/                   check.mjs, check-lessons.mjs (lesson doctor, its rules in lib/doctor/), new-lesson.mjs, build-readme.mjs and readme_board.py (the root README), templates/
 ├── lessons/                   the Python package (module 14 is Java: a Maven reactor)
 │   ├── common/                seeds.py, data.py, export.py, llm.py
 │   └── m04_transformer/
@@ -80,7 +81,7 @@ Work is split into blocks (`FH`, `FW`, `FV`, `B01` … `B23`, `X1`); one thread 
 - npm and Python dependencies are fixed by the foundation blocks. Adding one needs a real reason,
   written under "Dependencies added" in your status file.
 - `uv.lock` is committed by the integrator only. If `uv` changes it in your checkout, do not commit
-  that change. On a `web/pnpm-lock.yaml` conflict, take the trunk's version and reinstall.
+  that change. On a `web/pnpm-lock.yaml` conflict, take the version of `main` and reinstall.
 - **Data budgets:** JSON for small data; `.bin` plus a `.tensors.json` manifest for weights. At
   most 5 MB per file and 15 MB per lesson. No Git LFS.
 - **Every data file is reproducible** with `uv run python -m lessons.<module>.<lesson>.export`,
@@ -122,21 +123,17 @@ values, back to back, each starting on a 4-byte boundary so the browser can view
 
 ## 5. Git
 
-- **The trunk is the branch `claude/project-thread-dj56k0`** while the course is first being built.
-  Nobody pushes to `main`; it receives the trunk through a pull request. Only the integrator
-  pushes to the trunk.
-- **Every thread works on and pushes to its own branch.** Take the trunk at the start, before
-  each lesson and before each push:
-  `git fetch origin claude/project-thread-dj56k0 && git merge --no-edit FETCH_HEAD`.
-- **The integrator merges thread branches into the trunk** whenever a branch has a finished
-  milestone or lesson. It merges whatever is on the branch, so push only commits that pass
-  `pnpm check:lesson <lessonId>`. Your first commit creates `docs/status/<block>.md`, which tells
-  the integrator whose branch it is.
+- **The trunk is `main`, and it is protected.** Nobody pushes to it: every change arrives as a pull
+  request, and GitHub merges it only when the check "pnpm check" passes
+  (see [CONTRIBUTING.md](../CONTRIBUTING.md) and [decision 0010](decisions/0010-main-is-the-trunk.md)).
+- **One branch per piece of work**, started from `main` and named after what it does (`feat/…`, `fix/…`):
+  `git fetch origin main && git switch -c feat/sampling-playground origin/main`.
+- **Take `main` often**, and always before you open the pull request:
+  `git fetch origin main && git merge --no-edit origin/main`.
 - **Merge; never rebase or force-push.** Small commits, [Conventional Commits](https://www.conventionalcommits.org/)
-  with the block as scope: `feat(B04): sampling playground`, `fix(kit): heatmap legend overflow`,
-  `docs(B04): status`. Push at least once per finished lesson.
-- Once the first build is merged, `main` is the trunk and changes arrive as pull requests
-  (see [CONTRIBUTING.md](../CONTRIBUTING.md)).
+  with the block or the area as scope: `feat(B04): sampling playground`, `fix(kit): heatmap legend overflow`,
+  `docs(B04): status`. Push only commits that pass `pnpm check:lesson <lessonId>`, at least once per
+  finished lesson.
 
 ## 6. Language and naming
 
@@ -168,8 +165,8 @@ doctor checks the headings):
 **Optional topics.** Something that is nice to know but that no later lesson, quiz or exercise needs
 goes in an `Optional` section beside the idea it belongs to: folded, at most two a page and 300 words
 each, not counted in the page's words. A topic too big for that, and worth it, is an optional lesson at
-the end of its module: `"optional": true` in `curriculum.json` and its id in `OPTIONAL` in
-`web/src/data/curriculum.ts`. If you are not sure that something is needed, it is optional.
+the end of its module: `"optional": true` in `curriculum.json`. If you are not sure that something is
+needed, it is optional.
 The site labels it "Nice to know". "Next" passes it by, the module test, the counts and the times
 leave it out, and it needs no `questions.ts`. No main lesson and no route may depend on it.
 
