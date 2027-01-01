@@ -14,9 +14,10 @@ site with MDX lesson pages and Svelte 5 islands. It is a map; the rules live nex
 | `public/media/<lessonId>/`                       | GIF, MP4, PNG written by `pnpm capture`                                          | generated                |
 | `src/kit/`                                       | The visual kit: instrument frame, scenes, data views, controls, prose components | shared (FW)              |
 | `src/build/`                                     | Exercises you program step by step; see its README                               | shared (FW)              |
+| `src/games/`                                     | The base of the 3D games: canvas, loop, theme, scenery; see its README           | shared (FW)              |
 | `src/lib/core/`                                  | Paths, data loading, formatting, math, seeded randomness                         | shared (FW)              |
 | `src/styles/tokens.css`                          | The design tokens. The only source of color, space and type                      | shared (FW)              |
-| `src/data/curriculum.ts`, `src/data/glossary.ts` | Course map and glossary                                                          | shared (FW)              |
+| `src/data/curriculum.ts`, `src/data/glossary.ts` | Course map (types over `curriculum.json`) and glossary                           | shared (FW)              |
 | `src/layouts/`, `src/pages/`, `src/components/`  | Page shells and routes                                                           | shared (FW)              |
 | `scripts/`                                       | `verify.mjs`, `capture.mjs`, `shot.mjs`                                          | shared (FW)              |
 
@@ -33,7 +34,8 @@ site with MDX lesson pages and Svelte 5 islands. It is a map; the rules live nex
 ## Rules that are easy to break
 
 1. **Imports.** `@kit` and `@kit/prose` for the kit, `@core/*` for helpers, `@lessons/<your id>/…`
-   for your own files, `@lessons/<module>/_shared/…` for your module's shared code. Nothing from
+   for your own files, `@lessons/<module>/_shared/…` for your module's shared code, `@/games/…` for a
+   3D game. Nothing from
    another lesson, nothing from `src/pages` or `src/layouts`.
 2. **Tokens only.** No hex, `rgb()`, `hsl()` or named colors. A data color means its kind (token,
    vector, attention, parameter, gradient, probability, tool), never "series 3".

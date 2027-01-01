@@ -14,7 +14,7 @@ can enforce live in the tool, details live in `docs/`.
 | `web/`                              | Astro + MDX + Svelte site, the kit, lesson pages                         | [web/AGENTS.md](web/AGENTS.md)         |
 | `web/public/data/<lessonId>/`       | Data the site shows. **Generated** by `export.py`, never edited by hand  |                                        |
 | `web/public/media/<lessonId>/`      | GIF, MP4, PNG. **Generated** by `pnpm capture`                           |                                        |
-| `curriculum.json`                   | Every module and lesson, its block, its star flag                        | shared, do not edit                    |
+| `curriculum.json`                   | The course map: every module and lesson, its texts, block and star       | shared, do not edit                    |
 | `scripts/`                          | The gate (`check.mjs`), lesson doctor, scaffolder                        | shared, do not edit                    |
 | `docs/CONVENTIONS.md`               | The contract: layout, ownership, git, definition of done                 | read before working                    |
 | `docs/WRITING.md`, `docs/DESIGN.md` | Voice and terminology; visual system and kit                             | read before writing or drawing         |
@@ -63,11 +63,13 @@ for an agent, start a general-purpose agent whose whole prompt is "Read
    (`docs/CONVENTIONS.md`, "Ownership"). Everything else is shared: do not edit it. If something
    shared blocks you, make the smallest fix in a commit of its own (`fix(kit): …`,
    `fix(harness): …`) and note it in your status file.
-2. **Git.** Work on your own session branch. Take the trunk often with
-   `git fetch origin claude/project-thread-dj56k0 && git merge --no-edit FETCH_HEAD`. After a merge, `pnpm check`
+2. **Git.** The trunk is `main`, and it is protected: it changes only through a pull request whose
+   GitHub check "pnpm check" passes. Start a branch from it, named after what it does:
+   `git fetch origin main && git switch -c feat/sampling-playground origin/main` (or `fix/…`). Take
+   `main` often with `git fetch origin main && git merge --no-edit origin/main`. After a merge, `pnpm check`
    reinstalls the site's dependencies by itself when they changed; `pnpm dev` does not, so run
    `pnpm run setup` if the dev server breaks. Never push to
-   `main` or to the trunk, never rebase or force-push. Push only commits that pass
+   `main`, never rebase or force-push. Push only commits that pass
    `pnpm check:lesson`, at least once per finished lesson. Commit messages:
    `feat(B04): sampling playground`.
 3. **Real numbers.** Whatever a page shows comes from code in this repo, through `export.py`.

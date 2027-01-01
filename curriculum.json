@@ -1,42 +1,50 @@
 {
-  "$comment": "The course map: every module and lesson, its owning block and whether it has a star piece. Source: docs/PLAN.md sections 7 and 8. Read by scripts/ (lesson doctor, scaffolder). Owner: FH/X1. Do not edit from a section thread. \"optional\": true marks a nice-to-know lesson: last in its module and not needed to finish it.",
+  "$comment": "The course map, and its only copy: every module and lesson in learning order. Read by scripts/ (through scripts/lib/curriculum.mjs) and by the site (through web/src/data/curriculum.ts). \"summary\" says why a module exists, or what the learner understands after a lesson; \"code\" is the program of the lesson and \"piece\" its interactive piece. \"star\": 0 is a regular piece, 1 a star piece (captured to video), 2 the flagship. \"block\" owns the lesson. \"optional\": true marks a nice-to-know lesson: last in its module and not needed to finish it. The lesson doctor checks this file.",
   "modules": [
     {
       "id": "m00_start_here",
       "title": "Start here",
-      "summary": "Orientation: the map of the field and the math you need.",
+      "summary": "A map of the field and the math you will actually use.",
       "lessons": [
         {
           "id": "m00_start_here/l01_map_of_ai",
           "title": "A map of AI",
           "order": 1,
           "block": "B07",
-          "star": false,
-          "summary": "How AI, machine learning, deep learning and generative AI nest, and the turning points from the perceptron to agents."
+          "star": 0,
+          "summary": "How AI, machine learning, deep learning and generative AI nest, and the turning points from the perceptron to agents.",
+          "code": "None.",
+          "piece": "A zoomable map and timeline of the field."
         },
         {
           "id": "m00_start_here/l02_math_you_need",
           "title": "The math you need",
           "order": 2,
           "block": "B07",
-          "star": false,
-          "summary": "Three ideas and almost no formulas: a list of numbers can stand for a thing, a slope says which way is down, and probabilities share out one whole."
+          "star": 0,
+          "summary": "Three ideas and almost no formulas: a list of numbers can stand for a thing, a slope says which way is down, and probabilities share out one whole.",
+          "code": "A dot product, a slope and sampling, each in a few lines.",
+          "piece": "Drag two arrows and see how much they agree, walk a ball down a valley, and draw words with given chances."
         },
         {
           "id": "m00_start_here/l03_python_for_java",
           "title": "Python for Java readers",
           "order": 3,
           "block": "B04",
-          "star": false,
-          "summary": "The Python of this course for someone who writes Java: slices, broadcasting, matrix products, comprehensions, modules and backward."
+          "star": 0,
+          "summary": "The Python of this course for someone who writes Java: slices, broadcasting, matrix products, comprehensions, modules and backward.",
+          "code": "Each idiom next to the loops it replaces.",
+          "piece": "Pick an expression, see which cells it takes or pairs, and read the same thing as Java loops."
         },
         {
           "id": "m00_start_here/l04_math_in_depth",
           "title": "The math in depth",
           "order": 4,
           "block": "B07",
-          "star": true,
+          "star": 1,
           "summary": "Matrices and what they do to space, derivatives with their formula, and softmax. For when a later lesson leans on them.",
+          "code": "Matrix products, numerical derivatives, a gradient and softmax in NumPy.",
+          "piece": "A matrix playground: drag its two columns and watch the whole plane move.",
           "optional": true
         }
       ]
@@ -44,47 +52,57 @@
     {
       "id": "m01_learning_from_data",
       "title": "Learning from data",
-      "summary": "Classic machine learning: models, loss, and generalization.",
+      "summary": "Classic machine learning: models, loss and generalization.",
       "lessons": [
         {
           "id": "m01_learning_from_data/l01_linear_regression",
           "title": "Linear regression",
           "order": 1,
           "block": "FW",
-          "star": true,
-          "summary": "A model is a function with knobs, loss measures error, and gradient descent turns the knobs."
+          "star": 1,
+          "summary": "A model is a function with knobs, loss measures its error, and gradient descent turns the knobs.",
+          "code": "Regression and gradient descent in NumPy.",
+          "piece": "Drag points, watch the fit, follow the ball down the loss surface, and push the learning rate until it diverges."
         },
         {
           "id": "m01_learning_from_data/l02_classification",
           "title": "Classification",
           "order": 2,
           "block": "B07",
-          "star": false,
-          "summary": "Logistic regression, decision boundaries and cross-entropy."
+          "star": 0,
+          "summary": "Logistic regression, decision boundaries and cross-entropy.",
+          "code": "Logistic regression from scratch on 2D data.",
+          "piece": "A decision boundary that moves as the model trains."
         },
         {
           "id": "m01_learning_from_data/l03_generalization",
           "title": "Generalization",
           "order": 3,
           "block": "B07",
-          "star": true,
-          "summary": "Overfitting, train/validation/test splits, bias and variance, and regularization."
+          "star": 1,
+          "summary": "Overfitting, train/validation/test splits, bias and variance, regularization.",
+          "code": "Polynomial fits with a validation curve.",
+          "piece": "Degree and regularization sliders with train and validation error side by side."
         },
         {
           "id": "m01_learning_from_data/l04_judging_a_detector",
           "title": "Judging a detector",
           "order": 4,
           "block": "B19",
-          "star": false,
-          "summary": "When the thing you look for is rare: precision, recall, and a threshold set by what each mistake costs."
+          "star": 0,
+          "summary": "When the thing you look for is rare: precision, recall, and a threshold set by what each mistake costs.",
+          "code": "A confusion matrix, a threshold sweep and a cost per mistake in NumPy.",
+          "piece": "Drag a threshold across two groups, price each mistake, and make one group rarer."
         },
         {
           "id": "m01_learning_from_data/l05_classic_algorithms",
           "title": "Classic algorithms",
           "order": 5,
           "block": "B19",
-          "star": false,
-          "summary": "k-NN, decision trees and ensembles, k-means, PCA, and when classic ML still wins."
+          "star": 0,
+          "summary": "k-NN, decision trees and ensembles, k-means, PCA, and when classic ML still wins.",
+          "code": "k-means and a decision tree from scratch, the rest with scikit-learn.",
+          "piece": "k-means stepping through its updates, and a tree splitting the plane."
         }
       ]
     },
@@ -98,308 +116,378 @@
           "title": "The neuron",
           "order": 1,
           "block": "B01",
-          "star": false,
-          "summary": "A weighted sum plus an activation, and why non-linearity matters."
+          "star": 0,
+          "summary": "A weighted sum plus an activation, and why non-linearity matters.",
+          "code": "A neuron and its activations in NumPy.",
+          "piece": "One neuron with draggable weights."
         },
         {
           "id": "m02_neural_networks/l02_mlp",
           "title": "Multilayer perceptrons",
           "order": 2,
           "block": "B01",
-          "star": true,
-          "summary": "Layers compose simple features into complex ones."
+          "star": 1,
+          "summary": "Layers compose simple features into complex ones.",
+          "code": "MLP forward pass and training in NumPy.",
+          "piece": "A playground that trains an MLP live on 2D datasets and shows the shape each neuron learned."
         },
         {
           "id": "m02_neural_networks/l03_backprop",
           "title": "Backpropagation",
           "order": 3,
           "block": "B01",
-          "star": true,
-          "summary": "The chain rule on a computation graph, and how autograd automates it."
+          "star": 1,
+          "summary": "The chain rule on a computation graph, and how autograd automates it.",
+          "code": "A tiny autograd engine: scalars first, then tensors.",
+          "piece": "A computation graph with values flowing forward and gradients flowing back, step by step."
         },
         {
           "id": "m02_neural_networks/l04_training_in_practice",
           "title": "Training in practice",
           "order": 4,
           "block": "B08",
-          "star": true,
-          "summary": "SGD, momentum, Adam, initialization, normalization, dropout, schedules and batch size."
+          "star": 1,
+          "summary": "SGD, momentum, Adam, initialization, normalization, dropout, schedules and batch size.",
+          "code": "Optimizers from scratch.",
+          "piece": "An optimizer race on loss surfaces."
         },
         {
           "id": "m02_neural_networks/l05_cnn",
           "title": "Convolutional networks",
           "order": 5,
           "block": "B08",
-          "star": true,
-          "summary": "Convolution, filters, pooling and feature hierarchies."
+          "star": 1,
+          "summary": "Convolution, filters, pooling and feature hierarchies.",
+          "code": "A small CNN on MNIST in PyTorch, with exported weights.",
+          "piece": "Draw a digit and watch every feature map react; the model runs in your browser."
         },
         {
           "id": "m02_neural_networks/l06_sequences",
           "title": "Sequences",
           "order": 6,
           "block": "B08",
-          "star": false,
-          "summary": "RNN, LSTM and GRU, vanishing gradients, seq2seq, and why attention appeared."
+          "star": 0,
+          "summary": "RNN, LSTM and GRU, vanishing gradients, seq2seq, and why attention appeared.",
+          "code": "A character-level RNN.",
+          "piece": "The hidden state unrolled over time, with the gradient fading over distance."
         }
       ]
     },
     {
       "id": "m03_text_to_numbers",
       "title": "Text to numbers",
-      "summary": "Tokens and embeddings: how language becomes vectors.",
+      "summary": "How language becomes tokens and vectors a model can compute with.",
       "lessons": [
         {
           "id": "m03_text_to_numbers/l01_tokenization",
           "title": "Tokenization",
           "order": 1,
           "block": "B02",
-          "star": true,
-          "summary": "Characters, words and subwords; byte-pair encoding; why token counts matter."
+          "star": 1,
+          "summary": "Characters, words and subwords; byte-pair encoding; why token counts matter.",
+          "code": "A BPE trainer and encoder from scratch, compared with real tokenizers.",
+          "piece": "BPE merges animated on a corpus, plus a live tokenizer playground."
         },
         {
           "id": "m03_text_to_numbers/l02_word_embeddings",
           "title": "Word embeddings",
           "order": 2,
           "block": "B02",
-          "star": true,
-          "summary": "Meaning as direction and distance; word2vec."
+          "star": 1,
+          "summary": "Meaning as direction and distance; word2vec.",
+          "code": "Skip-gram with negative sampling on a small corpus.",
+          "piece": "A 2D map of real word vectors with neighbors and analogies."
         },
         {
           "id": "m03_text_to_numbers/l03_sentence_embeddings",
           "title": "Sentence embeddings",
           "order": 3,
           "block": "B02",
-          "star": false,
-          "summary": "Sentence vectors, cosine similarity and semantic search."
+          "star": 0,
+          "summary": "Sentence vectors, cosine similarity and semantic search.",
+          "code": "Embed and search with all-MiniLM-L6-v2.",
+          "piece": "Type a sentence and see its nearest neighbors."
         },
         {
           "id": "m03_text_to_numbers/l04_embeddings_in_practice",
           "title": "Embeddings in practice",
           "order": 4,
           "block": "B02",
-          "star": false,
-          "summary": "Choosing models and dimensions, Matryoshka truncation, quantization and multimodal embeddings."
+          "star": 0,
+          "summary": "Choosing models and dimensions, Matryoshka truncation, quantization, multimodal embeddings.",
+          "code": "Measure recall as dimensions and precision are cut.",
+          "piece": "A quality against size trade-off explorer."
         }
       ]
     },
     {
       "id": "m04_transformer",
       "title": "The transformer",
-      "summary": "The center of the course: attention, the block, and a GPT you build and run.",
+      "summary": "The center of the course: attention, the block, and a GPT you can open.",
       "lessons": [
         {
           "id": "m04_transformer/l01_attention_intuition",
           "title": "Attention, intuitively",
           "order": 1,
           "block": "B03",
-          "star": true,
-          "summary": "Each token asks a question and collects answers from the others: query, key and value."
+          "star": 1,
+          "summary": "Each token asks a question and collects answers from the others: query, key, value.",
+          "code": "Attention in 15 lines of NumPy.",
+          "piece": "Hover a token and see what it attends to, on real GPT-2 traces."
         },
         {
           "id": "m04_transformer/l02_self_attention",
           "title": "Self-attention",
           "order": 2,
           "block": "B03",
-          "star": true,
-          "summary": "The full computation, masking and multiple heads."
+          "star": 1,
+          "summary": "The full computation, masking and multiple heads.",
+          "code": "Multi-head attention from scratch.",
+          "piece": "A step-through of the matrices with small numbers."
         },
         {
           "id": "m04_transformer/l03_position",
           "title": "Position",
           "order": 3,
           "block": "B03",
-          "star": false,
-          "summary": "Why order needs encoding: sinusoidal, learned and rotary (RoPE) positions."
+          "star": 0,
+          "summary": "Why order needs encoding: sinusoidal, learned and rotary (RoPE).",
+          "code": "All three position encodings.",
+          "piece": "A rotation view of RoPE and the sinusoidal pattern."
         },
         {
           "id": "m04_transformer/l04_transformer_block",
           "title": "The transformer block",
           "order": 4,
           "block": "B03",
-          "star": false,
-          "summary": "The residual stream, normalization and the MLP; encoder, decoder and encoder-decoder families."
+          "star": 0,
+          "summary": "The residual stream, normalization and the MLP; encoder, decoder and encoder–decoder families.",
+          "code": "A transformer block in PyTorch.",
+          "piece": "The residual stream as a river that each layer writes into."
         },
         {
           "id": "m04_transformer/l05_build_a_gpt",
           "title": "Build a GPT",
           "order": 5,
           "block": "B04",
-          "star": true,
-          "summary": "The whole model end to end, and what training changes."
+          "star": 2,
+          "summary": "The whole model end to end, and what training changes inside it.",
+          "code": "A character-level GPT (about 0.8 M parameters) trained on Tiny Shakespeare on a CPU.",
+          "piece": "The same model running in your browser with every activation, attention map and logit inspectable, and a slider through training from noise to language."
         },
         {
           "id": "m04_transformer/l06_generation",
           "title": "Generation",
           "order": 6,
           "block": "B04",
-          "star": true,
-          "summary": "From logits to text: temperature, top-k, top-p, repetition penalty and beam search."
+          "star": 1,
+          "summary": "From logits to text: temperature, top-k, top-p, repetition penalty, beam search.",
+          "code": "Samplers from scratch.",
+          "piece": "A sampling playground on the live model with the probability bars reshaping."
         },
         {
           "id": "m04_transformer/l07_kv_cache",
           "title": "The KV cache",
           "order": 7,
           "block": "B10",
-          "star": false,
-          "summary": "Why the first word of an answer is slow and the rest is fast, and what may be reused from a text already read."
+          "star": 0,
+          "summary": "Why the first word of an answer is slow and the rest is fast, and what may be reused from a text already read.",
+          "code": "A cache for the trained mini GPT, and a real chat timed with and without one.",
+          "piece": "Edit a text and see which stored keys and values survive."
         },
         {
           "id": "m04_transformer/l08_modern_variants",
           "title": "Modern variants",
           "order": 8,
           "block": "B17",
-          "star": false,
-          "summary": "Grouped-query and latent attention, mixture of experts, flash and linear attention, long context."
+          "star": 0,
+          "summary": "Grouped-query and latent attention, mixture of experts, flash and linear attention, long context.",
+          "code": "Grouped-query attention, latent size and a router, from scratch.",
+          "piece": "The cache against one graphics card."
         },
         {
           "id": "m04_transformer/l09_read_a_model",
           "title": "Reading a real model",
           "order": 9,
           "block": "B23",
-          "star": false,
-          "summary": "The configuration file of a published model, line by line: every part, every weight, all the memory."
+          "star": 0,
+          "summary": "The configuration file of a published model, line by line: every part, every weight, all the memory.",
+          "code": "Count the weights of real models from their configuration alone.",
+          "piece": "A configuration file next to the network it describes."
         }
       ]
     },
     {
       "id": "m05_llms",
       "title": "Large language models",
-      "summary": "From a trained model to an assistant.",
+      "summary": "From a trained network to an assistant you can talk to.",
       "lessons": [
         {
           "id": "m05_llms/l01_pretraining",
           "title": "Pretraining",
           "order": 1,
           "block": "B09",
-          "star": false,
-          "summary": "Data, the next-token objective, scale and compute."
+          "star": 0,
+          "summary": "Data, the next-token objective, scale and compute.",
+          "code": "Anatomy of the training loop on the mini GPT, with loss curves.",
+          "piece": "A loss curve linked to sample quality."
         },
         {
           "id": "m05_llms/l02_scaling",
           "title": "Scaling up",
           "order": 2,
           "block": "B09",
-          "star": false,
-          "summary": "Scaling laws, where the training text comes from, and training on thousands of GPUs."
+          "star": 0,
+          "summary": "Scaling laws, where the training text comes from, and training on thousands of GPUs.",
+          "code": "Seven model sizes at four compute budgets; data parallelism checked against one batch.",
+          "piece": "Where the best model size moves as the budget grows."
         },
         {
           "id": "m05_llms/l03_base_to_chat",
           "title": "From base model to chat",
           "order": 3,
           "block": "B09",
-          "star": true,
-          "summary": "Instruction tuning, chat templates, special tokens and system prompts."
+          "star": 1,
+          "summary": "Instruction tuning, chat templates, special tokens and system prompts.",
+          "code": "Apply real chat templates.",
+          "piece": "A conversation turning into the exact token stream the model sees."
         },
         {
           "id": "m05_llms/l04_fine_tuning_lora",
           "title": "Fine-tuning and LoRA",
           "order": 4,
           "block": "B09",
-          "star": true,
-          "summary": "Full fine-tuning versus LoRA and QLoRA."
+          "star": 1,
+          "summary": "Full fine-tuning against LoRA and QLoRA.",
+          "code": "LoRA from scratch on a small model.",
+          "piece": "A low-rank update with a rank slider."
         },
         {
           "id": "m05_llms/l05_learning_from_feedback",
           "title": "Learning from feedback",
           "order": 5,
           "block": "B09",
-          "star": false,
-          "summary": "RLHF, DPO and reinforcement learning with verifiable rewards."
+          "star": 0,
+          "summary": "RLHF, DPO and reinforcement learning with verifiable rewards.",
+          "code": "The DPO loss on a toy model.",
+          "piece": "Preference pairs pulling a distribution."
         },
         {
           "id": "m05_llms/l06_reasoning",
           "title": "Reasoning",
           "order": 6,
           "block": "B10",
-          "star": false,
-          "summary": "Chain of thought, reasoning models and test-time compute."
+          "star": 0,
+          "summary": "Chain of thought, reasoning models and test-time compute.",
+          "code": "Self-consistency and budget experiments on a small model.",
+          "piece": "Accuracy against thinking budget."
         },
         {
           "id": "m05_llms/l07_efficient_inference",
           "title": "Efficient inference",
           "order": 7,
           "block": "B10",
-          "star": true,
-          "summary": "Quantization, distillation, speculative decoding, local runtimes and models in the browser."
+          "star": 1,
+          "summary": "Quantization, distillation, speculative decoding, local runtimes and models in the browser.",
+          "code": "Quantize weights by hand and measure the error.",
+          "piece": "A quantization explorer: bits slider, weight histogram, output drift."
         },
         {
           "id": "m05_llms/l08_evaluation",
           "title": "Evaluation",
           "order": 8,
           "block": "B10",
-          "star": false,
-          "summary": "Benchmarks, custom evals, LLM-as-judge, calibration and hallucination."
+          "star": 0,
+          "summary": "Benchmarks, custom evals, LLM-as-judge, calibration and hallucination.",
+          "code": "A small eval harness.",
+          "piece": "An explorer of eval results."
         },
         {
           "id": "m05_llms/l09_interpretability",
           "title": "Interpretability",
           "order": 9,
           "block": "B10",
-          "star": true,
-          "summary": "Logit lens, probing, sparse autoencoders and circuits."
+          "star": 1,
+          "summary": "Logit lens, probing, sparse autoencoders and circuits.",
+          "code": "Logit lens on GPT-2; a tiny sparse autoencoder on GPT-2 activations.",
+          "piece": "The logit lens through the layers."
         },
         {
           "id": "m05_llms/l10_learning_from_the_prompt",
           "title": "Learning from the prompt",
           "order": 10,
           "block": "B23",
-          "star": false,
-          "summary": "In-context learning, and the attention heads that copy a pattern forward."
+          "star": 0,
+          "summary": "In-context learning, and the attention heads that copy a pattern forward.",
+          "code": "Two-layer attention that learns to copy; switching off heads of GPT-2.",
+          "piece": "A copying circuit appearing during training."
         }
       ]
     },
     {
       "id": "m06_working_with_llms",
       "title": "Working with LLMs",
-      "summary": "Prompts, structure, context and tools.",
+      "summary": "Prompts, structure, context and tools: the craft of using a model.",
       "lessons": [
         {
           "id": "m06_working_with_llms/l01_prompting",
           "title": "Prompting",
           "order": 1,
           "block": "B11",
-          "star": false,
-          "summary": "Instructions, examples, roles and structure, and what actually changes the output."
+          "star": 0,
+          "summary": "Instructions, examples, roles and structure, and what really changes the output.",
+          "code": "Prompt experiments with measured results.",
+          "piece": "Prompt variations side by side."
         },
         {
           "id": "m06_working_with_llms/l02_structured_output",
           "title": "Structured output",
           "order": 2,
           "block": "B11",
-          "star": true,
-          "summary": "JSON schemas and constrained decoding."
+          "star": 1,
+          "summary": "JSON schemas and constrained decoding.",
+          "code": "Grammar-constrained sampling from scratch.",
+          "piece": "Tokens being masked by the grammar."
         },
         {
           "id": "m06_working_with_llms/l03_tool_use",
           "title": "Tool use",
           "order": 3,
           "block": "B06",
-          "star": false,
-          "summary": "Function calling as a loop of structured messages."
+          "star": 0,
+          "summary": "Function calling as a loop of structured messages.",
+          "code": "A tool-calling loop from scratch.",
+          "piece": "The message flow between model and tools."
         },
         {
           "id": "m06_working_with_llms/l04_context_engineering",
           "title": "Context engineering",
           "order": 4,
           "block": "B11",
-          "star": true,
-          "summary": "The context window as a budget: caching, compaction and cost."
+          "star": 1,
+          "summary": "The context window as a budget: caching, compaction and cost.",
+          "code": "A context budgeter and cost calculator.",
+          "piece": "A context window filling and compacting."
         },
         {
           "id": "m06_working_with_llms/l05_prompting_claude",
           "title": "Prompting Claude",
           "order": 5,
           "block": "B11",
-          "star": false,
-          "summary": "Prompting a current Claude model: clear instructions, XML tags, examples, system prompts and thinking, and how to test a prompt instead of guessing."
+          "star": 0,
+          "summary": "Prompting a current Claude model: clear instructions, XML tags, examples, system prompts and thinking, and how to test a prompt instead of guessing.",
+          "code": "A prompt test bench that scores prompt variants on a small eval set.",
+          "piece": "A prompt built up layer by layer, with the measured effect of each layer."
         },
         {
           "id": "m06_working_with_llms/l06_asking_a_database",
           "title": "Asking a database",
           "order": 6,
           "block": "B17",
-          "star": false,
+          "star": 0,
           "summary": "How a model turns a question into SQL, why a query that runs can still be wrong, and how to check it.",
+          "code": "A question-to-SQL loop on a small SQLite database, with read-only access.",
+          "piece": "A question, the query a model wrote for it and the rows it returned, next to the right ones.",
           "optional": true
         }
       ]
@@ -407,87 +495,107 @@
     {
       "id": "m07_rag",
       "title": "Retrieval-augmented generation",
-      "summary": "Giving a model knowledge it was not trained on.",
+      "summary": "Giving a model knowledge it was never trained on.",
       "lessons": [
         {
           "id": "m07_rag/l01_rag_from_scratch",
           "title": "RAG from scratch",
           "order": 1,
           "block": "B05",
-          "star": true,
-          "summary": "Chunk, embed, retrieve, generate."
+          "star": 1,
+          "summary": "Chunk, embed, retrieve, generate.",
+          "code": "A complete RAG pipeline in about 100 lines.",
+          "piece": "Ask a question and follow it through the pipeline over a real corpus."
         },
         {
           "id": "m07_rag/l02_text_from_files",
           "title": "Text from files",
           "order": 2,
           "block": "B05",
-          "star": false,
-          "summary": "What a PDF really contains, and how to get clean text out of it before you cut it into chunks."
+          "star": 0,
+          "summary": "What a PDF really contains, and how to get clean text out of it before you cut it into chunks.",
+          "code": "Text extraction and repair on a small PDF.",
+          "piece": "One page as it is drawn, as it is extracted and as it is repaired."
         },
         {
           "id": "m07_rag/l03_chunking",
           "title": "Chunking",
           "order": 3,
           "block": "B05",
-          "star": false,
-          "summary": "Size, overlap and structure-aware splitting."
+          "star": 0,
+          "summary": "Size, overlap and structure-aware splitting.",
+          "code": "Chunkers compared with retrieval metrics.",
+          "piece": "Chunk sliders on a document."
         },
         {
           "id": "m07_rag/l04_vector_search",
           "title": "Vector search",
           "order": 4,
           "block": "B05",
-          "star": true,
-          "summary": "Brute force, IVF, HNSW and product quantization."
+          "star": 1,
+          "summary": "Brute force, IVF, HNSW and product quantization.",
+          "code": "HNSW from scratch.",
+          "piece": "An HNSW search hopping through the graph."
         },
         {
           "id": "m07_rag/l05_hybrid_and_rerank",
           "title": "Hybrid search and reranking",
           "order": 5,
           "block": "B05",
-          "star": false,
-          "summary": "BM25, fusion, cross-encoders and late interaction."
+          "star": 0,
+          "summary": "BM25, fusion, cross-encoders and late interaction.",
+          "code": "BM25 from scratch, reciprocal rank fusion, a reranker.",
+          "piece": "A ranking that changes across methods."
         },
         {
           "id": "m07_rag/l06_advanced_rag",
           "title": "Advanced RAG",
           "order": 6,
           "block": "B13",
-          "star": false,
-          "summary": "Query rewriting, HyDE, multi-hop, contextual retrieval, GraphRAG and agentic RAG."
+          "star": 0,
+          "summary": "Query rewriting, HyDE, multi-hop, contextual retrieval, GraphRAG and agentic RAG.",
+          "code": "Three patterns implemented and compared.",
+          "piece": "A pattern selector on the pipeline diagram."
         },
         {
           "id": "m07_rag/l07_evaluating_rag",
           "title": "Evaluating RAG",
           "order": 7,
           "block": "B13",
-          "star": false,
-          "summary": "Recall@k, MRR, faithfulness and groundedness."
+          "star": 0,
+          "summary": "Recall@k, MRR, faithfulness and groundedness.",
+          "code": "An evaluation harness.",
+          "piece": "A metric dashboard on real runs."
         },
         {
           "id": "m07_rag/l08_vector_database_in_use",
           "title": "A vector database in use",
           "order": 8,
           "block": "B05",
-          "star": false,
-          "summary": "What changes when documents have owners and dates and the index changes every day: filters, updates and deletions."
+          "star": 0,
+          "summary": "What changes when documents have owners and dates and the index changes every day: filters, updates and deletions.",
+          "code": "Filters before and after an HNSW search, and an index that is updated in place.",
+          "piece": "Search with a filter and watch where the right answers get lost."
         },
         {
           "id": "m07_rag/l09_knowing_when_not_to_answer",
           "title": "Knowing when not to answer",
           "order": 9,
           "block": "B19",
-          "star": false,
-          "summary": "How to let a system say \"I do not know\", and what each saved mistake costs in answers you lose."
+          "star": 0,
+          "summary": "How to let a system say \"I do not know\", and what each saved mistake costs in answers you lose.",
+          "code": "Several signals of doubt, compared by errors against coverage.",
+          "piece": "Move a cutoff and trade wrong answers for questions left open."
         },
         {
           "id": "m07_rag/l10_graph_rag",
           "title": "GraphRAG",
           "order": 10,
           "block": "B13",
-          "star": false,
+          "star": 0,
           "summary": "An index of things and how they relate, the questions it helps with, and what it costs to build.",
+          "code": "A small knowledge graph, measured against hybrid search on the same questions.",
+          "piece": "One question followed through the graph and through hybrid search.",
           "optional": true
         }
       ]
@@ -495,87 +603,107 @@
     {
       "id": "m08_agents",
       "title": "Agents",
-      "summary": "Models that act: loops, tools, memory and safety.",
+      "summary": "A model, some tools and a loop: how agents work and where they break.",
       "lessons": [
         {
           "id": "m08_agents/l01_agent_loop",
           "title": "The agent loop",
           "order": 1,
           "block": "B06",
-          "star": true,
-          "summary": "An agent is a model, tools and a loop."
+          "star": 1,
+          "summary": "An agent is a model, tools and a loop.",
+          "code": "A ReAct-style agent in about 100 lines.",
+          "piece": "A trace player (think, act, observe) over recorded runs."
         },
         {
           "id": "m08_agents/l02_mcp",
           "title": "Model Context Protocol",
           "order": 2,
           "block": "B06",
-          "star": true,
-          "summary": "The Model Context Protocol: servers, clients, tools and resources."
+          "star": 1,
+          "summary": "MCP: servers, clients, tools and resources.",
+          "code": "A minimal MCP server and client.",
+          "piece": "Protocol messages as an animated sequence diagram."
         },
         {
           "id": "m08_agents/l03_memory",
           "title": "Memory",
           "order": 3,
           "block": "B06",
-          "star": false,
-          "summary": "Short and long-term memory, memory files and compaction."
+          "star": 0,
+          "summary": "Short and long-term memory, memory files and compaction.",
+          "code": "A memory layer added to the agent.",
+          "piece": "What stays in context over a long task."
         },
         {
           "id": "m08_agents/l04_patterns",
           "title": "Agent patterns",
           "order": 4,
           "block": "B14",
-          "star": false,
-          "summary": "Workflows versus agents: chaining, routing, parallelization, orchestrator-workers and evaluator-optimizer."
+          "star": 0,
+          "summary": "Chaining, routing, parallelization, orchestrator–workers and evaluator–optimizer.",
+          "code": "Each pattern in a few lines.",
+          "piece": "A pattern gallery of animated flow diagrams."
         },
         {
           "id": "m08_agents/l05_multi_agent",
           "title": "Multi-agent systems",
           "order": 5,
           "block": "B14",
-          "star": false,
-          "summary": "Subagents, orchestration and agent-to-agent protocols; when they help and when they hurt."
+          "star": 0,
+          "summary": "Subagents, orchestration, agent-to-agent protocols, and when more agents help or hurt.",
+          "code": "An orchestrator with workers.",
+          "piece": "Messages between agents over time."
         },
         {
           "id": "m08_agents/l06_coding_and_computer_use",
           "title": "Coding agents and computer use",
           "order": 6,
           "block": "B14",
-          "star": false,
-          "summary": "Coding agents, computer use and skills."
+          "star": 0,
+          "summary": "Coding agents, computer use and skills.",
+          "code": "A tiny coding agent in a sandbox.",
+          "piece": "A replay of an agent fixing a bug."
         },
         {
           "id": "m08_agents/l07_agent_safety",
           "title": "Agent safety",
           "order": 7,
           "block": "B14",
-          "star": true,
-          "summary": "Prompt injection, sandboxing, permissions, human approval and evaluating agents."
+          "star": 1,
+          "summary": "Prompt injection, sandboxing, permissions, human approval and evaluating agents.",
+          "code": "An injection attempt and defenses on a simulated tool.",
+          "piece": "An injection demo with defenses you can switch on and off."
         },
         {
           "id": "m08_agents/l08_agent_graphs",
           "title": "Agent graphs",
           "order": 8,
           "block": "B14",
-          "star": true,
-          "summary": "Agents as graphs: nodes, edges, shared state, branches, cycles and checkpoints."
+          "star": 1,
+          "summary": "Agents as graphs: nodes, edges, shared state, branches, cycles and checkpoints.",
+          "code": "A small graph runtime from scratch, with state and conditional edges.",
+          "piece": "A graph that lights up node by node as a recorded run moves through it."
         },
         {
           "id": "m08_agents/l09_harness_and_loops",
           "title": "Harnesses and loops",
           "order": 9,
           "block": "B14",
-          "star": false,
-          "summary": "The harness around the model: instructions, tools, permissions, checks and feedback loops, and the evals that say whether the agent got better."
+          "star": 0,
+          "summary": "The harness around the model: instructions, tools, permissions, checks and feedback loops, and the evals that say whether the agent got better.",
+          "code": "A tiny harness with a check-and-retry loop, and an eval suite scored over many runs.",
+          "piece": "A loop of attempt, check and feedback, with the pass rate over rounds."
         },
         {
           "id": "m08_agents/l10_many_tools_and_remote_servers",
           "title": "Many tools and remote servers",
           "order": 10,
           "block": "B06",
-          "star": false,
+          "star": 0,
           "summary": "What happens to an agent with a hundred tools, how to find the right one, and how a remote MCP server knows who is asking.",
+          "code": "Tool search over a large catalog, and a remote MCP server that checks a token.",
+          "piece": "Add tools to an agent and watch the prompt grow and the choice get worse.",
           "optional": true
         }
       ]
@@ -583,172 +711,208 @@
     {
       "id": "m09_generative_media",
       "title": "Generative media",
-      "summary": "Images, audio and video: latent spaces, GANs and diffusion.",
+      "summary": "Images, audio and video: latent spaces and diffusion.",
       "lessons": [
         {
           "id": "m09_generative_media/l01_autoencoders_vae",
           "title": "Autoencoders and VAEs",
           "order": 1,
           "block": "B12",
-          "star": true,
-          "summary": "Latent spaces."
+          "star": 1,
+          "summary": "Latent spaces.",
+          "code": "A VAE on MNIST with a 2D latent space.",
+          "piece": "Move through the latent space while the decoder runs in your browser."
         },
         {
           "id": "m09_generative_media/l02_gans",
           "title": "GANs",
           "order": 2,
           "block": "B12",
-          "star": false,
-          "summary": "Generator versus discriminator, and why training is unstable."
+          "star": 0,
+          "summary": "Generator against discriminator, and why training is unstable.",
+          "code": "A GAN on 2D data.",
+          "piece": "The two-player game over time."
         },
         {
           "id": "m09_generative_media/l03_diffusion",
           "title": "Diffusion",
           "order": 3,
           "block": "B12",
-          "star": true,
-          "summary": "Add noise, then learn to remove it."
+          "star": 1,
+          "summary": "Add noise, then learn to remove it.",
+          "code": "DDPM on 2D points.",
+          "piece": "Noise turning into a shape, with a schedule slider."
         },
         {
           "id": "m09_generative_media/l04_latent_diffusion",
           "title": "Latent diffusion and guidance",
           "order": 4,
           "block": "B12",
-          "star": false,
-          "summary": "Latent diffusion, classifier-free guidance, flow matching and diffusion transformers."
+          "star": 0,
+          "summary": "Latent diffusion, classifier-free guidance, flow matching and diffusion transformers.",
+          "code": "Guidance and flow matching on the 2D model.",
+          "piece": "The guidance scale bending the trajectories."
         },
         {
           "id": "m09_generative_media/l05_vision_language",
           "title": "Vision and language",
           "order": 5,
           "block": "B15",
-          "star": false,
-          "summary": "ViT patches, CLIP and vision-language models."
+          "star": 0,
+          "summary": "ViT patches, CLIP and vision-language models.",
+          "code": "CLIP zero-shot classification.",
+          "piece": "An image cut into patch tokens, and an image–text similarity matrix."
         },
         {
           "id": "m09_generative_media/l06_audio",
           "title": "Audio",
           "order": 6,
           "block": "B15",
-          "star": false,
-          "summary": "Spectrograms, speech recognition (Whisper) and speech synthesis."
+          "star": 0,
+          "summary": "Spectrograms, speech recognition (Whisper) and speech synthesis.",
+          "code": "A spectrogram from scratch; Whisper tiny.",
+          "piece": "A live spectrogram."
         },
         {
           "id": "m09_generative_media/l07_video_and_world_models",
           "title": "Video and world models",
           "order": 7,
           "block": "B15",
-          "star": false,
-          "summary": "Video generation and world models, at overview level."
+          "star": 0,
+          "summary": "Video generation and world models, at overview level.",
+          "code": "Next-frame prediction on a toy world.",
+          "piece": "Predicted against real rollout."
         }
       ]
     },
     {
       "id": "m10_reinforcement_learning",
       "title": "Reinforcement learning",
-      "summary": "Learning from reward: values, policies and search.",
+      "summary": "Learning from reward instead of labeled answers.",
       "lessons": [
         {
           "id": "m10_reinforcement_learning/l01_q_learning",
           "title": "Q-learning",
           "order": 1,
           "block": "B16",
-          "star": true,
-          "summary": "States, actions, rewards and exploration."
+          "star": 1,
+          "summary": "States, actions, rewards and exploration.",
+          "code": "Q-learning on a gridworld.",
+          "piece": "An agent learning, with Q-values as a heat map."
         },
         {
           "id": "m10_reinforcement_learning/l02_policy_gradients",
           "title": "Policy gradients",
           "order": 2,
           "block": "B16",
-          "star": false,
-          "summary": "REINFORCE and actor-critic."
+          "star": 0,
+          "summary": "REINFORCE and actor–critic.",
+          "code": "REINFORCE on a small control task.",
+          "piece": "A policy improving over episodes."
         },
         {
           "id": "m10_reinforcement_learning/l03_search_and_self_play",
           "title": "Search and self-play",
           "order": 3,
           "block": "B16",
-          "star": false,
-          "summary": "MCTS and self-play, from AlphaGo to RL for language models."
+          "star": 0,
+          "summary": "Monte Carlo tree search and self-play, from AlphaGo to RL for language models.",
+          "code": "MCTS for tic-tac-toe.",
+          "piece": "The search tree growing."
         },
         {
           "id": "m10_reinforcement_learning/l04_write_a_reward",
           "title": "Write a reward",
           "order": 4,
           "block": "B16",
-          "star": true,
-          "summary": "Reward hacking, GRPO and environments, with a reward you write yourself."
+          "star": 1,
+          "summary": "Why a model does what you reward and not what you meant, and how GRPO trains on a reward that is a program.",
+          "code": "GRPO on a tiny language model, and rewards that it exploits.",
+          "piece": "A reward you write, and the model that learns to cheat it."
         }
       ]
     },
     {
       "id": "m11_beyond_transformers",
       "title": "Beyond transformers",
-      "summary": "Architectures that bet on something else.",
+      "summary": "The other bets: state-space models, text diffusion and the frontier.",
       "lessons": [
         {
           "id": "m11_beyond_transformers/l01_state_space_and_hybrids",
           "title": "State-space models and hybrids",
           "order": 1,
           "block": "B17",
-          "star": false,
-          "summary": "A model that reads with a memory of fixed size, what it forgets, and why hybrids keep a few attention layers."
+          "star": 0,
+          "summary": "A model that reads with a memory of fixed size, what it forgets, and why hybrids keep a few attention layers.",
+          "code": "A minimal selective state-space layer.",
+          "piece": "Memory use against sequence length."
         },
         {
           "id": "m11_beyond_transformers/l02_text_diffusion",
           "title": "Text diffusion",
           "order": 2,
           "block": "B17",
-          "star": true,
-          "summary": "A model that starts from a line of blanks and fills them in any order, several at a time."
+          "star": 1,
+          "summary": "A model that starts from a line of blanks and fills them in any order, several at a time.",
+          "code": "A masked-diffusion sampler on characters.",
+          "piece": "A sentence appearing out of masks, next to left-to-right generation."
         },
         {
           "id": "m11_beyond_transformers/l03_frontier_tour",
           "title": "A tour of the frontier",
           "order": 3,
           "block": "B17",
-          "star": false,
-          "summary": "Small recursive reasoning models, JEPA and graph neural networks: what each one bets on."
+          "star": 0,
+          "summary": "Small recursive reasoning models, JEPA and graph neural networks: what each one bets on.",
+          "code": "A tiny recursive model on a puzzle.",
+          "piece": "A comparison map of the bets."
         }
       ]
     },
     {
       "id": "m12_production_and_responsibility",
       "title": "Production and responsibility",
-      "summary": "Running models for real, and doing it responsibly.",
+      "summary": "Running models for real users, safely.",
       "lessons": [
         {
           "id": "m12_production_and_responsibility/l01_serving",
           "title": "Serving",
           "order": 1,
           "block": "B18",
-          "star": false,
-          "summary": "Latency, throughput, batching, streaming and cost."
+          "star": 0,
+          "summary": "Latency, throughput, batching, streaming and cost.",
+          "code": "A load simulation.",
+          "piece": "A cost and latency calculator."
         },
         {
           "id": "m12_production_and_responsibility/l02_observability_and_guardrails",
           "title": "Observability and guardrails",
           "order": 2,
           "block": "B18",
-          "star": false,
-          "summary": "Tracing, production evals and guardrails."
+          "star": 0,
+          "summary": "Tracing, production evals and guardrails.",
+          "code": "A tracing wrapper and a guardrail.",
+          "piece": "A trace waterfall."
         },
         {
           "id": "m12_production_and_responsibility/l03_security",
           "title": "Security",
           "order": 3,
           "block": "B18",
-          "star": false,
-          "summary": "Jailbreaks, injection, poisoning and privacy."
+          "star": 0,
+          "summary": "Jailbreaks, injection, poisoning and privacy.",
+          "code": "A red-team harness on a toy app.",
+          "piece": "An attack-surface map."
         },
         {
           "id": "m12_production_and_responsibility/l04_limits_and_safety",
           "title": "Limits and safety",
           "order": 4,
           "block": "B18",
-          "star": false,
-          "summary": "Bias, limits, and alignment and safety as open problems."
+          "star": 0,
+          "summary": "Bias, limits, alignment and safety as open problems.",
+          "code": "Measuring a bias in embeddings.",
+          "piece": "Bias directions in an embedding space."
         }
       ]
     },
@@ -762,40 +926,50 @@
           "title": "Chat with your documents",
           "order": 1,
           "block": "B13",
-          "star": false,
-          "summary": "A local RAG app, end to end."
+          "star": 0,
+          "summary": "A local RAG app, end to end.",
+          "code": "The full application.",
+          "piece": "The app itself."
         },
         {
           "id": "m13_capstones/c02_research_agent",
           "title": "A research agent",
           "order": 2,
           "block": "B20",
-          "star": false,
-          "summary": "An agent with tools and MCP."
+          "star": 0,
+          "summary": "An agent with tools and MCP.",
+          "code": "The full agent.",
+          "piece": "A replay of a research run."
         },
         {
           "id": "m13_capstones/c03_train_your_own_llm",
           "title": "Train your own LLM",
           "order": 3,
           "block": "B19",
-          "star": false,
-          "summary": "From data to a working model with BPE, evaluation and sampling."
+          "star": 0,
+          "summary": "From data to a working model, with BPE, evaluation and sampling.",
+          "code": "The full training pipeline.",
+          "piece": "Your model writing."
         },
         {
           "id": "m13_capstones/c04_semantic_image_search",
           "title": "Semantic image search",
           "order": 4,
           "block": "B19",
-          "star": false,
-          "summary": "CLIP-based search over a folder of images."
+          "star": 0,
+          "summary": "CLIP-based search over a folder of images.",
+          "code": "The full search tool.",
+          "piece": "Search results for free-text queries."
         },
         {
           "id": "m13_capstones/c05_secret_word",
           "title": "The odd one out: agents with hidden information",
           "order": 5,
           "block": "B21",
-          "star": true,
-          "summary": "Several agents share a secret word and one does not: deduction, bluffing and voting between language models."
+          "star": 1,
+          "summary": "Several agents share a secret word and one does not: deduction, bluffing and voting between language models.",
+          "code": "A game engine, agents with private information and recorded matches.",
+          "piece": "The match replayed in a small 3D world: who said what, who suspects whom, who gets voted out."
         }
       ]
     },
@@ -809,45 +983,55 @@
           "title": "Calling a model from Java",
           "order": 1,
           "block": "B22",
-          "star": false,
-          "language": "java",
-          "summary": "A model API is an HTTP call with a list of messages: build it with java.net.http, stream the answer, then use an SDK."
+          "star": 0,
+          "summary": "A model API is an HTTP call with a list of messages: build it with java.net.http, stream the answer, then use an SDK.",
+          "code": "A chat client on java.net.http with streaming, and the same call through an SDK.",
+          "piece": "A request and its streamed response, event by event.",
+          "language": "java"
         },
         {
           "id": "m14_java_ai/l02_embeddings_and_rag",
           "title": "Embeddings and RAG in Java",
           "order": 2,
           "block": "B22",
-          "star": false,
-          "language": "java",
-          "summary": "Vectors, cosine similarity and retrieval in plain Java, then with the libraries Java teams use."
+          "star": 0,
+          "summary": "Vectors, cosine similarity and retrieval in plain Java, then with the libraries Java teams use.",
+          "code": "An in-memory vector index and a complete RAG pipeline in Java.",
+          "piece": "A question followed through retrieval, with the scores Java computed.",
+          "language": "java"
         },
         {
           "id": "m14_java_ai/l03_tools_and_agents",
           "title": "Tools and agents in Java",
           "order": 3,
           "block": "B22",
-          "star": true,
-          "language": "java",
-          "summary": "Tool calling as a loop of typed messages: records for arguments, a registry of tools and an agent loop."
+          "star": 1,
+          "summary": "Tool calling as a loop of typed messages: records for arguments, a registry of tools and an agent loop.",
+          "code": "A tool-calling agent in Java with records, annotations and a loop.",
+          "piece": "The messages between the JVM and the model as a sequence that plays step by step.",
+          "language": "java"
         },
         {
           "id": "m14_java_ai/l04_mcp_server",
           "title": "An MCP server in Java",
           "order": 4,
           "block": "B22",
-          "star": false,
-          "language": "java",
-          "summary": "What an MCP server is on the wire, and how to expose Java code as tools an MCP client can call."
+          "star": 0,
+          "summary": "What an MCP server is on the wire, and how to expose Java code as tools an MCP client can call.",
+          "code": "A minimal MCP server in Java and a client that calls it.",
+          "piece": "Protocol messages between client and server.",
+          "language": "java"
         },
         {
           "id": "m14_java_ai/l05_local_inference",
           "title": "A model inside the JVM",
           "order": 5,
           "block": "B22",
-          "star": false,
-          "language": "java",
-          "summary": "Running a small model inside the JVM: tensors, a forward pass and what a runtime does for you."
+          "star": 0,
+          "summary": "Running a small model inside the JVM: tensors, a forward pass and what a runtime does for you.",
+          "code": "A forward pass in plain Java, then the same model on a JVM inference runtime.",
+          "piece": "The numbers flowing through the forward pass Java ran.",
+          "language": "java"
         }
       ]
     },
@@ -861,48 +1045,60 @@
           "title": "Choosing a model",
           "order": 1,
           "block": "B11",
-          "star": false,
-          "summary": "Compare models on your own task: right answers against time, memory and price."
+          "star": 0,
+          "summary": "Compare models on your own task: right answers against time, memory and price.",
+          "code": "The same task run on several small open models, with time and memory.",
+          "piece": "Models on a map of quality against cost, with your own limits."
         },
         {
           "id": "m15_ai_engineering/l02_prompt_rag_or_fine_tune",
           "title": "Prompt, RAG or fine-tune",
           "order": 2,
           "block": "B09",
-          "star": false,
-          "summary": "Three ways to make a model do your job, and what each one can and cannot fix."
+          "star": 0,
+          "summary": "Three ways to make a model do your job, and what each one can and cannot fix.",
+          "code": "The same questions answered with a prompt, with retrieval and after fine-tuning.",
+          "piece": "One question answered three ways, and what happens when a fact changes."
         },
         {
           "id": "m15_ai_engineering/l03_changing_without_breaking",
           "title": "Changing without breaking",
           "order": 3,
           "block": "B06",
-          "star": false,
-          "summary": "Change a prompt or a model and know what got worse before your users do."
+          "star": 0,
+          "summary": "Change a prompt or a model and know what got worse before your users do.",
+          "code": "A regression gate over recorded answers, and a gradual release.",
+          "piece": "Two versions compared case by case: a better average that breaks one kind of message."
         },
         {
           "id": "m15_ai_engineering/l04_a_loop_that_runs_without_you",
           "title": "A loop that runs without you",
           "order": 4,
           "block": "B06",
-          "star": false,
-          "summary": "How to let an agent work while nobody watches: what starts it, how it checks itself, when it asks, and how you switch it off."
+          "star": 0,
+          "summary": "How to let an agent work while nobody watches: what starts it, how it checks itself, when it asks, and how you switch it off.",
+          "code": "A loop that repairs a broken parser, checks itself and leaves the change for a person.",
+          "piece": "One night of alarms: set the limits and see what the loop fixes, hands over or gets wrong."
         },
         {
           "id": "m15_ai_engineering/l05_calls_that_hold",
           "title": "Calls that hold",
           "order": 5,
           "block": "B10",
-          "star": false,
-          "summary": "What to do when a model is slow, busy or down, and how to know and limit what each task costs."
+          "star": 0,
+          "summary": "What to do when a model is slow, busy or down, and how to know and limit what each task costs.",
+          "code": "Retries with a deadline, a pacer and a spending cap, and a simulated service that refuses calls.",
+          "piece": "Forty calls against a busy service, a spending cap on 22 recorded agent tasks, and the bill of a night."
         },
         {
           "id": "m15_ai_engineering/l06_from_laptop_to_production",
           "title": "From laptop to production",
           "order": 6,
           "block": "B14",
-          "star": false,
-          "summary": "How a program that calls a model is tested, packaged, released and watched."
+          "star": 0,
+          "summary": "How a program that calls a model is tested, packaged, released and watched.",
+          "code": "Tests without a model, a container, a pipeline and live traces.",
+          "piece": "Follow one change from an edit to real users, and break it at each gate."
         }
       ]
     }

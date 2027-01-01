@@ -1,22 +1,27 @@
 /**
  * The road at dusk in Three.js: a meadow, a few pines, sheep, and low cars seen from behind.
  *
- * `Scene3D.draw(state)` renders one frame. What it shows depends on `state` and on where the
- * camera was, which follows the car softly. This file is the only one here that imports three,
- * and the stage loads it with a dynamic import.
+ * `Meadow.draw(state)` renders one frame. What it shows depends on `state` and on where the
+ * camera was, which follows the car softly. Renderer, size and cleaning up are in
+ * src/games/world.ts. This file is the only one here that imports three, so the stage loads it
+ * with a dynamic import.
  */
 import * as THREE from 'three';
+import type { Palette } from '@/games/palette';
+import { dots } from '@/games/scenery';
+import { World, mix } from '@/games/world';
 import { BEAMS, HALF, REACH, ROAD, startOf, type Car } from './track';
-import type { Sheep } from './game';
+import type { Look, Sheep } from './game';
 import { random } from './learner';
+
+const LOOKS: readonly Look[] = ['you', 'ghost', 'rival'];
 
 export interface CarState {
   car: Car;
-  /** `you`: driven by a person now. `ghost`: driven by weights. `rival`: the second ghost. */
-  look: 'you' | 'ghost' | 'rival';
+  look: Look;
   key: 0 | 1 | 2;
 }
-export interface SceneState {
+export interface MeadowState {
   /** Seconds, for grass, sheep and stars. */
   t: number;
   /** Seconds since the last frame, for the camera. */
@@ -32,21 +37,8 @@ export interface SceneState {
   /** Put the camera in place at once instead of moving it there. */
   cut: boolean;
 }
-export interface Palette {
-  sky: string;
-  dark: string;
-  edge: string;
-  light: string;
-  dim: string;
-  you: string;
-  ghost: string;
-  rival: string;
-  beam: string;
-}
 
 const UP = 0.02;
-const mixed = (a: string, b: string, t: number) =>
-  new THREE.Color().setStyle(a).lerp(new THREE.Color().setStyle(b), t);
 
 /** A flat band along the road between two distances from its middle. */
 function band(from: number, to: number, y: number, dash = 0): THREE.BufferGeometry {
@@ -73,17 +65,11 @@ function band(from: number, to: number, y: number, dash = 0): THREE.BufferGeomet
 
 interface CarModel {
   group: THREE.Group;
-  body: THREE.MeshStandardMaterial;
   front: THREE.Object3D[];
-  lamps: THREE.MeshBasicMaterial;
 }
 
-export class Scene3D {
-  readonly renderer: THREE.WebGLRenderer;
-  private scene = new THREE.Scene();
-  private camera = new THREE.PerspectiveCamera(58, 1, 0.1, 260);
-  private materials: Record<string, THREE.MeshStandardMaterial | THREE.MeshBasicMaterial> = {};
-  private cars: Partial<Record<CarState['look'], CarModel>> = {};
+export class Meadow extends World {
+  private cars: Partial<Record<Look, CarModel>> = {};
   private flock = new THREE.Group();
   private flockOf: readonly Sheep[] | null = null;
   private beams: THREE.Mesh[] = [];
@@ -94,28 +80,15 @@ export class Scene3D {
   private dome!: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
   private flies!: THREE.Points<THREE.BufferGeometry, THREE.PointsMaterial>;
   private heading = 0;
-  private spot = new THREE.Vector3();
+  private ahead = new THREE.Vector3();
   private lean = 0;
 
-  constructor(canvas: HTMLCanvasElement, palette: Palette) {
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.25;
+  constructor(canvas: HTMLCanvasElement) {
+    super(canvas, { fov: (aspect) => (aspect < 1.2 ? 68 : 58), far: 260, exposure: 1.25 });
     this.scene.fog = new THREE.Fog(0, 26, 105);
-    this.build();
-    this.setPalette(palette);
   }
 
-  private solid(name: string): THREE.MeshStandardMaterial {
-    this.materials[name] ??= new THREE.MeshStandardMaterial({ roughness: 0.95, flatShading: true });
-    return this.materials[name] as THREE.MeshStandardMaterial;
-  }
-  private flat(name: string): THREE.MeshBasicMaterial {
-    this.materials[name] ??= new THREE.MeshBasicMaterial();
-    return this.materials[name] as THREE.MeshBasicMaterial;
-  }
-
-  private build() {
+  protected build() {
     const { scene } = this;
     const next = random(11);
     const ground = new THREE.Mesh(new THREE.CircleGeometry(240, 40), this.solid('grass'));
@@ -226,19 +199,12 @@ export class Scene3D {
         Math.sin(a) * Math.cos(up) * 230,
       );
     }
-    const stars = new THREE.BufferGeometry();
-    stars.setAttribute('position', new THREE.Float32BufferAttribute(sky, 3));
-    this.stars = new THREE.Points(
-      stars,
-      new THREE.PointsMaterial({ size: 1.7, sizeAttenuation: false, fog: false }),
-    );
+    this.stars = dots(sky, { size: 1.7, sizeAttenuation: false, fog: false });
     scene.add(this.stars);
 
     const glow: number[] = [];
     for (const [x, y] of spots(150, 0.5, 62)) glow.push(x, 0.5 + next() * 1.4, -y);
-    const flies = new THREE.BufferGeometry();
-    flies.setAttribute('position', new THREE.Float32BufferAttribute(glow, 3));
-    this.flies = new THREE.Points(flies, new THREE.PointsMaterial({ size: 0.13 }));
+    this.flies = dots(glow, { size: 0.13 });
     scene.add(this.flies);
 
     for (let i = 0; i < BEAMS.length; i++) {
@@ -260,9 +226,10 @@ export class Scene3D {
     this.headlight.decay = 1.1;
     this.headlight.intensity = 60;
     scene.add(this.hemi, this.moon, this.headlight, this.headlight.target, this.flock);
+    for (const look of LOOKS) this.carModel(look);
   }
 
-  private carModel(look: CarState['look']): CarModel {
+  private carModel(look: Look): CarModel {
     const known = this.cars[look];
     if (known) return known;
     const group = new THREE.Group();
@@ -299,7 +266,7 @@ export class Scene3D {
       body.opacity = 0.82;
     }
     this.scene.add(group);
-    return (this.cars[look] = { group, body, front, lamps });
+    return (this.cars[look] = { group, front });
   }
 
   private sheepModel(s: Sheep, seed: number): THREE.Group {
@@ -339,10 +306,10 @@ export class Scene3D {
     return group;
   }
 
-  setPalette(p: Palette) {
-    const set = (name: string, color: THREE.Color) => this.materials[name]?.color.copy(color);
-    const horizon = mixed(p.dim, p.you, 0.3).lerp(new THREE.Color().setStyle(p.sky), 0.35);
-    const above = mixed(p.sky, p.beam, 0.05);
+  protected paint(p: Palette) {
+    const [you, ghost, rival] = [p.token, p.prob, p.attention];
+    const horizon = mix(p.dim, you, 0.3).lerp(new THREE.Color().setStyle(p.panel), 0.35);
+    const above = mix(p.panel, p.vector, 0.05);
     (this.scene.fog as THREE.Fog).color.copy(horizon);
     const at = this.dome.geometry.getAttribute('position');
     const colors: number[] = [];
@@ -352,47 +319,40 @@ export class Scene3D {
       colors.push(c.r, c.g, c.b);
     }
     this.dome.geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-    this.flies.material.color.copy(mixed(p.you, p.light, 0.3));
-    for (const look of ['you', 'ghost', 'rival'] as const) {
-      this.carModel(look);
-      set(`car-${look}`, mixed(p[look], p.light, 0.08));
-      set(`lamp-${look}`, mixed(p[look], p.light, 0.35));
-      const { body } = this.cars[look]!;
-      body.emissive.copy(mixed(p[look], p.dark, 0.4));
+    this.flies.material.color.copy(mix(you, p.light, 0.3));
+    for (const [look, color] of Object.entries({ you, ghost, rival })) {
+      const body = this.solid(`car-${look}`);
+      body.color.copy(mix(color, p.light, 0.08));
+      body.emissive.copy(mix(color, p.dark, 0.4));
       body.emissiveIntensity = 0.55;
+      this.flat(`lamp-${look}`).color.copy(mix(color, p.light, 0.35));
     }
-    this.sheepModel({ x: 0, y: 0, index: 0, side: 0 }, 0); // makes its materials
-    const green = new THREE.Color().setStyle(p.ghost);
-    set('grass', mixed(p.edge, p.dim, 0.15).lerp(green, 0.1));
-    set('road', mixed(p.dark, p.edge, 0.25));
-    set('paint', mixed(p.light, p.dim, 0.25));
-    set('trunk', mixed(p.dark, p.dim, 0.4));
-    set('pine', mixed(p.edge, p.dim, 0.3).lerp(green, 0.13));
-    set('tuft', mixed(p.edge, p.dim, 0.55).lerp(green, 0.2));
-    set('stone', mixed(p.dim, p.light, 0.1));
-    set('hill', mixed(p.edge, p.sky, 0.35));
-    set('tire', mixed(p.dark, p.sky, 0.5));
-    set('glass', mixed(p.dark, p.edge, 0.6));
-    set('wool', mixed(p.light, p.dim, 0.05));
-    set('face', mixed(p.dark, p.edge, 0.3));
-    set('white', mixed(p.light, p.dim, 0));
-    set('beam', mixed(p.beam, p.beam, 0));
-    this.stars.material.color.copy(mixed(p.light, p.dim, 0.4));
+    const green = new THREE.Color().setStyle(ghost);
+    const solids = {
+      grass: mix(p.rock, p.dim, 0.15).lerp(green, 0.1),
+      road: mix(p.dark, p.rock, 0.25),
+      paint: mix(p.light, p.dim, 0.25),
+      trunk: mix(p.dark, p.dim, 0.4),
+      pine: mix(p.rock, p.dim, 0.3).lerp(green, 0.13),
+      tuft: mix(p.rock, p.dim, 0.55).lerp(green, 0.2),
+      stone: mix(p.dim, p.light, 0.1),
+      hill: mix(p.rock, p.panel, 0.35),
+      tire: mix(p.dark, p.panel, 0.5),
+      glass: mix(p.dark, p.rock, 0.6),
+      wool: mix(p.light, p.dim, 0.05),
+      face: mix(p.dark, p.rock, 0.3),
+    };
+    for (const [name, color] of Object.entries(solids)) this.solid(name).color.copy(color);
+    this.flat('white').color.setStyle(p.light);
+    this.flat('beam').color.setStyle(p.vector);
+    this.stars.material.color.copy(mix(p.light, p.dim, 0.4));
     this.hemi.color.setStyle(p.light);
-    this.hemi.groundColor.setStyle(p.edge);
+    this.hemi.groundColor.setStyle(p.rock);
     this.moon.color.setStyle(p.light);
     this.headlight.color.setStyle(p.light);
   }
 
-  resize(width: number, height: number, ratio: number) {
-    this.renderer.setPixelRatio(Math.min(2, ratio));
-    this.renderer.setSize(Math.max(1, width), Math.max(1, height), false);
-    this.camera.aspect = width / height;
-    this.camera.fov = this.camera.aspect < 1.2 ? 68 : 58;
-    this.camera.updateProjectionMatrix();
-  }
-
-  draw(state: SceneState) {
+  draw(state: MeadowState) {
     const { t, dt } = state;
     for (const model of Object.values(this.cars)) model.group.visible = false;
     for (const { car, look, key } of state.cars) {
@@ -404,7 +364,7 @@ export class Scene3D {
     }
 
     if (this.flockOf !== state.sheep) {
-      this.flock.clear();
+      this.empty(this.flock);
       state.sheep.forEach((s, i) => this.flock.add(this.sheepModel(s, i)));
       this.flockOf = state.sheep;
     }
@@ -446,12 +406,12 @@ export class Scene3D {
     const turn = lead.heading - this.heading;
     this.heading += Math.atan2(Math.sin(turn), Math.cos(turn)) * soft;
     this.lean += (lead.turning - this.lean) * (state.cut ? 1 : 1 - Math.exp(-dt * 3));
-    this.spot.set(lead.x, 0, -lead.y);
+    this.ahead.set(lead.x, 0, -lead.y);
     const [c, s] = [Math.cos(this.heading), Math.sin(this.heading)];
-    this.camera.position.set(this.spot.x - c * 7.4, 4.3, this.spot.z + s * 7.4);
-    this.camera.lookAt(this.spot.x + c * 5, 0.7, this.spot.z - s * 5);
+    this.camera.position.set(this.ahead.x - c * 7.4, 4.3, this.ahead.z + s * 7.4);
+    this.camera.lookAt(this.ahead.x + c * 5, 0.7, this.ahead.z - s * 5);
     this.camera.rotateZ(this.lean * 0.02);
-    this.stars.position.set(this.spot.x, 0, this.spot.z);
+    this.stars.position.set(this.ahead.x, 0, this.ahead.z);
     this.dome.position.copy(this.stars.position);
     this.flies.position.y = 0.25 * Math.sin(t * 0.8);
     this.flies.position.x = 0.3 * Math.sin(t * 0.5);
@@ -459,24 +419,6 @@ export class Scene3D {
     const [hc, hs] = [Math.cos(lead.heading), Math.sin(lead.heading)];
     this.headlight.position.set(lead.x - hc * 0.5, 2.2, -lead.y + hs * 0.5);
     this.headlight.target.position.set(lead.x + hc * 12, 0, -lead.y - hs * 12);
-    this.renderer.render(this.scene, this.camera);
-  }
-
-  dispose() {
-    this.scene.traverse((object) => {
-      if (object instanceof THREE.Mesh || object instanceof THREE.Points) object.geometry.dispose();
-    });
-    for (const material of Object.values(this.materials)) material.dispose();
-    for (const thing of [this.stars, this.flies, this.dome]) thing.material.dispose();
-    this.renderer.dispose();
-  }
-}
-
-export function hasWebGL(): boolean {
-  try {
-    const canvas = document.createElement('canvas');
-    return Boolean(canvas.getContext('webgl2') ?? canvas.getContext('webgl'));
-  } catch {
-    return false;
+    this.render();
   }
 }

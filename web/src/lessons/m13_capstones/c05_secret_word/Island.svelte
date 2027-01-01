@@ -9,12 +9,12 @@
             roles={null} votes={{}} label="…" bind:ready />
 -->
 <script lang="ts">
-  import { onMount, type Snippet } from 'svelte';
-  import { ElementSize, kindColor, onThemeChange, readToken } from '@kit';
+  import type { Snippet } from 'svelte';
+  import GameStage from '@/games/GameStage.svelte';
   import { clamp, easeInOut } from '@core/math';
   import { placeBubbles, type Bubble } from './bubbles';
   import KeeperFace from './KeeperFace.svelte';
-  import type { Palette, Projection, World } from './world';
+  import type { IslandWorld, Projection } from './world';
 
   interface Props {
     /** Names in seat order. */
@@ -68,59 +68,19 @@
   /** Fraction of a turn after which the word has been said. */
   const SAID_AT = 0.3;
 
-  const box = new ElementSize(640, 440);
-  let canvas: HTMLCanvasElement | undefined = $state();
-  let world = $state.raw<World | null>(null);
+  let world = $state.raw<IslandWorld | null>(null);
   let flat = $state(false);
-  let theme = $state(0);
+  let width = $state(640);
+  let height = $state(440);
   let projection = $state.raw<Projection | null>(null);
   let azimuth = $state(0);
 
-  onMount(() => {
-    let disposed = false;
-    const stopTheme = onThemeChange(() => (theme += 1));
-    import('./world').then(({ World, hasWebGL }) => {
-      if (disposed || !canvas) return;
-      if (hasWebGL()) {
-        try {
-          world = new World(canvas, palette(canvas));
-        } catch {
-          flat = true;
-        }
-      } else {
-        flat = true;
-      }
-      ready = true;
-    });
-    return () => {
-      disposed = true;
-      stopTheme();
-      world?.dispose();
-    };
-  });
-
-  function palette(element: Element): Palette {
-    return {
-      ground: readToken(element, '--inst-raised'),
-      rock: readToken(element, '--inst-edge'),
-      dark: readToken(element, '--inst-bg'),
-      light: readToken(element, '--inst-ink'),
-      dim: readToken(element, '--inst-ink-3'),
-      token: kindColor(element, 'token'),
-    };
-  }
-
-  const height = $derived(
-    clamp(Math.round(box.width * (box.width < 520 ? 0.88 : 0.7)), 290, maxHeight),
-  );
-
-  $effect(() => {
-    void theme;
-    if (world && canvas) world.setPalette(palette(canvas));
-  });
-
-  $effect(() => {
-    void theme;
+  /** Draws exactly the props: GameStage calls it again when one of them changes. */
+  function draw() {
+    if (!world) {
+      projection = plan(width, height);
+      return;
+    }
     const turn = speaker ? envelope(speakT) : 0;
     const keepers = players.map((name) => ({
       hop: name === speaker ? clamp(speakT / SAID_AT, 0, 1) : 0,
@@ -135,13 +95,8 @@
           : null,
       look: votes[name] ? 1 : name === speaker ? 0 : turn,
     }));
-    if (world) {
-      world.resize(box.width, height, window.devicePixelRatio || 1);
-      projection = world.draw({ t, keepers, azimuth });
-    } else if (flat) {
-      projection = plan(box.width, height);
-    }
-  });
+    projection = world.draw({ t, keepers, azimuth });
+  }
 
   /** Up in the first fifth of the turn, down in the last sixth, so steps join smoothly. */
   function envelope(x: number): number {
@@ -149,15 +104,15 @@
   }
 
   /** Positions for the flat plan shown when WebGL is not available. */
-  function plan(width: number, h: number): Projection {
+  function plan(w: number, h: number): Projection {
     const xs = [0.17, 0.37, 0.63, 0.83];
     const ys = [0.7, 0.42, 0.42, 0.7];
-    const at = (i: number, dy: number) => ({ x: xs[i] * width, y: ys[i] * h + dy });
+    const at = (i: number, dy: number) => ({ x: xs[i] * w, y: ys[i] * h + dy });
     return {
       heads: xs.map((_, i) => at(i, -20)),
       feet: xs.map((_, i) => at(i, 14)),
       chests: xs.map((_, i) => at(i, 0)),
-      fire: { x: width / 2, y: h * 0.72 },
+      fire: { x: w / 2, y: h * 0.72 },
     };
   }
 
@@ -170,11 +125,11 @@
   // Second lines need room: on a narrow screen only the speaker's (or the selected one's) is shown.
   const seconds = $derived(
     players.map((name) =>
-      box.width >= 520 || name === (speaker ?? selected) ? (thoughts[name] ?? '') : '',
+      width >= 520 || name === (speaker ?? selected) ? (thoughts[name] ?? '') : '',
     ),
   );
   /** An accusation holds a face and a name. On a phone it is smaller, so that four fit. */
-  const small = $derived(box.width < 480);
+  const small = $derived(width < 480);
   const accusation = (name: string) =>
     small
       ? { width: 46 + name.length * 8.5, height: 30 }
@@ -193,7 +148,7 @@
             second: seconds[i],
             size: votes[players[i]] ? accusation(votes[players[i]]) : undefined,
           })),
-          box.width,
+          width,
         )
       : [],
   );
@@ -205,8 +160,8 @@
 
   /** A phone has no room for four roles next to the votes, so there only the unlit is named. */
   const roleShown = (name: string) =>
-    roles && open > 0.5 && (box.width >= 480 || roles[name] === 'unlit') ? roles[name] : null;
-  const voteCount = (n: number) => (box.width < 480 ? `${n}` : n === 1 ? '1 vote' : `${n} votes`);
+    roles && open > 0.5 && (width >= 480 || roles[name] === 'unlit') ? roles[name] : null;
+  const voteCount = (n: number) => (width < 480 ? `${n}` : n === 1 ? '1 vote' : `${n} votes`);
 
   // ── Dragging sideways turns the island a little ──
   let drag: { x: number; azimuth: number } | null = null;
@@ -220,25 +175,29 @@
   }
 </script>
 
-<!-- svelte-ignore a11y_no_static_element_interactions -->
-<div
-  class="world"
-  class:is-flat={flat}
-  style:height={`${height}px`}
-  use:box.observe
+<GameStage
+  class="unlit-world"
+  load={() => import('./world').then((m) => m.IslandWorld)}
+  {draw}
+  {label}
+  ratio={[0.7, 0.88]}
+  limits={[290, maxHeight]}
+  bind:world
+  bind:width
+  bind:height
+  bind:flat
+  bind:ready
   onpointerdown={onDragStart}
   onpointermove={onDragMove}
   onpointerup={() => (drag = null)}
   onpointercancel={() => (drag = null)}
 >
-  <canvas bind:this={canvas} role="img" aria-label={label}></canvas>
-
   {#if projection}
     {@const at = projection}
     {#if flat}
       <div class="flat-fire" style:left={`${at.fire.x}px`} style:top={`${at.fire.y}px`}></div>
     {/if}
-    <svg class="over" width={box.width} {height} aria-hidden="true">
+    <svg class="over" {width} {height} aria-hidden="true">
       {#each bubbles as bubble, i (players[i])}
         {#if bubble}
           {@const foot = footOf(bubble, at.heads[i].x)}
@@ -301,26 +260,17 @@
   {/if}
 
   {@render children?.()}
-</div>
+</GameStage>
 
 <style>
-  .world {
-    position: relative;
-    overflow: hidden;
+  /* The element around the canvas is GameStage's. */
+  :global(.unlit-world) {
     border: 1px solid var(--line);
     border-radius: var(--r-ctl);
     background: var(--inst-bg);
     touch-action: pan-y;
     cursor: grab;
     user-select: none;
-  }
-  canvas {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-  .is-flat canvas {
-    visibility: hidden;
   }
   .flat-fire {
     position: absolute;

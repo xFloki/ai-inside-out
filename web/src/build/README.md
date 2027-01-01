@@ -28,14 +28,19 @@ model. `grpo.test.ts` also trains it with the solutions.
 
 The game lives in `ghost/`:
 
-| File                            | What it does                                                                                    |
-| ------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `ghost.ts`, `ghost.test.ts`     | The five steps, the ready-made Python, the known mistakes, and their tests in real Python       |
-| `track.ts`, `game.ts`           | The road, the car, the sheep and what a driver sees. No clock and no drawing                    |
-| `GhostStage.svelte`, `world.ts` | The game on screen. It asks the learner's `press` for a key ten times a second                  |
-| `garage.svelte.ts`              | The laps you drove, kept in this browser, and one you can borrow                                |
-| `learner.ts`, `drivers.ts`      | The same math in TypeScript for checks, and simulated drivers                                   |
-| `measure.ts`, `measured.json`   | 60 simulated drivers behind every percentage in the text: `node web/src/build/ghost/measure.ts` |
+| File                          | What it does                                                                                                                                                      |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ghost.ts`, `ghost.test.ts`   | The five steps, the ready-made Python, the known mistakes, and their tests in real Python                                                                         |
+| `track.ts`, `game.ts`         | The road, the car, the sheep and what a driver sees. No clock and no drawing                                                                                      |
+| `ghost-game.svelte.ts`        | The game: who drives, what each tenth of a second does, how a drive ends. It asks the learner's `press` for a key. `ghost-game.test.ts` plays it without a screen |
+| `student.svelte.ts`           | The ghost's weights, made by the learner's `train` and `coach`                                                                                                    |
+| `practice.svelte.ts`          | The three moments of step 2                                                                                                                                       |
+| `hands.ts`, `Controls.svelte` | Which keys are down, and the keyboard and fingers that press them                                                                                                 |
+| `Road.svelte`, `world.ts`     | The picture, on the base that all 3D games share (`src/games/`)                                                                                                   |
+| `GhostStage.svelte`           | Puts these together, with `Buttons`, `Chances` (step 2), `Scores` (step 5) and `WeightTable`                                                                      |
+| `garage.svelte.ts`            | The laps you drove, kept in this browser, and one you can borrow                                                                                                  |
+| `learner.ts`, `drivers.ts`    | The same math in TypeScript for checks, and simulated drivers                                                                                                     |
+| `measure.ts`, `measured.json` | 60 simulated drivers behind every percentage in the text: `node web/src/build/ghost/measure.ts`                                                                   |
 
 Rules that keep it honest:
 
