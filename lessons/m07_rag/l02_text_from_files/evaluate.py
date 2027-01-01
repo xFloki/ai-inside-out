@@ -18,7 +18,7 @@ from collections.abc import Callable, Sequence
 
 import numpy as np
 
-from lessons.m07_rag.l02_text_from_files import embedder
+from lessons.common import embedder
 from lessons.m07_rag.l02_text_from_files.corpus import Question, load_documents, load_questions
 from lessons.m07_rag.l02_text_from_files.pdf import read_pdf
 from lessons.m07_rag.l02_text_from_files.repair import (

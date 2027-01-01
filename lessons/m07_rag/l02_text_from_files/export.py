@@ -11,9 +11,9 @@ from __future__ import annotations
 
 import json
 
+from lessons.common import embedder
 from lessons.common.export import write_json
 from lessons.common.seeds import seed_everything
-from lessons.m07_rag.l02_text_from_files import embedder
 from lessons.m07_rag.l02_text_from_files.corpus import load_questions
 from lessons.m07_rag.l02_text_from_files.evaluate import Embed, count, evaluate, flat
 from lessons.m07_rag.l02_text_from_files.pdf import read_pdf

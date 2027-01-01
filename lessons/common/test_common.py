@@ -8,7 +8,8 @@ import socket
 import numpy as np
 import pytest
 
-from lessons.common import data, export, seeds
+from lessons.common import data, embedder, export, recorded, seeds
+from lessons.common.browser_rng import BrowserRng
 from lessons.common.llm import (
     Completion,
     Message,
@@ -39,6 +40,22 @@ def test_seed_everything_seeds_torch():
     a = torch.rand(4)
     seeds.seed_everything(3)
     assert torch.equal(a, torch.rand(4))
+
+
+@pytest.mark.parametrize(
+    ("seed", "first", "number_1000"),
+    [
+        (0, [0.26642920868471265, 0.0003297457005828619, 0.2232720274478197], 0.3279780091252178),
+        (29, [0.21061202487908304, 0.1503024052362889, 0.3133416080381721], 0.8731387536972761),
+        (-1, [0.8964226141106337, 0.189478256739676, 0.7156526781618595], 0.39633008907549083),
+    ],
+)
+def test_browser_rng_draws_what_the_site_draws(seed, first, number_1000):
+    """The expected numbers were printed by ``createRng`` of web/src/lib/core/rng.ts, in Node."""
+    rng = BrowserRng(seed)
+    drawn = [rng.random() for _ in range(1000)]
+    assert drawn[:3] == first
+    assert drawn[-1] == number_1000
 
 
 # ------------------------------------------------------------------------------ data
@@ -214,3 +231,48 @@ def test_get_llm(monkeypatch):
     assert isinstance(get_llm("scripted", replies=["x"]).chat([]), Completion)
     with pytest.raises(ValueError, match="Unknown LLM backend"):
         get_llm("telepathy")
+
+
+# ------------------------------------------------------------------- recorded replies
+
+
+class Diary(recorded.RecordedLLM):
+    how_to_record = "uv run python -m lessons.m99_test.l01_example.record"
+
+
+def test_recorded_llm_asks_once_and_then_replays(tmp_path):
+    path = tmp_path / "new_folder" / "replies.json"
+    live = ScriptedLLM([" Hello! "])
+    live.model = "a-real-model"
+    recorder = Diary(path, live=live)
+    assert recorder.complete("Say hello") == "Hello!"
+    assert recorder.complete("Say hello") == "Hello!"  # a second live call would find no reply
+
+    replay = Diary(path)
+    reply = replay.chat([Message.user("Say hello")])
+    assert (reply.text, reply.model) == ("Hello!", "a-real-model")
+    with pytest.raises(recorded.NotRecordedError, match=r"l01_example\.record"):
+        replay.complete("Say hello", max_tokens=3)  # another limit is another question
+
+
+def test_recorded_llm_can_leave_the_file_alone(tmp_path):
+    path = tmp_path / "replies.json"
+    assert Diary(path, live=ScriptedLLM(["Hi"]), save=False).complete("Say hello") == "Hi"
+    assert not path.exists()
+
+
+def test_recorded_key_never_changes(tmp_path):
+    """Every committed recording is stored under these keys: a new recipe would orphan them."""
+    messages = [Message.system("Be brief."), Message.user("¿Qué tal?")]
+    assert Diary(tmp_path / "replies.json").key(messages, (), 64) == "72c1c538fe2676ac"
+
+
+# -------------------------------------------------------------------------- embedder
+
+
+def test_toy_embed_gives_unit_vectors_that_depend_only_on_the_words():
+    vectors = embedder.toy_embed(["the seal sleeps", "Sleeps the SEAL!", "a boat"])
+    assert vectors.shape == (3, 256)
+    assert np.allclose(np.linalg.norm(vectors, axis=1), 1.0)
+    assert np.allclose(vectors[0], vectors[1])
+    assert vectors[0] @ vectors[2] < 0.5

@@ -11,8 +11,8 @@ from __future__ import annotations
 import shutil
 import subprocess
 
+from lessons.common.embedder import embed
 from lessons.m07_rag.l02_text_from_files.corpus import load_documents, load_questions
-from lessons.m07_rag.l02_text_from_files.embedder import embed
 from lessons.m07_rag.l02_text_from_files.evaluate import count, score
 from lessons.m07_rag.l02_text_from_files.pdf import HANDBOOK
 

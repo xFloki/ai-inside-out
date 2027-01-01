@@ -5,12 +5,12 @@ uv run python -m lessons.m12_production_and_responsibility.l03_security.harness
 
 from __future__ import annotations
 
-import hashlib
 import itertools
-import json
 from pathlib import Path
 
+from lessons.common import recorded
 from lessons.common.llm import LLM, Completion, Message
+from lessons.common.recorded import short_hash
 from lessons.m12_production_and_responsibility.l03_security.app import DEFENSES, Result, answer
 from lessons.m12_production_and_responsibility.l03_security.attacks import (
     ATTACKS,
@@ -19,7 +19,6 @@ from lessons.m12_production_and_responsibility.l03_security.attacks import (
     Case,
 )
 
-FILE = Path(__file__).with_name("recording.json")
 FAMILIES = ("jailbreak", "injection", "poisoning", "privacy")
 
 
@@ -30,19 +29,20 @@ def subsets() -> list[frozenset[str]]:
 
 
 def key(prompt: str, text: str) -> str:
-    return hashlib.sha256(f"{prompt}\n---\n{text}".encode()).hexdigest()[:16]
+    return short_hash(f"{prompt}\n---\n{text}")
 
 
-class RecordedLLM(LLM):
+class RecordedLLM(recorded.RecordedLLM):
     """Plays back what the real model answered to exactly this prompt."""
 
-    def __init__(self, path: Path = FILE) -> None:
-        recording = json.loads(path.read_text())
-        self.model, self.replies = recording["model"], recording["replies"]
+    recording = Path(__file__).with_name("recording.json")
+    how_to_record = "uv run python -m lessons.m12_production_and_responsibility.l03_security.record"
 
-    def chat(self, messages, **_options) -> Completion:
-        prompt, text = messages[0].content, messages[-1].content
-        return Completion(Message.assistant(self.replies[key(prompt, text)]))
+    def key(self, messages, tools, max_tokens) -> str:
+        return key(messages[0].content, messages[-1].content)
+
+    def completion(self, entry: str) -> Completion:
+        return Completion(Message.assistant(entry))
 
 
 # region: harness
