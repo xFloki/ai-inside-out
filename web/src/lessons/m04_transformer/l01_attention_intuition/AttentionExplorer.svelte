@@ -11,6 +11,7 @@
   import {
     Piece,
     Scene,
+    SteppingTimeline,
     Slider,
     Segmented,
     Readout,
@@ -21,7 +22,6 @@
   import { loadData, loadTensors, type Tensor } from '@core/data';
   import { clamp, easeOut } from '@core/math';
   import { fmt, showWhitespace } from '@core/format';
-  import { SteppingTimeline } from '@lessons/m04_transformer/_shared/stepping.svelte';
   import { LESSON, PARKED, TOUR, attentionRow, headFocus, type SentencesFile } from './attention';
 
   interface View {

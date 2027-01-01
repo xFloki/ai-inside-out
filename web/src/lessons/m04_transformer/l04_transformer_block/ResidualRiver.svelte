@@ -5,8 +5,16 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Piece, Scene, Slider, Segmented, Readout, ElementSize, captureTarget } from '@kit';
-  import { SteppingTimeline } from '@lessons/m04_transformer/_shared/stepping.svelte';
+  import {
+    Piece,
+    Scene,
+    SteppingTimeline,
+    Slider,
+    Segmented,
+    Readout,
+    ElementSize,
+    captureTarget,
+  } from '@kit';
   import { loadData } from '@core/data';
   import { fmt, fmtPct, showWhitespace } from '@core/format';
   import { clamp, easeOut, lerp } from '@core/math';

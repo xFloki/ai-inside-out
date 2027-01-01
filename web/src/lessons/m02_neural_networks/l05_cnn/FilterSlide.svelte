@@ -5,10 +5,19 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Piece, Scene, Segmented, Readout, Legend, Timeline, signMix, kindMix } from '@kit';
+  import {
+    Piece,
+    Scene,
+    PixelMap,
+    Segmented,
+    Readout,
+    Legend,
+    Timeline,
+    signMix,
+    kindMix,
+  } from '@kit';
   import { loadData, loadTensors } from '@core/data';
   import { fmt, fmtSigned } from '@core/format';
-  import PixelMap from './PixelMap.svelte';
   import { LESSON, SIZE, correlate, fromPixels, patchProducts } from './cnn';
 
   interface Sample {

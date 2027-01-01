@@ -14,11 +14,11 @@
     Readout,
     Legend,
     BarList,
+    PixelMap,
     registerPiece,
   } from '@kit';
   import { loadData, loadTensors } from '@core/data';
   import { fmt, fmtPct } from '@core/format';
-  import PixelMap from './PixelMap.svelte';
   import {
     CHANNELS,
     DEMO_DURATION,
