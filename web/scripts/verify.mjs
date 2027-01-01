@@ -47,6 +47,7 @@ Options:
   --jobs <n>        pages checked at the same time (default: 3 with --all, otherwise 1). With more
                     than one, a page that fails is checked again alone; if it then passes, the
                     summary calls it flaky and shows what failed
+  --shard <i/n>     with --all, check only part i of n of the pages (CI runs the parts side by side)
   --no-build        use the existing build instead of running astro build (drafts included) first
   --out <dir>       where screenshots go (default: web/.verify)
   --out-dir <dir>   build into and serve this folder instead of web/dist (or set AIO_DIST)`;
@@ -715,6 +716,7 @@ async function main() {
     '--no-build': Boolean,
     '--all': Boolean,
     '--jobs': Number,
+    '--shard': String,
     '--out': String,
     '--out-dir': String,
   });
@@ -731,7 +733,11 @@ async function main() {
   ) {
     throw new UsageError(`--jobs needs a whole number from 1 to ${MAX_JOBS}.`);
   }
-  const targets = positional.map(parseTarget);
+  const shard = opts.shard === undefined ? null : /^([1-9]\d*)\/([1-9]\d*)$/.exec(opts.shard);
+  if (opts.shard !== undefined && (!opts.all || !shard || Number(shard[1]) > Number(shard[2]))) {
+    throw new UsageError('--shard goes with --all and looks like 1/2: part 1 of 2.');
+  }
+  let targets = positional.map(parseTarget);
   const dist = resolveDist(opts['out-dir']);
   const out = path.resolve(opts.out ?? path.join(WEB_ROOT, '.verify'));
 
@@ -753,6 +759,14 @@ async function main() {
         slug: lesson.lessonId,
       });
     }
+  }
+
+  if (shard) {
+    const [part, parts] = [Number(shard[1]), Number(shard[2])];
+    const all = targets.length;
+    targets = targets.filter((_, i) => i % parts === part - 1);
+    if (!targets.length) throw new UsageError(`Part ${opts.shard} of ${all} page(s) is empty.`);
+    console.log(`Part ${part} of ${parts}: ${targets.length} of ${all} pages.`);
   }
 
   startWatchdog(
