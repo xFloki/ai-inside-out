@@ -89,6 +89,8 @@ export interface Moment {
   key: Key;
 }
 
+/** Who drives a car. `rival` is the second ghost, which also knows the last key. */
+export type Look = 'you' | 'ghost' | 'rival';
 export type Ending = 'lap' | 'road' | 'sheep';
 
 export class Run {

@@ -5,9 +5,17 @@
 -->
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
-  import { Piece, Scene, Step, Segmented, Toggle, Legend, captureTarget } from '@kit';
+  import {
+    Piece,
+    Scene,
+    Step,
+    SteppingTimeline,
+    Segmented,
+    Toggle,
+    Legend,
+    captureTarget,
+  } from '@kit';
   import { loadData } from '@core/data';
-  import { SteppingTimeline } from '@lessons/m04_transformer/_shared/stepping.svelte';
   import Matrix from './Matrix.svelte';
   import {
     LESSON,
